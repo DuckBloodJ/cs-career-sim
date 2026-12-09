@@ -1,0 +1,39 @@
+import type {
+  AchievementConfig,
+  CountryConfig,
+  GameEventConfig,
+  HiddenTraitsConfig,
+  IGLModifierConfig,
+  Region,
+  RegionConfig,
+  RoleConfig,
+  RolesData,
+  TalentConfig,
+  TalentsData,
+  TeamConfig,
+} from '../types';
+import achievementsJson from './achievements.json';
+import eventsJson from './events.json';
+import regionsJson from './regions.json';
+import rolesJson from './roles.json';
+import talentsJson from './talents.json';
+import teamsJson from './teams.json';
+
+export const REGIONS: readonly RegionConfig[] = regionsJson as RegionConfig[];
+
+export const COUNTRIES: readonly (CountryConfig & { region: Region })[] = REGIONS.flatMap(
+  (region) => region.countries.map((country) => ({ ...country, region: region.id })),
+);
+
+export const ROLES_DATA: RolesData = rolesJson as RolesData;
+export const T_ROLES: readonly RoleConfig[] = ROLES_DATA.tRoles;
+export const CT_ROLES: readonly RoleConfig[] = ROLES_DATA.ctRoles;
+export const IGL_MODIFIER: IGLModifierConfig = ROLES_DATA.iglModifier;
+
+export const TALENTS_DATA: TalentsData = talentsJson as unknown as TalentsData;
+export const TALENTS: readonly TalentConfig[] = TALENTS_DATA.talents;
+export const HIDDEN_TRAIT_THRESHOLDS: HiddenTraitsConfig = TALENTS_DATA.hiddenTraitThresholds;
+
+export const ACHIEVEMENTS: readonly AchievementConfig[] = achievementsJson as AchievementConfig[];
+export const TEAMS: readonly TeamConfig[] = teamsJson as TeamConfig[];
+export const EVENTS: readonly GameEventConfig[] = eventsJson as unknown as GameEventConfig[];

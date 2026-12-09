@@ -1,0 +1,133 @@
+[
+  {
+    "id": "fix_niko_cologne_2026",
+    "name": "修正科隆世界线",
+    "desc": "在 2026 IEM 科隆与 NiKo 携手夺冠，彻底弥补科隆大教堂的意难平。",
+    "scope": "worldline"
+  },
+  {
+    "id": "bench_twistzz_no_mountain",
+    "name": "守护玩机器膝盖",
+    "desc": "在关键转会节点宫走 Twistzz，成功避免玩机器登山名场面发生。",
+    "scope": "worldline"
+  },
+  {
+    "id": "cncs_major_champion",
+    "name": "CNCS 夺得 Major",
+    "desc": "以中国籍选手身份举起 Major 冠军奖杯，改写东方 CS 历史。",
+    "scope": "worldline"
+  },
+  {
+    "id": "apac_major_champion",
+    "name": "亚太奇迹",
+    "desc": "代表亚太赛区战队夺得 Major 冠军，打破欧美与独联体垄断。",
+    "scope": "worldline"
+  },
+  {
+    "id": "grand_slam_dynasty",
+    "name": "王朝时代",
+    "desc": "职业生涯斩获 4 座及以上顶级 S 级赛事冠军，建立属于自己的时代。",
+    "scope": "worldline"
+  },
+  {
+    "id": "hltv_top1_crowned",
+    "name": "年度世界第一",
+    "desc": "在 HLTV 年度 TOP 20 评选中力压群雄，加冕年度 #1。",
+    "scope": "worldline"
+  },
+  {
+    "id": "igl_major_mastermind",
+    "name": "冠军指挥官",
+    "desc": "以队内指挥（IGL）身份率队赢下 Major 总决赛。",
+    "scope": "worldline"
+  },
+  {
+    "id": "bo5_budapest_champion",
+    "name": "BO5 铁血 Major 王",
+    "desc": "在 2025 年底起升级为 BO5 赛制的 Major 总决赛中赢下冠军。",
+    "scope": "worldline"
+  },
+  {
+    "id": "cs2_era_survivor",
+    "name": "双版本常青树",
+    "desc": "在 CSGO 与 CS2 两个时代均入选年度 HLTV TOP 20。",
+    "scope": "worldline"
+  },
+  {
+    "id": "active_legend_2027",
+    "name": "未完待续：现役封神",
+    "desc": "持续征战至 2027 年底并保持顶级赛场席位，开启现役封神结局。",
+    "scope": "worldline"
+  },
+  {
+    "id": "one_club_man",
+    "name": "一人一城",
+    "desc": "整个职业生涯自始至终只效力于同一支战队。",
+    "scope": "worldline",
+    "exclusiveGroup": "loyalty_group"
+  },
+  {
+    "id": "global_mercenary",
+    "name": "五湖四海雇佣兵",
+    "desc": "职业生涯先后效力至少 5 支战队，足迹横跨多个赛区。",
+    "scope": "worldline",
+    "exclusiveGroup": "loyalty_group"
+  },
+  {
+    "id": "major_mvp_award",
+    "name": "殿堂级 MVP",
+    "desc": "荣膺一届 Major 赛事最有价值选手（MVP）。",
+    "scope": "local"
+  },
+  {
+    "id": "life_game_hero",
+    "name": "生涯之战",
+    "desc": "在顶级大赛单张地图中轰出 1.50 及以上 Rating 的爆种表现。",
+    "scope": "local"
+  },
+  {
+    "id": "stage_choker_050",
+    "name": "大舞台犯罪现场",
+    "desc": "在顶级大赛淘汰赛单图打出 0.55 以下 Rating，赛后遭社区全面清算。",
+    "scope": "local"
+  },
+  {
+    "id": "empty_frag_king",
+    "name": "顶级空砍王",
+    "desc": "在输掉的 S 级总决赛中打出 1.25 以上 Rating 仍无力回天。",
+    "scope": "local"
+  },
+  {
+    "id": "language_barrier_cleared",
+    "name": "留洋破壁",
+    "desc": "以非欧美籍选手身份加盟国际纵队并赢下 T1 及以上赛事冠军。",
+    "scope": "local"
+  },
+  {
+    "id": "dark_horse_qualifier",
+    "name": "预选赛黑马",
+    "desc": "从公开或地区预选赛突围，一路打进 Major 淘汰赛阶段。",
+    "scope": "local"
+  },
+  {
+    "id": "cs_pension_collector",
+    "name": "CS 养老金领取者",
+    "desc": "年满 32 岁后拒绝体面退役，继续在职业赛场征战至少 2 个赛季。",
+    "scope": "local",
+    "exclusiveGroup": "retirement_style"
+  },
+  {
+    "id": "graceful_exit",
+    "name": "急流勇退",
+    "desc": "在触发体面退役提示时果断挂鼠，以高口碑结束职业生涯。",
+    "scope": "local",
+    "exclusiveGroup": "retirement_style"
+  },
+  {
+    "id": "retired_abstract_ending",
+    "name": "抽象挂鼠结局",
+    "desc": "因突发场外抽象事件或直接跨界转型而提前终止 CS 职业生涯。",
+    "scope": "local",
+    "exclusiveGroup": "retirement_style"
+  }
+]
