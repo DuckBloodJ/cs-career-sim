@@ -6,7 +6,7 @@ import { DecisionModal } from './DecisionModal';
 import { DestinyNodeTicker } from './DestinyNodeTicker';
 import { LogStream } from './LogStream';
 import { PlayerSidebar } from './PlayerSidebar';
-import { Top20QuickModal } from './Top20QuickModal';
+import { Top20PosterModal } from '../Top20PosterModal';
 import {
   type DestinyTurnHighlight,
   extractDestinyHighlight,
@@ -378,9 +378,10 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
       {/* Modals: queue Top20 award before any Steer decision so only one aria-modal mounts at once */}
       <AnimatePresence mode="wait">
         {activeTop20Modal ? (
-          <Top20QuickModal
+          <Top20PosterModal
             key={`top20_${activeTop20Modal.year}_${activeTop20Modal.rank}`}
             poster={activeTop20Modal}
+            muted={muted}
             onDismiss={handleDismissTop20}
           />
         ) : career.pendingDecision ? (

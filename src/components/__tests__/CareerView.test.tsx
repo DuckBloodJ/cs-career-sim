@@ -10,9 +10,9 @@ import {
   CareerView,
   DestinyNodeTicker,
   LogStream,
-  Top20QuickModal,
   extractDestinyHighlight,
 } from '../CareerView';
+import { Top20PosterModal } from '../Top20PosterModal';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -339,7 +339,7 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
       notableStats: [{ label: '1.30 rating at Big Events', rankLabel: '#3' }],
     };
     const modalHtml = renderToStaticMarkup(
-      <Top20QuickModal poster={poster} onDismiss={() => {}} />,
+      <Top20PosterModal poster={poster} onDismiss={() => {}} />,
     );
     expect(modalHtml).toContain('HLTV TOP 20 PLAYERS OF 2026');
     expect(modalHtml).toContain('#3');
@@ -384,13 +384,13 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
 
     const firstModalHtml = renderToStaticMarkup(<CareerView store={queuedStore} />);
     expect(firstModalHtml.match(/aria-modal="true"/g)).toHaveLength(1);
-    expect(firstModalHtml).toContain('data-testid="top20-quick-modal"');
+    expect(firstModalHtml).toContain('data-testid="top20-poster-modal"');
     expect(firstModalHtml).not.toContain('data-testid="career-decision-modal"');
 
     queuedStore.getState().dismissTop20Modal();
     const secondModalHtml = renderToStaticMarkup(<CareerView store={queuedStore} />);
     expect(secondModalHtml.match(/aria-modal="true"/g)).toHaveLength(1);
-    expect(secondModalHtml).not.toContain('data-testid="top20-quick-modal"');
+    expect(secondModalHtml).not.toContain('data-testid="top20-poster-modal"');
     expect(secondModalHtml).toContain('data-testid="career-decision-modal"');
 
     // Regression: DestinyNodeTicker honors blue accent on transfer highlights
@@ -468,7 +468,6 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
       join(__dirname, '..', 'CareerView', 'LogStream.tsx'),
       join(__dirname, '..', 'CareerView', 'DecisionModal.tsx'),
       join(__dirname, '..', 'CareerView', 'DestinyNodeTicker.tsx'),
-      join(__dirname, '..', 'CareerView', 'Top20QuickModal.tsx'),
       join(__dirname, '..', 'CareerView', 'careerHelpers.ts'),
     ];
     for (const file of phase7Files) {
