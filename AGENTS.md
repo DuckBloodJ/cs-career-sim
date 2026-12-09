@@ -48,11 +48,15 @@ npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a antigra
 本项目以 **GitHub Issues** 作为唯一任务看板（Taskboard），配合 Antigravity `/automation` 定期在全新干净上下文中推进单个中等粒度 Issue。
 
 ### 每次自动化会话的标准执行步骤（严格单 Issue 闭环）
-1. **检查仓库与挂起 PR 状态**：
+1. **检查、独立审查并自动合并挂起 PR**：
    - 执行 `git fetch origin && git checkout main && git pull`。
-   - 执行 `gh pr list --state open` 检查是否存在尚未合并的 PR。
-   - 若存在 CI 失败或存在合并冲突的 PR：优先切换到该 PR 分支修复问题、推送更新、在 PR 评论说明修复情况，随后**结束本轮会话**。
-   - 若存在健康且等待人类审阅的 PR 且后续 Issue 强依赖它：直接输出状态报告并结束本轮会话，避免分支分叉。
+   - 执行 `gh pr list --state open --json number,title,headRefName,mergeable` 检查挂起 PR。
+   - 若存在挂起 PR（取编号最小的一个 `<PR>`）：
+     - 先检查 `gh pr checks <PR>`：若 CI 仍在运行则直接结束本轮会话。
+     - 以独立审阅者身份执行 `gh pr diff <PR>`，按 `ponytail-review` 原则审查逻辑、测试与精简度；若改动包含 `src/components/`，同时对照 `docs/DESIGN.md` 与 `web-design-guidelines` 审查。
+     - **若存在 CI 失败、合并冲突或审查发现阻塞问题**：切换到 PR 分支修复问题、通过本地全部验证门禁后推送，在 PR 评论说明修复内容并**立即结束本轮会话**（由下一轮新上下文复审）。
+     - **若 CI 全绿且审查通过**：使用 `gh pr comment <PR>` 输出简明审查结论，然后执行 `gh pr merge <PR> --squash --delete-branch` 自动合并并删除远程分支，再执行 `git checkout main && git pull`，随后继续执行第 2 步认领下一个 Issue。
+     - *注意*：严禁对自身创建的 PR 执行 `gh pr review --approve`（GitHub 禁止自我批准）；严禁在提交新 PR 的同一轮对话里顺手合并自己刚创建的 PR。
 2. **认领单个最小编号 Issue**：
    - 执行 `gh issue list --state open --label "ready" --limit 20`（或按 `phase-*` 顺序），选取编号最小、未被 PR 占用的 Issue。
    - 在 Issue 下评论 `Claiming this issue in automated session.` 并切出新分支：`git checkout -b feat/issue-<number>-<short-slug>`。
