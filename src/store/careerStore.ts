@@ -158,6 +158,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
         completedFinal: null,
         summary: null,
         autoPlay: false,
+        sessionToken: null,
         logSequence: 1,
       });
 

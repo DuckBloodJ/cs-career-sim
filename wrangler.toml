@@ -1,0 +1,13 @@
+name = "cs-career-sim"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "./dist"
+
+# Bind the KV namespace used by Pages Functions (/api/worldline).
+# Create namespaces with:
+#   npx wrangler kv namespace create WORLDLINE_KV
+#   npx wrangler kv namespace create WORLDLINE_KV --preview
+# Replace the placeholder IDs below before deploying, or configure the binding in the Cloudflare Pages dashboard.
+[[kv_namespaces]]
+binding = "WORLDLINE_KV"
+id = "REPLACE_WITH_PRODUCTION_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"

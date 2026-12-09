@@ -42,3 +42,15 @@ export const EVENTS: readonly GameEventConfig[] = eventsJson as unknown as GameE
 export const NARRATIVE_TEMPLATES: NarrativeTemplatesData = narrativeJson as NarrativeTemplatesData;
 
 export { ERA_END_YEAR, ERA_START_YEAR, ERAS, ERAS_BY_YEAR, getEraByYear } from './eras';
+export {
+  MAX_ACHIEVEMENTS_PER_RUN,
+  MAX_RAW_ACHIEVEMENT_INPUT,
+  WORLDLINE_ACHIEVEMENTS,
+  WORLDLINE_ACHIEVEMENT_BY_ID,
+  WORLDLINE_ACHIEVEMENT_IDS,
+  computeMaxWorldlineAchievementsPerRun,
+  validateWorldlineAchievementIds,
+  type WorldlineValidationFailure,
+  type WorldlineValidationResult,
+  type WorldlineValidationSuccess,
+} from './worldlineAchievements';

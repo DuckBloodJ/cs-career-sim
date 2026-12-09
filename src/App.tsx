@@ -5,6 +5,7 @@ import {
   SetupView,
   SummaryView,
   TopBar,
+  useWorldlineSessionSync,
   useWorldlineStats,
 } from './components';
 import { useCareerStore } from './store';
@@ -16,7 +17,8 @@ export function App() {
   const career = useCareerStore((s) => s.career);
   const completedFinal = useCareerStore((s) => s.completedFinal);
   const summary = useCareerStore((s) => s.summary);
-  const worldlineStats = useWorldlineStats();
+  const { applySnapshot, ...worldlineStats } = useWorldlineStats();
+  useWorldlineSessionSync(applySnapshot);
 
   const activeMode: GameMode = career ? career.modeConfig.mode : setupMode;
 
