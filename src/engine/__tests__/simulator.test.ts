@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ERA_END_YEAR, EVENTS, getEraByYear } from '../../data';
-import type { CareerState, CareerStepInput } from '../../types';
+import type { CareerState, CareerStepInput, HistoricalEraEvent } from '../../types';
 import { getTeamById, getTeamSnapshotForYear, simulateLOD3Prelims } from '../matchEngine';
+import { renderGapEventNarrative } from '../narrative';
 import { createRng } from '../prng';
 import {
   SETUP_POINT_BUDGET,
@@ -330,6 +331,7 @@ describe('simulator: event-driven time jump and invitation eras', () => {
       expect(scheduled).toBeDefined();
       expect(record.month).toBe(scheduled!.month);
       expect(record.period).toBe(scheduled!.period);
+      expect(record.format).toBeDefined();
     }
 
     // Should have far fewer steps than total 36 periods/year * 5 years = 180 empty ticks
@@ -589,5 +591,253 @@ describe('simulator: high-tolerance retirement, unemployment, and 2027 hard time
     expect(state.retirementReason).toBe('timeline_cap_2027');
     expect(state.currentDate).toEqual({ year: ERA_END_YEAR, month: 12, period: 'late' });
     expect(['active_legend', 'rising_prospect']).toContain(state.activeLegendStatus);
+  });
+});
+
+describe('simulator: historicalEvents.json dual-branch scanning', () => {
+  const hundenBugEvent: HistoricalEraEvent = {
+    id: 'hist_2020_hunden_bug',
+    year: 2020,
+    month: 8,
+    period: 'late',
+    scope: 'team_specific',
+    targetTeamIds: ['heroic'],
+    title: '2020 Heroic 教练视角 Bug 丑闻',
+    involvedPrompt: '队内教练 HUNDEN 在正式比赛中利用观战视角 Bug 东窗事发，ESIC 正在向全队问询。',
+    involvedChoices: [
+      {
+        id: 'cooperate_esic',
+        label: '配合 ESIC 调查并与教练切割',
+        autoWeight: 70,
+        resultText: '{id} 配合调查并稳住 {team} 队内心态，避免了禁赛风波。',
+        effects: { mentality: 3, worldlineFlag: 'heroic_hunden_clean' },
+      },
+      {
+        id: 'stay_silent',
+        label: '保持沉默静待俱乐部公关',
+        autoWeight: 30,
+        resultText: '{id} 选择缄默，舆论风暴让 {team} 承受巨大压力。',
+        effects: { aura: -10, worldlineFlag: 'heroic_hunden_silent' },
+      },
+    ],
+    observerNewsText: 'ESIC 正式公布教练观战视角 Bug 调查报告，Heroic 教练 HUNDEN 遭到禁赛处罚，引发圈内大地震。',
+    sourceUrl: 'https://liquipedia.net/counterstrike/Coaching_Bug_Scandal',
+  };
+
+  const cs2LaunchEvent: HistoricalEraEvent = {
+    id: 'hist_2023_cs2_launch',
+    year: 2023,
+    month: 9,
+    period: 'late',
+    scope: 'era_global',
+    title: 'Counter-Strike 2 正式上线',
+    involvedPrompt: 'Valve 正式发布 CS2 取代 CS:GO，Sub-tick 与体积烟彻底改变战术生态。',
+    involvedChoices: [
+      {
+        id: 'grind_subtick',
+        label: '通宵加练适应 Sub-tick 与新道具',
+        autoWeight: 60,
+        resultText: '{id} 抢先适应新版本机制，CS2 契合度显著提升。',
+        effects: { metaFitDelta: 12, utility: 2, worldlineFlag: 'cs2_early_adopter' },
+      },
+      {
+        id: 'keep_csgo_habits',
+        label: '延续 CS:GO 习惯以赛代练',
+        autoWeight: 40,
+        resultText: '{id} 尝试沿用旧版本肌肉记忆，短期内略显挣扎。',
+        effects: { metaFitDelta: -6, worldlineFlag: 'cs2_slow_start' },
+      },
+    ],
+    observerNewsText: 'Valve 正式上线 Counter-Strike 2，全球职业赛场全面切入新引擎时代。',
+    sourceUrl: 'https://liquipedia.net/counterstrike/Counter-Strike_2',
+  };
+
+  it('pauses for involved choice in steer mode when player is on targetTeamIds and never re-triggers', () => {
+    let state = createCareer({
+      mode: 'steer',
+      seed: 202001,
+      playerId: 'stavnTest',
+      region: 'EU',
+      countryCode: 'DK',
+      debutYear: 2020,
+      debutAge: 19,
+      initialTeamId: 'heroic',
+    });
+    state = { ...state, currentDate: { year: 2020, month: 7, period: 'mid' } };
+
+    let sawDecision = false;
+    let resolvedLogCount = 0;
+    const prevMentality = state.player.attributes.mentality;
+
+    for (let i = 0; i < 15 && state.status !== 'finished'; i += 1) {
+      const input: CareerStepInput = { historicalEvents: [hundenBugEvent] };
+      if (state.pendingDecision) {
+        if (state.pendingDecision.eventId === hundenBugEvent.id) {
+          sawDecision = true;
+          expect(state.pendingDecision.historicalEvent?.id).toBe(hundenBugEvent.id);
+          expect(state.pendingDecision.options.map((o) => o.id)).toEqual([
+            'cooperate_esic',
+            'stay_silent',
+          ]);
+          input.decisionChoiceId = 'cooperate_esic';
+        } else {
+          input.decisionChoiceId = state.pendingDecision.options[0]!.id;
+        }
+      }
+      if (state.activeFinal?.pendingTacticalDecision) {
+        input.tacticalChoiceId = state.activeFinal.pendingTacticalDecision.options[0]!.id;
+      }
+
+      const res = stepCareer(state, input);
+      for (const log of res.gapEvents) {
+        if (log.eventId === hundenBugEvent.id) {
+          resolvedLogCount += 1;
+          expect(log.historical?.mode).toBe('involved');
+          expect(log.choiceId).toBe('cooperate_esic');
+          const rendered = renderGapEventNarrative(log, res.state.player, 0, createRng(1));
+          expect(rendered.title).toContain(hundenBugEvent.title);
+          expect(rendered.body).toContain('stavnTest');
+        }
+      }
+      state = res.state;
+      if (state.currentDate.year > 2020) break;
+    }
+
+    expect(sawDecision).toBe(true);
+    expect(resolvedLogCount).toBe(1);
+    expect(state.worldlineFlags).toContain('heroic_hunden_clean');
+    expect(state.player.attributes.mentality).toBeGreaterThanOrEqual(prevMentality);
+  });
+
+  it('auto-resolves involved choice in destiny mode when player is on targetTeamIds', () => {
+    let state = createCareer({
+      mode: 'destiny',
+      seed: 202002,
+      region: 'EU',
+      countryCode: 'DK',
+      debutYear: 2020,
+      debutAge: 19,
+      initialTeamId: 'heroic',
+    });
+    state = { ...state, currentDate: { year: 2020, month: 7, period: 'mid' } };
+
+    let involvedLogs = 0;
+    for (let i = 0; i < 20 && state.status !== 'finished'; i += 1) {
+      const res = stepCareer(state, { historicalEvents: [hundenBugEvent] });
+      expect(res.state.pendingDecision).toBeNull();
+      for (const log of res.gapEvents) {
+        if (log.eventId === hundenBugEvent.id) {
+          involvedLogs += 1;
+          expect(log.historical?.mode).toBe('involved');
+          expect(['cooperate_esic', 'stay_silent']).toContain(log.choiceId);
+        }
+      }
+      state = res.state;
+      if (state.currentDate.year > 2020) break;
+    }
+
+    expect(involvedLogs).toBe(1);
+    expect(
+      state.worldlineFlags.includes('heroic_hunden_clean') ||
+        state.worldlineFlags.includes('heroic_hunden_silent'),
+    ).toBe(true);
+  });
+
+  it('silently emits observerNewsText without pausing or applying effects when player is not on targetTeamIds', () => {
+    let state = createCareer({
+      mode: 'steer',
+      seed: 202003,
+      region: 'EU',
+      countryCode: 'DK',
+      debutYear: 2020,
+      debutAge: 21,
+      initialTeamId: 'astralis',
+    });
+    state = { ...state, currentDate: { year: 2020, month: 7, period: 'mid' } };
+
+    let observerLogs = 0;
+    for (let i = 0; i < 20 && state.status !== 'finished'; i += 1) {
+      const input: CareerStepInput = { historicalEvents: [hundenBugEvent] };
+      if (state.pendingDecision) {
+        expect(state.pendingDecision.eventId).not.toBe(hundenBugEvent.id);
+        input.decisionChoiceId = state.pendingDecision.options[0]!.id;
+      }
+      if (state.activeFinal?.pendingTacticalDecision) {
+        input.tacticalChoiceId = state.activeFinal.pendingTacticalDecision.options[0]!.id;
+      }
+      const res = stepCareer(state, input);
+      for (const log of res.gapEvents) {
+        if (log.eventId === hundenBugEvent.id) {
+          observerLogs += 1;
+          expect(log.historical?.mode).toBe('observer');
+          expect(log.historical?.text).toBe(hundenBugEvent.observerNewsText);
+          expect(log.choiceId).toBeUndefined();
+          expect(log.effectsApplied).toEqual({});
+        }
+      }
+      state = res.state;
+      if (state.currentDate.year > 2020) break;
+    }
+
+    expect(observerLogs).toBe(1);
+    expect(state.worldlineFlags).not.toContain('heroic_hunden_clean');
+    expect(state.worldlineFlags).not.toContain('heroic_hunden_silent');
+  });
+
+  it('triggers era_global events as involved for any team and catches post-final-tournament year-end historical events', () => {
+    // 1. era_global triggers involved choice for non-EU APAC team (tyloo)
+    let globalState = createCareer({
+      mode: 'steer',
+      seed: 202309,
+      region: 'APAC',
+      countryCode: 'CN',
+      debutYear: 2023,
+      debutAge: 20,
+      initialTeamId: 'tyloo',
+    });
+    globalState = { ...globalState, currentDate: { year: 2023, month: 8, period: 'early' } };
+
+    let sawGlobalDecision = false;
+    for (let i = 0; i < 20 && globalState.status !== 'finished'; i += 1) {
+      const input: CareerStepInput = { historicalEvents: [cs2LaunchEvent] };
+      if (globalState.pendingDecision) {
+        if (globalState.pendingDecision.eventId === cs2LaunchEvent.id) {
+          sawGlobalDecision = true;
+          input.decisionChoiceId = 'grind_subtick';
+        } else {
+          input.decisionChoiceId = globalState.pendingDecision.options[0]!.id;
+        }
+      }
+      if (globalState.activeFinal?.pendingTacticalDecision) {
+        input.tacticalChoiceId = globalState.activeFinal.pendingTacticalDecision.options[0]!.id;
+      }
+      const res = stepCareer(globalState, input);
+      globalState = res.state;
+      if (globalState.currentDate.year > 2023) break;
+    }
+    expect(sawGlobalDecision).toBe(true);
+    expect(globalState.worldlineFlags).toContain('cs2_early_adopter');
+
+    // 2. Late-December historical event after the year's last tournament still fires during year-end transition
+    const lateDecEvent: HistoricalEraEvent = {
+      ...hundenBugEvent,
+      id: 'hist_2020_late_dec_news',
+      month: 12,
+      period: 'late',
+    };
+    let yearEndState = createCareer({
+      mode: 'destiny',
+      seed: 202012,
+      region: 'EU',
+      countryCode: 'DK',
+      debutYear: 2020,
+      debutAge: 20,
+      initialTeamId: 'astralis',
+    });
+    yearEndState = { ...yearEndState, currentDate: { year: 2020, month: 12, period: 'mid' } };
+
+    const res = stepCareer(yearEndState, { historicalEvents: [lateDecEvent] });
+    expect(res.kind).toBe('annual_review');
+    expect(res.gapEvents.some((ev) => ev.eventId === lateDecEvent.id && ev.historical?.mode === 'observer')).toBe(true);
   });
 });

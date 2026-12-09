@@ -430,4 +430,71 @@ describe('narrative: aura contrast, veteran pension banter, and gap-event render
     expect(containsEmoji(renderedGap.body)).toBe(false);
     expect(renderedGap.quotes.length).toBeGreaterThanOrEqual(1);
   });
+
+  it('uses Swiss elimination labels for 2026 Cologne Major narrative and renders historical event logs cleanly', () => {
+    const player = makePlayer();
+    const swissExit = generateTournamentNarrative(
+      makeTournamentRecord({
+        tournamentId: 'iem_cologne_major_2026',
+        tournamentName: 'IEM 科隆 Major 2026',
+        year: 2026,
+        tier: 'MAJOR',
+        format: 'swiss',
+        placement: 'GroupStage',
+        playerStats: { ...makeTournamentRecord().playerStats, rating: 0.96, formBranch: 'normal' },
+      }),
+      player,
+      0,
+      createRng(2026),
+    );
+    expect(swissExit.title).toContain('瑞士轮');
+    expect(swissExit.title).not.toContain('小组出局');
+    expect(swissExit.title).not.toContain('小组赛出局');
+    expect(containsEmoji(swissExit.title)).toBe(false);
+    expect(containsEmoji(swissExit.body)).toBe(false);
+
+    const observerRendered = renderGapEventNarrative(
+      {
+        date: { year: 2020, month: 8, period: 'late' },
+        eventId: 'hist_2020_hunden_bug',
+        effectsApplied: {},
+        context: { teamId: 'astralis', oppTeamId: 'heroic', map: 'Nuke', teammate: 'device', rating: 1.08 },
+        historical: {
+          mode: 'observer',
+          title: '2020 教练视角 Bug 丑闻',
+          text: 'ESIC 公布教练观战视角漏洞调查结果，Heroic 教练 HUNDEN 遭到禁赛处罚。',
+          scope: 'team_specific',
+        },
+      },
+      player,
+      0,
+      createRng(2020),
+    );
+    expect(observerRendered.title).toBe('历史新闻 - 2020 教练视角 Bug 丑闻');
+    expect(observerRendered.body).toContain('HUNDEN');
+    expect(containsEmoji(observerRendered.body)).toBe(false);
+
+    const involvedRendered = renderGapEventNarrative(
+      {
+        date: { year: 2020, month: 8, period: 'late' },
+        eventId: 'hist_2020_hunden_bug',
+        choiceId: 'report_immediately',
+        effectsApplied: { mentality: 2 },
+        context: { teamId: 'heroic', oppTeamId: 'astralis', map: 'Nuke', teammate: 'cadiaN', rating: 1.1 },
+        historical: {
+          mode: 'involved',
+          title: '2020 教练视角 Bug 丑闻',
+          text: '{id} 选择第一时间与 {team} 切割并配合 ESIC 调查，保住个人职业清白。',
+          scope: 'team_specific',
+        },
+      },
+      player,
+      0,
+      createRng(2020),
+    );
+    expect(involvedRendered.title).toBe('历史事件 - 2020 教练视角 Bug 丑闻');
+    expect(involvedRendered.body).toContain('kazePro');
+    expect(involvedRendered.body).toContain('HEROIC');
+    expect(involvedRendered.body).not.toMatch(/\{[^}]*\}/);
+  });
 });

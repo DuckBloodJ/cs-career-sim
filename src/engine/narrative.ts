@@ -1,4 +1,4 @@
-import { EVENTS, HIDDEN_TRAIT_THRESHOLDS, NARRATIVE_TEMPLATES } from '../data';
+import { EVENTS, HIDDEN_TRAIT_THRESHOLDS, HISTORICAL_EVENTS, NARRATIVE_TEMPLATES } from '../data';
 import type {
   CareerSealTier,
   CommunityQuote,
@@ -9,10 +9,9 @@ import type {
   PlayerMatchStats,
   PlayerProfile,
   QuoteSource,
-  TournamentPlacement,
   TournamentRecord,
 } from '../types';
-import { getTeamById, getTeamSnapshotForYear } from './matchEngine';
+import { getTeamById, getTeamSnapshotForYear, getTournamentPlacementLabel } from './matchEngine';
 import { type Rng, weightedPick } from './prng';
 import { clamp, sumTalentHook } from './ratingEngine';
 
@@ -235,15 +234,6 @@ export function generateCommunityQuotes(params: GenerateQuotesParams, rng: Rng):
   return quotes;
 }
 
-const PLACEMENT_LABEL: Record<TournamentPlacement, string> = {
-  '1st': '冠军',
-  '2nd': '亚军',
-  '3rd-4th': '四强',
-  '5th-8th': '八强',
-  GroupStage: '小组出局',
-  QualifierFailed: '预选出局',
-};
-
 export interface RenderedTournamentNarrative {
   tone: MatchNarrativeTone;
   title: string;
@@ -277,7 +267,7 @@ export function generateTournamentNarrative(
   const won = record.placement === '1st';
   const tone = classifyMatchTone(record.playerStats, won);
 
-  const placementText = PLACEMENT_LABEL[record.placement];
+  const placementText = getTournamentPlacementLabel(record);
   const awardTag = record.wonMvp ? ' / MVP' : record.wonEvp ? ' / EVP' : '';
   const title = `${record.tournamentName} - ${placementText}${awardTag}`;
 
@@ -329,6 +319,29 @@ export function renderGapEventNarrative(
     teammate: log.context.teammate,
     rating: log.context.rating,
   };
+
+  if (log.historical) {
+    const prefix = log.historical.mode === 'observer' ? '历史新闻' : '历史事件';
+    return {
+      title: `${prefix} - ${log.historical.title}`,
+      body: interpolateTemplate(log.historical.text, context),
+      quotes: [],
+    };
+  }
+
+  const historicalEvent = HISTORICAL_EVENTS.find((ev) => ev.id === log.eventId);
+  if (historicalEvent) {
+    const chosen = log.choiceId
+      ? historicalEvent.involvedChoices.find((c) => c.id === log.choiceId)
+      : undefined;
+    const rawText = chosen ? chosen.resultText : historicalEvent.observerNewsText;
+    const prefix = chosen ? '历史事件' : '历史新闻';
+    return {
+      title: `${prefix} - ${historicalEvent.title}`,
+      body: interpolateTemplate(rawText, context),
+      quotes: [],
+    };
+  }
 
   if (!event) {
     return {

@@ -9,9 +9,11 @@ import {
   generateMapVeto,
   getTeamById,
   getTeamSnapshotForYear,
+  getTournamentPlacementLabel,
   mapWinProbToRoundWinProb,
   resolveConvergedOutcome,
   resolveHalfWinProbability,
+  resolveTournamentFormat,
   runFinalMatchToCompletion,
   simulateLOD1Tournament,
   simulateLOD2Tournament,
@@ -418,5 +420,159 @@ describe('matchEngine: final match micro-simulation, 10-player scoreboard, and t
     const empiricalMapWinRate = wins / trials;
     expect(empiricalMapWinRate).toBeGreaterThan(0.64);
     expect(empiricalMapWinRate).toBeLessThan(0.82);
+  });
+});
+
+describe('matchEngine: TournamentFormat fallback and format-aware elimination labels', () => {
+  it('resolves explicit formats and falls back to swiss for 2017+ Majors and gsl_groups otherwise', () => {
+    expect(resolveTournamentFormat({ tier: 'MAJOR' }, 2026)).toBe('swiss');
+    expect(resolveTournamentFormat({ tier: 'MAJOR' }, 2017)).toBe('swiss');
+    expect(resolveTournamentFormat({ tier: 'MAJOR' }, 2016)).toBe('gsl_groups');
+    expect(resolveTournamentFormat({ tier: 'T1' }, 2025)).toBe('gsl_groups');
+    expect(resolveTournamentFormat({ tier: 'T1', format: 'swiss' }, 2025)).toBe('swiss');
+    expect(resolveTournamentFormat({ tier: 'T1', format: 'play_in_gsl' }, 2024)).toBe('play_in_gsl');
+    expect(resolveTournamentFormat({ tier: 'T1', format: 'double_elim' }, 2024)).toBe('double_elim');
+    expect(resolveTournamentFormat({ tier: 'T1', format: 'single_elim' }, 2024)).toBe('single_elim');
+    expect(resolveTournamentFormat({ tier: 'T1', format: 'round_robin' }, 2022)).toBe('round_robin');
+  });
+
+  it('produces format-accurate elimination labels and never outputs 小组赛出局/小组出局 for Swiss 2026 Cologne Major', () => {
+    const baseStats = {
+      kills: 20,
+      deaths: 20,
+      kpr: 0.7,
+      surviving: 32,
+      adr: 74,
+      multiKills: 16,
+      kast: 70,
+      roundSwing: 0,
+      rating: 1.02,
+      formTier: 'B' as const,
+      formBranch: 'normal' as const,
+    };
+
+    // Swiss 2-3 / 1-3 / 0-3
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'swiss',
+        tier: 'MAJOR',
+        year: 2026,
+        stagesPlayed: [{ stage: 'Stage2', opponentTeamId: 'faze', won: false, scoreFor: 1, scoreAgainst: 2, playerStats: baseStats }],
+        playerStats: baseStats,
+      }),
+    ).toBe('瑞士轮 2-3 止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'swiss',
+        tier: 'MAJOR',
+        year: 2026,
+        stagesPlayed: [{ stage: 'Stage1', opponentTeamId: 'faze', won: false, scoreFor: 0, scoreAgainst: 2, playerStats: { ...baseStats, rating: 0.9 } }],
+        playerStats: { ...baseStats, rating: 0.9 },
+      }),
+    ).toBe('瑞士轮 1-3 止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'swiss',
+        tier: 'MAJOR',
+        year: 2026,
+        stagesPlayed: [{ stage: 'Stage1', opponentTeamId: 'faze', won: false, scoreFor: 0, scoreAgainst: 2, playerStats: { ...baseStats, rating: 0.72 } }],
+        playerStats: { ...baseStats, rating: 0.72 },
+      }),
+    ).toBe('瑞士轮 0-3 止步');
+
+    // Other 5 formats
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'gsl_groups',
+        tier: 'T1',
+        year: 2024,
+        stagesPlayed: [],
+        playerStats: baseStats,
+      }),
+    ).toBe('GSL 小组赛止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'play_in_gsl',
+        tier: 'T1',
+        year: 2024,
+        stagesPlayed: [{ stage: 'PlayIn', opponentTeamId: 'faze', won: false, scoreFor: 0, scoreAgainst: 2, playerStats: baseStats }],
+        playerStats: baseStats,
+      }),
+    ).toBe('Play-In 阶段止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'play_in_gsl',
+        tier: 'T1',
+        year: 2024,
+        stagesPlayed: [{ stage: 'GroupStage', opponentTeamId: 'faze', won: false, scoreFor: 1, scoreAgainst: 2, playerStats: baseStats }],
+        playerStats: baseStats,
+      }),
+    ).toBe('GSL 小组赛止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'double_elim',
+        tier: 'T1',
+        year: 2024,
+        stagesPlayed: [],
+        playerStats: baseStats,
+      }),
+    ).toBe('败者组止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'single_elim',
+        tier: 'T1',
+        year: 2024,
+        stagesPlayed: [],
+        playerStats: baseStats,
+      }),
+    ).toBe('单败淘汰止步');
+    expect(
+      getTournamentPlacementLabel({
+        placement: 'GroupStage',
+        format: 'round_robin',
+        tier: 'T1',
+        year: 2021,
+        stagesPlayed: [],
+        playerStats: baseStats,
+      }),
+    ).toBe('循环赛止步');
+
+    // Live simulation check on 2026 Cologne Major early exit
+    const era2026 = getEraByYear(2026)!;
+    const cologneMajor = era2026.schedule.find((t) => t.id === 'iem_cologne_major_2026')!;
+    const weakPlayer = makeTestPlayer({
+      attributes: { aim: 35, sense: 35, clutch: 35, utility: 35, comms: 35, mentality: 35 },
+      talentIds: [],
+    });
+
+    let sawSwissElim = false;
+    for (let seed = 1; seed <= 50 && !sawSwissElim; seed += 1) {
+      const prelim = simulateLOD3Prelims(
+        {
+          player: weakPlayer,
+          teamId: 'tyloo',
+          era: era2026,
+          tournament: cologneMajor,
+          qualifiedViaQualifier: false,
+        },
+        createRng(seed),
+      );
+      if (!prelim.reachedFinal && prelim.record.placement === 'GroupStage') {
+        sawSwissElim = true;
+        expect(prelim.record.format).toBe('swiss');
+        const label = getTournamentPlacementLabel(prelim.record);
+        expect(label).toMatch(/^瑞士轮 [012]-3 止步$/);
+        expect(label).not.toContain('小组');
+      }
+    }
+    expect(sawSwissElim).toBe(true);
   });
 });

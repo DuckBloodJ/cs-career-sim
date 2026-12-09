@@ -3,6 +3,8 @@ import type {
   GameEventConfig,
   GameVersion,
   HiddenAttributes,
+  HistoricalEraEvent,
+  HistoricalEventScope,
   InviteRule,
   Period,
   PlayerAttributes,
@@ -242,6 +244,7 @@ export interface PendingCareerDecision {
   title: string;
   eventId?: string;
   event?: GameEventConfig;
+  historicalEvent?: HistoricalEraEvent;
   offers?: TeamOffer[];
   options: Array<{
     id: string;
@@ -249,6 +252,14 @@ export interface PendingCareerDecision {
     autoWeight: number;
     meta?: Record<string, string | number | boolean>;
   }>;
+}
+
+export interface HistoricalEventLogPayload {
+  mode: 'involved' | 'observer';
+  title: string;
+  text: string;
+  scope: HistoricalEventScope;
+  sourceUrl?: string;
 }
 
 export interface GapEventLog {
@@ -263,6 +274,7 @@ export interface GapEventLog {
     teammate?: string;
     rating: number;
   };
+  historical?: HistoricalEventLogPayload;
 }
 
 export interface AnnualSummaryRecord {
@@ -354,6 +366,7 @@ export interface CareerStepInput {
   decisionChoiceId?: string;
   tacticalChoiceId?: FinalTacticalOption['id'];
   localHistoryCounts?: Readonly<Record<string, number>>;
+  historicalEvents?: readonly HistoricalEraEvent[];
 }
 
 export type CareerStepKind =
