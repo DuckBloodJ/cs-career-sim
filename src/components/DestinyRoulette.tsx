@@ -20,7 +20,7 @@ interface ReelRowSpec {
   label: string;
   decoys: string[];
   finalText: string;
-  accent?: 'gold' | 'blue' | 'default';
+  accent?: 'gold' | 'default';
 }
 
 const ROW_HEIGHT = 34;
@@ -34,8 +34,11 @@ export function DestinyRoulette({ preview, muted, onComplete }: DestinyRouletteP
   const completedRef = useRef(false);
   const mutedRef = useRef(muted);
   const onCompleteRef = useRef(onComplete);
-  mutedRef.current = muted;
-  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    mutedRef.current = muted;
+    onCompleteRef.current = onComplete;
+  }, [muted, onComplete]);
 
   const reels = useMemo<ReelRowSpec[]>(() => {
     const tLabel =
@@ -56,7 +59,6 @@ export function DestinyRoulette({ preview, muted, onComplete }: DestinyRouletteP
         label: '游戏 ID',
         decoys: ['kaze99', 'zorix', 'm1ran', 'vexel', 'danik'],
         finalText: preview.player.id,
-        accent: 'blue',
       },
       {
         id: 'country',
@@ -86,7 +88,7 @@ export function DestinyRoulette({ preview, muted, onComplete }: DestinyRouletteP
           '2023 · CS2 · 席位制时代',
           '2025 · CS2 · VRS 开放时代',
         ],
-        finalText: `${preview.player.debutYear} · ${GAME_VERSION_LABELS[preview.gameVersion]} · ${preview.teamName} (${INVITE_RULE_LABELS[preview.inviteRule].split(' ')[0]})`,
+        finalText: `${preview.player.debutYear} · ${GAME_VERSION_LABELS[preview.gameVersion]} · ${preview.teamName} (${INVITE_RULE_LABELS[preview.inviteRule].split(' (')[0]})`,
         accent: 'gold',
       },
       {
@@ -208,11 +210,9 @@ export function DestinyRoulette({ preview, muted, onComplete }: DestinyRouletteP
           const valueColorClass =
             isLocked && reel.accent === 'gold'
               ? 'text-[var(--accent-gold)]'
-              : isLocked && reel.accent === 'blue'
+              : isLocked
                 ? 'text-[var(--text-primary)]'
-                : isLocked
-                  ? 'text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)]';
+                : 'text-[var(--text-secondary)]';
 
           return (
             <div
@@ -242,8 +242,8 @@ export function DestinyRoulette({ preview, muted, onComplete }: DestinyRouletteP
                   </div>
                 ) : (
                   <motion.div
-                    initial={{ transform: 'translateY(0px)' }}
-                    animate={{ transform: `translateY(${targetOffset}px)` }}
+                    initial={{ y: 0 }}
+                    animate={{ y: targetOffset }}
                     transition={{
                       duration: SPIN_DURATION_MS / 1000,
                       delay: (idx * STEP_STAGGER_MS) / 1000,

@@ -72,7 +72,10 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
   const setConsentWorldlineUpload = useCareerStore((s) => s.setConsentWorldlineUpload);
 
   const playerIdInputRef = useRef<HTMLInputElement>(null);
+  const talentSectionRef = useRef<HTMLElement>(null);
   const attrSectionRef = useRef<HTMLElement>(null);
+  const steerTabRef = useRef<HTMLButtonElement>(null);
+  const destinyTabRef = useRef<HTMLButtonElement>(null);
 
   // Initial deterministic rolls for debut years & 10-pull talent pool
   const [initialPools] = useState(() => {
@@ -111,11 +114,14 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
   );
   const remainingPoints = getRemainingPoints(allocatedPoints);
 
-  const handleModeSwitch = (nextMode: GameMode) => {
+  const handleModeSwitch = (nextMode: GameMode, moveFocus = false) => {
     if (nextMode === mode) return;
     playMechanicalTick(muted);
     setDestinyPreview(null);
     onModeChange(nextMode);
+    if (moveFocus) {
+      (nextMode === 'steer' ? steerTabRef : destinyTabRef).current?.focus();
+    }
   };
 
   const handleRandomId = () => {
@@ -182,6 +188,8 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
       setErrors(validation.errors);
       if (validation.errors.playerId) {
         playerIdInputRef.current?.focus();
+      } else if (validation.errors.talents) {
+        talentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else if (validation.errors.points) {
         attrSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
@@ -229,15 +237,24 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
               aria-label="模拟模式切换"
               onKeyDown={(e) => {
                 if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                  handleModeSwitch(mode === 'steer' ? 'destiny' : 'steer');
+                  e.preventDefault();
+                  handleModeSwitch(mode === 'steer' ? 'destiny' : 'steer', true);
+                } else if (e.key === 'Home') {
+                  e.preventDefault();
+                  handleModeSwitch('steer', true);
+                } else if (e.key === 'End') {
+                  e.preventDefault();
+                  handleModeSwitch('destiny', true);
                 }
               }}
               className="grid shrink-0 grid-cols-2 border border-[var(--border-strong)] bg-[var(--bg-base)] p-0.5"
             >
               <button
+                ref={steerTabRef}
                 id="setup-mode-tab-steer"
                 type="button"
                 role="tab"
+                tabIndex={mode === 'steer' ? 0 : -1}
                 aria-selected={mode === 'steer'}
                 aria-controls="setup-mode-panel"
                 onClick={() => handleModeSwitch('steer')}
@@ -250,9 +267,11 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
                 掌舵模式
               </button>
               <button
+                ref={destinyTabRef}
                 id="setup-mode-tab-destiny"
                 type="button"
                 role="tab"
+                tabIndex={mode === 'destiny' ? 0 : -1}
                 aria-selected={mode === 'destiny'}
                 aria-controls="setup-mode-panel"
                 onClick={() => handleModeSwitch('destiny')}
@@ -291,7 +310,7 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
                       htmlFor="setup-player-id"
                       className="block text-[12px] font-medium text-[var(--text-secondary)]"
                     >
-                      游戏 ID <span className="text-[var(--accent-red)]">*</span>
+                      游戏 ID <span aria-hidden="true" className="text-[var(--accent-red)]">*</span>
                     </label>
                     <div className="mt-1 flex gap-1.5">
                       <input
@@ -639,7 +658,7 @@ export function SetupView({ mode, onModeChange, worldlineStats }: SetupViewProps
               </section>
 
               {/* 4. Talent 10-pull pick 3 */}
-              <section className="space-y-3 p-4">
+              <section ref={talentSectionRef} className="space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">

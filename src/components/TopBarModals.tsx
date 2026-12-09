@@ -15,6 +15,11 @@ interface ModalShellProps {
 function ModalShell({ title, subtitle, onClose, children }: ModalShellProps) {
   const shouldReduceMotion = useReducedMotion();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -22,7 +27,7 @@ function ModalShell({ title, subtitle, onClose, children }: ModalShellProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -30,7 +35,7 @@ function ModalShell({ title, subtitle, onClose, children }: ModalShellProps) {
       window.removeEventListener('keydown', onKeyDown);
       previouslyFocused?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div
@@ -105,9 +110,18 @@ const LOCAL_ACHIEVEMENTS = ACHIEVEMENTS.filter((a) => a.scope === 'local');
 
 export function HallOfFameModal({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<'hof' | 'achievements'>('hof');
+  const hofTabRef = useRef<HTMLButtonElement>(null);
+  const achTabRef = useRef<HTMLButtonElement>(null);
   const hallOfFame = useMetaStore((s) => s.hallOfFame);
   const unlockedIds = useMetaStore((s) => s.unlockedAchievementIds);
   const unlockedSet = new Set(unlockedIds);
+
+  const switchTab = (next: 'hof' | 'achievements', moveFocus = false) => {
+    setTab(next);
+    if (moveFocus) {
+      (next === 'hof' ? hofTabRef : achTabRef).current?.focus();
+    }
+  };
 
   return (
     <ModalShell
@@ -121,18 +135,27 @@ export function HallOfFameModal({ onClose }: { onClose: () => void }) {
           aria-label="名人堂与图鉴切换"
           onKeyDown={(e) => {
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-              setTab((prev) => (prev === 'hof' ? 'achievements' : 'hof'));
+              e.preventDefault();
+              switchTab(tab === 'hof' ? 'achievements' : 'hof', true);
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              switchTab('hof', true);
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              switchTab('achievements', true);
             }
           }}
           className="grid grid-cols-2 border border-[var(--border-subtle)] bg-[var(--bg-base)] p-0.5"
         >
           <button
+            ref={hofTabRef}
             id="hof-modal-tab-hof"
             type="button"
             role="tab"
+            tabIndex={tab === 'hof' ? 0 : -1}
             aria-selected={tab === 'hof'}
             aria-controls="hof-modal-panel"
-            onClick={() => setTab('hof')}
+            onClick={() => switchTab('hof')}
             className={`min-h-[36px] px-3 py-2 text-[12px] font-medium transition-[background-color,color] duration-150 ${
               tab === 'hof'
                 ? 'bg-[#2e689b] text-white'
@@ -142,12 +165,14 @@ export function HallOfFameModal({ onClose }: { onClose: () => void }) {
             本地名人堂 (<span className="font-num">{hallOfFame.length}/5</span>)
           </button>
           <button
+            ref={achTabRef}
             id="hof-modal-tab-achievements"
             type="button"
             role="tab"
+            tabIndex={tab === 'achievements' ? 0 : -1}
             aria-selected={tab === 'achievements'}
             aria-controls="hof-modal-panel"
-            onClick={() => setTab('achievements')}
+            onClick={() => switchTab('achievements')}
             className={`min-h-[36px] px-3 py-2 text-[12px] font-medium transition-[background-color,color] duration-150 ${
               tab === 'achievements'
                 ? 'bg-[#2e689b] text-white'
@@ -176,13 +201,13 @@ export function HallOfFameModal({ onClose }: { onClose: () => void }) {
               <table className="w-full border-collapse text-left text-[12px]">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[11px] text-[var(--text-secondary)]">
-                    <th className="px-3 py-2 font-semibold">#</th>
-                    <th className="px-3 py-2 font-semibold">选手 / 战队</th>
-                    <th className="px-3 py-2 font-semibold">印章</th>
-                    <th className="font-num px-3 py-2 text-right font-semibold">Rating</th>
-                    <th className="font-num px-3 py-2 text-right font-semibold">Major / S</th>
-                    <th className="font-num px-3 py-2 text-right font-semibold">HLTV 最高</th>
-                    <th className="font-num px-3 py-2 text-right font-semibold">荣誉分</th>
+                    <th scope="col" className="px-3 py-2 font-semibold">#</th>
+                    <th scope="col" className="px-3 py-2 font-semibold">选手 / 战队</th>
+                    <th scope="col" className="px-3 py-2 font-semibold">印章</th>
+                    <th scope="col" className="font-num px-3 py-2 text-right font-semibold">Rating</th>
+                    <th scope="col" className="font-num px-3 py-2 text-right font-semibold">Major / S</th>
+                    <th scope="col" className="font-num px-3 py-2 text-right font-semibold">HLTV 最高</th>
+                    <th scope="col" className="font-num px-3 py-2 text-right font-semibold">荣誉分</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">

@@ -152,7 +152,14 @@ describe('SetupView: talent 10-pull pick-3 and mutual exclusion', () => {
     expect(afterDeselect).not.toContain(lanBeast.id);
     expect(getExcludedTalentIds(afterDeselect, pool).has(onlineWarrior.id)).toBe(false);
 
-    // Direct conflict check blocks submitting conflicting talents
+    // Direct conflict check blocks submitting 3 talents containing a mutually exclusive pair
+    const compatibleThird = pool.find(
+      (t) =>
+        t.id !== lanBeast.id &&
+        t.id !== onlineWarrior.id &&
+        !t.exclusiveWith.includes(lanBeast.id) &&
+        !t.exclusiveWith.includes(onlineWarrior.id),
+    )!;
     const conflictValidation = validateSteerDraft({
       playerId: 'testPro',
       realName: '',
@@ -162,11 +169,42 @@ describe('SetupView: talent 10-pull pick-3 and mutual exclusion', () => {
       ctRole: 'Anchor',
       isIGL: false,
       debutYear: 2022,
-      selectedTalentIds: [lanBeast.id, onlineWarrior.id],
+      selectedTalentIds: [lanBeast.id, onlineWarrior.id, compatibleThird.id],
       allocatedPoints: createBalancedAllocation(),
     });
     expect(conflictValidation.valid).toBe(false);
-    expect(conflictValidation.errors.talents).toBeTruthy();
+    expect(conflictValidation.errors.talents).toContain('互斥');
+
+    // Selecting fewer than 3 talents or duplicates is blocked so 10-pull cannot be silently bypassed
+    const underSelectedValidation = validateSteerDraft({
+      playerId: 'testPro',
+      realName: '',
+      region: 'APAC',
+      countryCode: 'CN',
+      tRole: 'Entry',
+      ctRole: 'Anchor',
+      isIGL: false,
+      debutYear: 2022,
+      selectedTalentIds: [],
+      allocatedPoints: createBalancedAllocation(),
+    });
+    expect(underSelectedValidation.valid).toBe(false);
+    expect(underSelectedValidation.errors.talents).toContain('选满 3 个');
+
+    const duplicateValidation = validateSteerDraft({
+      playerId: 'testPro',
+      realName: '',
+      region: 'APAC',
+      countryCode: 'CN',
+      tRole: 'Entry',
+      ctRole: 'Anchor',
+      isIGL: false,
+      debutYear: 2022,
+      selectedTalentIds: [compatibleThird.id, compatibleThird.id, lanBeast.id],
+      allocatedPoints: createBalancedAllocation(),
+    });
+    expect(duplicateValidation.valid).toBe(false);
+    expect(duplicateValidation.errors.talents).toContain('重复');
   });
 });
 
@@ -202,7 +240,7 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     const careerStore = createCareerStore(metaStore);
     expect(careerStore.getState().view).toBe('setup');
 
-    // 1. Steer mode validation rejects empty ID and leftover points
+    // 1. Steer mode validation rejects empty ID, unselected talents, and leftover points
     const invalidDraft = validateSteerDraft({
       playerId: '   ',
       realName: '',
@@ -217,6 +255,7 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     });
     expect(invalidDraft.valid).toBe(false);
     expect(invalidDraft.errors.playerId).toBeTruthy();
+    expect(invalidDraft.errors.talents).toBeTruthy();
     expect(invalidDraft.errors.points).toBeTruthy();
 
     // 2. Steer mode valid submit transitions store to CareerView with matching snapshot
@@ -294,6 +333,8 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(steerHtml).toContain('CT-Side');
     expect(steerHtml).toContain('IGL');
     expect(steerHtml).toContain('匿名上传全服世界线成就');
+    expect(steerHtml).toContain('id="setup-mode-tab-steer"');
+    expect(steerHtml).toContain('tabindex="-1"');
     expect(EMOJI_PATTERN.test(steerHtml)).toBe(false);
 
     const destinyHtml = renderToStaticMarkup(
@@ -302,12 +343,13 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(destinyHtml).toContain('启动天命转盘');
     expect(EMOJI_PATTERN.test(destinyHtml)).toBe(false);
 
-    const preview = prepareDestinyRoll(424242);
+    const preview = { ...prepareDestinyRoll(424242), inviteRule: 'VRS' as const };
     const rouletteHtml = renderToStaticMarkup(
       <DestinyRoulette preview={preview} muted onComplete={() => {}} />,
     );
     expect(rouletteHtml).toContain('跳过动画并直接开局');
     expect(rouletteHtml).toContain(preview.player.id);
+    expect(rouletteHtml).toContain('(VRS 开放时代)');
     expect(EMOJI_PATTERN.test(rouletteHtml)).toBe(false);
 
     const worldlineModalHtml = renderToStaticMarkup(
@@ -318,6 +360,7 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
 
     const hofModalHtml = renderToStaticMarkup(<HallOfFameModal onClose={() => {}} />);
     expect(hofModalHtml).toContain('名人堂与成就图鉴');
+    expect(hofModalHtml).toContain('tabindex="-1"');
     expect(EMOJI_PATTERN.test(hofModalHtml)).toBe(false);
   });
 });

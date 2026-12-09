@@ -32,6 +32,7 @@ export function useWorldlineStats(): WorldlineStatsState {
       return;
     }
 
+    let unmounted = false;
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 3500);
 
@@ -48,13 +49,13 @@ export function useWorldlineStats(): WorldlineStatsState {
         if (!isValidWorldlineResponse(json)) {
           throw new Error('Invalid worldline payload');
         }
-        setState({ status: 'online', data: json });
+        if (!unmounted) {
+          setState({ status: 'online', data: json });
+        }
       })
       .catch(() => {
-        if (!controller.signal.aborted) {
+        if (!unmounted) {
           setState({ status: 'offline', data: null });
-        } else {
-          setState((prev) => (prev.status === 'loading' ? { status: 'offline', data: null } : prev));
         }
       })
       .finally(() => {
@@ -62,6 +63,7 @@ export function useWorldlineStats(): WorldlineStatsState {
       });
 
     return () => {
+      unmounted = true;
       window.clearTimeout(timeoutId);
       controller.abort();
     };

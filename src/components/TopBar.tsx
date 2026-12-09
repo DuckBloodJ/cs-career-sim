@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ACHIEVEMENTS } from '../data';
 import { useCareerStore, useMetaStore } from '../store';
@@ -19,6 +19,7 @@ export function TopBar({ activeMode, worldlineStats }: TopBarProps) {
   const muted = useCareerStore((s) => s.muted);
   const toggleMuted = useCareerStore((s) => s.toggleMuted);
   const unlockedCount = useMetaStore((s) => s.unlockedAchievementIds.length);
+  const handleCloseModal = useCallback(() => setOpenModal(null), []);
 
   const handleToggleSound = () => {
     const nextMuted = !muted;
@@ -163,9 +164,9 @@ export function TopBar({ activeMode, worldlineStats }: TopBarProps) {
 
       <AnimatePresence>
         {openModal === 'worldline' ? (
-          <WorldlineModal stats={worldlineStats} onClose={() => setOpenModal(null)} />
+          <WorldlineModal key="worldline" stats={worldlineStats} onClose={handleCloseModal} />
         ) : null}
-        {openModal === 'hof' ? <HallOfFameModal onClose={() => setOpenModal(null)} /> : null}
+        {openModal === 'hof' ? <HallOfFameModal key="hof" onClose={handleCloseModal} /> : null}
       </AnimatePresence>
     </>
   );

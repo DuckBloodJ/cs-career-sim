@@ -178,14 +178,13 @@ export function getExcludedTalentIds(
 }
 
 export function hasExclusiveTalentConflict(selectedIds: readonly string[]): boolean {
-  const seen = new Set<string>();
-  for (const id of selectedIds) {
+  const selectedSet = new Set(selectedIds);
+  for (const id of selectedSet) {
     const cfg = TALENT_BY_ID.get(id);
     if (!cfg) continue;
-    for (const ex of cfg.exclusiveWith) {
-      if (seen.has(ex)) return true;
+    if (cfg.exclusiveWith.some((ex) => ex !== id && selectedSet.has(ex))) {
+      return true;
     }
-    seen.add(id);
   }
   return false;
 }
@@ -268,8 +267,12 @@ export function validateSteerDraft(draft: SteerSetupDraft): SteerValidationResul
         : `初始属性超出上限 ${Math.abs(remaining)} 点，请调整至总计 ${SETUP_POINT_BUDGET} 点。`;
   }
 
-  if (draft.selectedTalentIds.length > MAX_SELECTED_TALENTS) {
+  if (draft.selectedTalentIds.length < MAX_SELECTED_TALENTS) {
+    errors.talents = `请从十连池中选满 ${MAX_SELECTED_TALENTS} 个开局天赋（当前已选 ${draft.selectedTalentIds.length} 个）。`;
+  } else if (draft.selectedTalentIds.length > MAX_SELECTED_TALENTS) {
     errors.talents = `最多选择 ${MAX_SELECTED_TALENTS} 个初始天赋。`;
+  } else if (new Set(draft.selectedTalentIds).size !== draft.selectedTalentIds.length) {
+    errors.talents = '已选天赋存在重复项，请重新选择。';
   } else if (hasExclusiveTalentConflict(draft.selectedTalentIds)) {
     errors.talents = '已选天赋存在互斥冲突，请取消其中一项。';
   }

@@ -70,7 +70,7 @@
       'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
     font-size: var(--text-base);
     line-height: 1.5;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   * {
@@ -82,6 +82,7 @@
   summary,
   select:not(:disabled),
   label[for],
+  label:has(input:not(:disabled)),
   input[type='checkbox']:not(:disabled),
   input[type='radio']:not(:disabled) {
     cursor: pointer;
