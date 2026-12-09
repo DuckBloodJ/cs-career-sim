@@ -18,6 +18,7 @@ import type {
   CareerStepInput,
   CareerStepResult,
   CareerSummaryData,
+  GameMode,
   HallOfFameEntry,
   HltvAnnualResult,
   HltvTop20PosterData,
@@ -27,6 +28,7 @@ import { type MetaStore, useMetaStore } from './metaStore';
 
 export interface CareerStoreState {
   view: ActiveView;
+  selectedMode: GameMode;
   career: CareerState | null;
   logsByYear: Record<number, CareerLogEntry[]>;
   yearsVisited: number[];
@@ -43,6 +45,8 @@ export interface CareerStoreState {
   sessionToken: string | null;
   logSequence: number;
 
+  enterSetup: (mode: GameMode) => void;
+  returnToWelcome: () => void;
   startCareer: (input: CareerSetupInput) => CareerState;
   advanceStep: (input?: CareerStepInput) => CareerStepResult | null;
   selectYear: (year: number) => void;
@@ -114,7 +118,8 @@ function buildHallOfFameEntry(state: CareerState, summary: CareerSummaryData): H
 
 export function createCareerStore(metaStore: MetaStore = useMetaStore) {
   return create<CareerStoreState>((set, get) => ({
-    view: 'setup',
+    view: 'welcome',
+    selectedMode: 'steer',
     career: null,
     logsByYear: {},
     yearsVisited: [],
@@ -130,6 +135,10 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
     consentWorldlineUpload: true,
     sessionToken: null,
     logSequence: 0,
+
+    enterSetup: (mode) => set({ view: 'setup', selectedMode: mode }),
+
+    returnToWelcome: () => set({ view: 'welcome' }),
 
     startCareer: (input) => {
       const state = createCareer(input);
@@ -149,6 +158,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
 
       set({
         view: 'career',
+        selectedMode: input.mode,
         career: state,
         logsByYear: { [debutYear]: [debutEntry] },
         yearsVisited: [debutYear],
@@ -428,7 +438,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
 
     returnFromFinal: () =>
       set((s) => ({
-        view: s.career ? (s.career.status === 'finished' ? 'summary' : 'career') : 'setup',
+        view: s.career ? (s.career.status === 'finished' ? 'summary' : 'career') : 'welcome',
         completedFinal: null,
       })),
 
@@ -446,7 +456,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
 
     resetCareer: () =>
       set({
-        view: 'setup',
+        view: 'welcome',
         career: null,
         logsByYear: {},
         yearsVisited: [],

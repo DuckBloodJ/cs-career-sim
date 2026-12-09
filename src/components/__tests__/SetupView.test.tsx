@@ -7,20 +7,25 @@ import { COUNTRIES, REGIONS, TALENTS } from '../../data';
 import { EMOJI_PATTERN } from '../../engine';
 import { createCareerStore, createMetaStore } from '../../store';
 import type { Region } from '../../types';
-import { DestinyRoulette } from '../DestinyRoulette';
+import { RouletteSetupView } from '../RouletteSetupView';
 import { SetupView } from '../SetupView';
 import { TopBar } from '../TopBar';
 import { HallOfFameModal, WorldlineModal } from '../TopBarModals';
+import { WelcomeView } from '../WelcomeView';
 import {
   MAX_SELECTED_TALENTS,
   MAX_SINGLE_ALLOCATION,
+  MAX_TALENT_REROLLS,
   MIN_SINGLE_ALLOCATION,
+  ROULETTE_SLOT_LABELS,
   SETUP_POINT_BUDGET,
   adjustAttributePoint,
+  buildRouletteReels,
   buildSteerSetupInput,
   createBalancedAllocation,
   createEmptyAllocation,
   createRoleSuggestedAllocation,
+  executeTalentReroll,
   getCountriesForRegion,
   getExcludedTalentIds,
   getRemainingPoints,
@@ -206,6 +211,42 @@ describe('SetupView: talent 10-pull pick-3 and mutual exclusion', () => {
     expect(duplicateValidation.valid).toBe(false);
     expect(duplicateValidation.errors.talents).toContain('重复');
   });
+
+  it('caps Steer talent 10-pull rerolls at 3 and clears selected talents on every reroll', () => {
+    expect(MAX_TALENT_REROLLS).toBe(3);
+
+    let rerollsLeft = MAX_TALENT_REROLLS;
+    let pool = TALENTS.slice(0, 10);
+    let selected = [pool[0]!.id, pool[1]!.id];
+
+    // Rerolls 1..3 decrement counter and wipe selectedTalentIds every time
+    for (let step = 1; step <= MAX_TALENT_REROLLS; step += 1) {
+      const nextBatch = TALENTS.slice(step, step + 10);
+      const res = executeTalentReroll(rerollsLeft, pool, selected, () => nextBatch);
+      expect(res.didReroll).toBe(true);
+      expect(res.rerollsLeft).toBe(MAX_TALENT_REROLLS - step);
+      expect(res.selectedTalentIds).toEqual([]);
+      expect(res.talentPool).toEqual(nextBatch);
+
+      rerollsLeft = res.rerollsLeft;
+      pool = res.talentPool;
+      selected = [pool[0]!.id];
+    }
+
+    expect(rerollsLeft).toBe(0);
+
+    // 4th attempt is blocked cleanly and preserves current pool & selection
+    let rollCalled = false;
+    const blocked = executeTalentReroll(rerollsLeft, pool, selected, () => {
+      rollCalled = true;
+      return TALENTS.slice(0, 10);
+    });
+    expect(blocked.didReroll).toBe(false);
+    expect(blocked.rerollsLeft).toBe(0);
+    expect(blocked.talentPool).toBe(pool);
+    expect(blocked.selectedTalentIds).toEqual(selected);
+    expect(rollCalled).toBe(false);
+  });
 });
 
 describe('SetupView: region/country linkage and dual-mode career initialization', () => {
@@ -235,10 +276,15 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(resolveCountryForRegion('EU', 'CN')).toBe('DK');
   });
 
-  it('initializes careerStore cleanly into CareerView in both steer mode and destiny mode (including skip animation)', () => {
+  it('initializes careerStore cleanly from WelcomeView through Steer and Roulette modes', () => {
     const metaStore = createMetaStore(null);
     const careerStore = createCareerStore(metaStore);
+    expect(careerStore.getState().view).toBe('welcome');
+
+    // Enter Steer setup from WelcomeView
+    careerStore.getState().enterSetup('steer');
     expect(careerStore.getState().view).toBe('setup');
+    expect(careerStore.getState().selectedMode).toBe('steer');
 
     // 1. Steer mode validation rejects empty ID, unselected talents, and leftover points
     const invalidDraft = validateSteerDraft({
@@ -291,9 +337,13 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
       'polyglot_comms',
     ]);
 
-    // 3. Destiny mode roulette preview matches exact committed CareerState (and skipAnimations works directly)
+    // 3. Reset returns to WelcomeView, then entering Destiny mode and manually confirming starts CareerView
     careerStore.getState().resetCareer();
+    expect(careerStore.getState().view).toBe('welcome');
+
+    careerStore.getState().enterSetup('destiny');
     expect(careerStore.getState().view).toBe('setup');
+    expect(careerStore.getState().selectedMode).toBe('destiny');
 
     const destinySeed = 889977;
     const preview = prepareDestinyRoll(destinySeed);
@@ -301,8 +351,12 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(preview.talents).toHaveLength(3);
     expect(hasExclusiveTalentConflict(preview.player.talentIds)).toBe(false);
 
-    careerStore.getState().toggleSkipAnimations();
-    expect(careerStore.getState().skipAnimations).toBe(true);
+    const reels = buildRouletteReels(preview);
+    expect(reels.map((r) => r.id)).toEqual(ROULETTE_SLOT_LABELS.map((s) => s.id));
+    expect(reels.every((r) => r.decoys.length >= 6 && r.finalText.length > 0)).toBe(true);
+
+    // Preparing a preview never jumps into CareerView until player manually confirms
+    expect(careerStore.getState().view).toBe('setup');
 
     careerStore.getState().startCareer({ mode: 'destiny', seed: destinySeed });
     const destinyState = careerStore.getState();
@@ -314,10 +368,22 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(destinyState.career?.player.talentIds).toEqual(preview.player.talentIds);
   });
 
-  it('renders TopBar, SetupView (steer & destiny), DestinyRoulette, and Modals cleanly with zero emoji', () => {
+  it('renders WelcomeView, TopBar, SetupView (no telemetry sidebar, 3/3 reroll), RouletteSetupView 3-stage flow, and Modals cleanly with zero emoji', () => {
     const offlineStats = { status: 'offline' as const, data: null };
+
+    const welcomeHtml = renderToStaticMarkup(
+      <WelcomeView worldlineStats={offlineStats} onSelectMode={() => {}} />,
+    );
+    expect(welcomeHtml).toContain('CS</span> 职业生涯模拟器');
+    expect(welcomeHtml).toContain('data-testid="welcome-mode-steer"');
+    expect(welcomeHtml).toContain('data-testid="welcome-mode-destiny"');
+    expect(welcomeHtml).toContain('掌舵模式');
+    expect(welcomeHtml).toContain('天命转盘模式');
+    expect(welcomeHtml).not.toContain('WORLDLINE TELEMETRY');
+    expect(EMOJI_PATTERN.test(welcomeHtml)).toBe(false);
+
     const topBarHtml = renderToStaticMarkup(
-      <TopBar activeMode="steer" worldlineStats={offlineStats} />,
+      <TopBar activeMode={null} worldlineStats={offlineStats} />,
     );
     expect(topBarHtml).toContain('CAREER SIMULATOR');
     expect(topBarHtml).toContain('全服世界线');
@@ -326,31 +392,52 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(EMOJI_PATTERN.test(topBarHtml)).toBe(false);
 
     const steerHtml = renderToStaticMarkup(
-      <SetupView mode="steer" onModeChange={() => {}} worldlineStats={offlineStats} />,
+      <SetupView onBack={() => {}} onSwitchToRoulette={() => {}} />,
     );
-    expect(steerHtml).toContain('职业选手建档');
+    expect(steerHtml).toContain('掌舵建档');
     expect(steerHtml).toContain('T-Side');
     expect(steerHtml).toContain('CT-Side');
     expect(steerHtml).toContain('IGL');
-    expect(steerHtml).toContain('匿名上传全服世界线成就');
-    expect(steerHtml).toContain('id="setup-mode-tab-steer"');
-    expect(steerHtml).toContain('tabindex="-1"');
+    expect(steerHtml).toContain('重抽 (3/3)');
+    expect(steerHtml).toContain('匿名上传世界线成就');
+    // Right-hand telemetry sidebar and legacy verbose copy must be absent
+    expect(steerHtml).not.toContain('WORLDLINE TELEMETRY');
+    expect(steerHtml).not.toContain('跳过繁琐构筑');
     expect(EMOJI_PATTERN.test(steerHtml)).toBe(false);
 
-    const destinyHtml = renderToStaticMarkup(
-      <SetupView mode="destiny" onModeChange={() => {}} worldlineStats={offlineStats} />,
+    // RouletteSetupView Stage 1: idle standby with "启动命运转盘" button, no auto-start CTA yet
+    const idleRouletteHtml = renderToStaticMarkup(
+      <RouletteSetupView onBack={() => {}} onSwitchToSteer={() => {}} />,
     );
-    expect(destinyHtml).toContain('启动天命转盘');
-    expect(EMOJI_PATTERN.test(destinyHtml)).toBe(false);
+    expect(idleRouletteHtml).toContain('data-testid="start-roulette-btn"');
+    expect(idleRouletteHtml).toContain('启动命运转盘');
+    expect(idleRouletteHtml).not.toContain('data-testid="enter-career-btn"');
+    expect(idleRouletteHtml).not.toContain('跳过繁琐构筑');
+    expect(EMOJI_PATTERN.test(idleRouletteHtml)).toBe(false);
 
+    // RouletteSetupView Stage 2: spinning with "跳过动画" and 6 sequential slots
     const preview = { ...prepareDestinyRoll(424242), inviteRule: 'VRS' as const };
-    const rouletteHtml = renderToStaticMarkup(
-      <DestinyRoulette preview={preview} muted onComplete={() => {}} />,
+    const spinningRouletteHtml = renderToStaticMarkup(
+      <RouletteSetupView initialPreview={preview} initialPhase="spinning" />,
     );
-    expect(rouletteHtml).toContain('跳过动画并直接开局');
-    expect(rouletteHtml).toContain(preview.player.id);
-    expect(rouletteHtml).toContain('(VRS 开放时代)');
-    expect(EMOJI_PATTERN.test(rouletteHtml)).toBe(false);
+    expect(spinningRouletteHtml).toContain('data-testid="skip-roulette-btn"');
+    expect(spinningRouletteHtml).toContain('跳过动画');
+    expect(spinningRouletteHtml).toContain('data-reel-slot="id"');
+    expect(spinningRouletteHtml).toContain('data-reel-slot="attrs"');
+    expect(spinningRouletteHtml).not.toContain('data-testid="enter-career-btn"');
+    expect(EMOJI_PATTERN.test(spinningRouletteHtml)).toBe(false);
+
+    // RouletteSetupView Stage 3: locked result showcase dwelling until manual "进入职业赛场"
+    const lockedRouletteHtml = renderToStaticMarkup(
+      <RouletteSetupView initialPreview={preview} initialPhase="locked" />,
+    );
+    expect(lockedRouletteHtml).toContain('data-testid="roulette-result-dossier"');
+    expect(lockedRouletteHtml).toContain('data-testid="enter-career-btn"');
+    expect(lockedRouletteHtml).toContain('进入职业赛场');
+    expect(lockedRouletteHtml).toContain(preview.player.id);
+    expect(lockedRouletteHtml).toContain(preview.teamName);
+    expect(lockedRouletteHtml).toContain('VRS 开放时代');
+    expect(EMOJI_PATTERN.test(lockedRouletteHtml)).toBe(false);
 
     const worldlineModalHtml = renderToStaticMarkup(
       <WorldlineModal stats={offlineStats} onClose={() => {}} />,

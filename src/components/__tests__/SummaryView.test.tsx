@@ -280,9 +280,9 @@ describe('SummaryView: QR toggle, PNG long-card export & restart persistence loo
       expect(metaStore.getState().unlockedAchievementIds).toContain(achId);
     }
 
-    // 5. Clicking "重开新的一局" (resetCareer) resets careerStore back to SetupView while keeping metaStore persistence intact
+    // 5. Clicking "重开新的一局" (resetCareer) resets careerStore back to WelcomeView while keeping metaStore persistence intact
     careerStore.getState().resetCareer();
-    expect(careerStore.getState().view).toBe('setup');
+    expect(careerStore.getState().view).toBe('welcome');
     expect(careerStore.getState().career).toBeNull();
     expect(careerStore.getState().summary).toBeNull();
     expect(careerStore.getState().activeTop20Modal).toBeNull();

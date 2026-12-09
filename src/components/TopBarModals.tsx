@@ -95,11 +95,7 @@ export function WorldlineModal({
   onClose: () => void;
 }) {
   return (
-    <ModalShell
-      title="全服世界线统计"
-      subtitle="匿名统计全球模拟生涯中触发的史实分歧与传奇节点，不采集任何个人数据"
-      onClose={onClose}
-    >
+    <ModalShell title="全服世界线统计" subtitle="匿名全球统计节点" onClose={onClose}>
       <WorldlineStatsContent stats={stats} />
     </ModalShell>
   );
@@ -124,11 +120,7 @@ export function HallOfFameModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <ModalShell
-      title="名人堂与成就图鉴"
-      subtitle="本地浏览器持久化存档，自动保留荣誉分排名前五的生涯传奇与全部成就解锁进度"
-      onClose={onClose}
-    >
+    <ModalShell title="名人堂与成就图鉴" subtitle="本地存档 · TOP 5 荣誉档案" onClose={onClose}>
       <div className="space-y-4">
         <div
           role="tablist"

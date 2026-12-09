@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { type CareerStore, useCareerStore } from '../../store';
-import { playMechanicalTick, playReelLock, playTeletypePrint } from '../../utils/sound';
+import { playMechanicalTick, playTeletypePrint } from '../../utils/sound';
 import { DecisionModal } from './DecisionModal';
-import { DestinyNodeTicker } from './DestinyNodeTicker';
 import { LogStream } from './LogStream';
 import { PlayerSidebar } from './PlayerSidebar';
+import { RouletteWheelModal } from '../RouletteWheelModal';
 import { Top20PosterModal } from '../Top20PosterModal';
 import {
   type DestinyTurnHighlight,
@@ -62,7 +62,6 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
       const highlight = extractDestinyHighlight(prevCareer, result);
       if (highlight && !isSkip) {
         setDestinyHighlight(highlight);
-        playReelLock(isMuted);
       } else {
         setDestinyHighlight(null);
         if (!isSkip) {
@@ -74,7 +73,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
     [advanceStep, store],
   );
 
-  // Auto-play progression loop (pauses on decisions, Top20 modal, view transitions, or hidden tab)
+  // Auto-play progression loop (pauses on decisions, roulette wheel, Top20 modal, view transitions, or hidden tab)
   useEffect(() => {
     if (
       !autoPlay ||
@@ -82,6 +81,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
       !career ||
       career.status !== 'active' ||
       career.pendingDecision !== null ||
+      destinyHighlight !== null ||
       activeTop20Modal !== null
     ) {
       return;
@@ -98,6 +98,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
     autoPlay,
     view,
     career,
+    destinyHighlight,
     activeTop20Modal,
     skipAnimations,
     playbackSpeed,
@@ -106,7 +107,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
 
   // Resume auto-play seamlessly when user returns to tab
   useEffect(() => {
-    if (!autoPlay || typeof document === 'undefined') return;
+    if (!autoPlay || destinyHighlight !== null || typeof document === 'undefined') return;
     const onVisibilityChange = () => {
       if (document.hidden) return;
       const s = store.getState();
@@ -122,7 +123,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
-  }, [autoPlay, stepAndAnnotate, store]);
+  }, [autoPlay, destinyHighlight, stepAndAnnotate, store]);
 
   const handleToggleAutoPlay = () => {
     if (autoPlay) {
@@ -162,7 +163,10 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
   const isViewingPastYear = activeYear !== currentYear;
   const nextPreview = getNextNodePreview(career);
   const canStep =
-    career.status === 'active' && career.pendingDecision === null && activeTop20Modal === null;
+    career.status === 'active' &&
+    career.pendingDecision === null &&
+    destinyHighlight === null &&
+    activeTop20Modal === null;
 
   const switchYearTab = (year: number, moveFocus = false) => {
     if (year === activeYear) return;
@@ -320,14 +324,6 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
               </div>
             </section>
 
-            {/* Destiny Mode Compact Rolling Ticker */}
-            {destinyHighlight && !skipAnimations ? (
-              <DestinyNodeTicker
-                highlight={destinyHighlight}
-                onDismiss={() => setDestinyHighlight(null)}
-              />
-            ) : null}
-
             {/* Archival Review Banner when inspecting a past year */}
             {isViewingPastYear ? (
               <div className="flex flex-wrap items-center justify-between gap-2 border border-[var(--accent-blue)]/60 bg-[var(--bg-elevated)] px-3 py-2 text-[12px]">
@@ -375,7 +371,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
         </div>
       </main>
 
-      {/* Modals: queue Top20 award before any Steer decision so only one aria-modal mounts at once */}
+      {/* Modals: queue Top20 -> RouletteWheel -> Steer Decision so strictly one aria-modal mounts at once */}
       <AnimatePresence mode="wait">
         {activeTop20Modal ? (
           <Top20PosterModal
@@ -383,6 +379,14 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
             poster={activeTop20Modal}
             muted={muted}
             onDismiss={handleDismissTop20}
+          />
+        ) : destinyHighlight && !skipAnimations ? (
+          <RouletteWheelModal
+            key={destinyHighlight.id}
+            highlight={destinyHighlight}
+            muted={muted}
+            autoAdvance={autoPlay}
+            onDismiss={() => setDestinyHighlight(null)}
           />
         ) : career.pendingDecision ? (
           <DecisionModal

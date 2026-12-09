@@ -8,10 +8,10 @@ import { createCareerStore, createMetaStore } from '../../store';
 import type { CareerLogEntry, HltvTop20PosterData } from '../../types';
 import {
   CareerView,
-  DestinyNodeTicker,
   LogStream,
   extractDestinyHighlight,
 } from '../CareerView';
+import { RouletteWheelModal } from '../RouletteWheelModal';
 import { Top20PosterModal } from '../Top20PosterModal';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -225,11 +225,18 @@ describe('CareerView: dual-mode pause hooks (Steer vs Destiny)', () => {
       const hl = extractDestinyHighlight(prevCareer, res);
       if (hl) {
         sawHighlight = true;
-        const tickerHtml = renderToStaticMarkup(
-          <DestinyNodeTicker highlight={hl} onDismiss={() => {}} />,
+        const spinningWheelHtml = renderToStaticMarkup(
+          <RouletteWheelModal highlight={hl} muted initialPhase="spinning" onDismiss={() => {}} />,
         );
-        expect(tickerHtml).toContain('data-testid="destiny-node-ticker"');
-        expect(tickerHtml).toContain(hl.finalText);
+        expect(spinningWheelHtml).toContain('data-testid="roulette-wheel-modal"');
+        expect(spinningWheelHtml).toContain('data-testid="wheel-skip-btn"');
+        expect(spinningWheelHtml).toContain(hl.finalText);
+
+        const lockedWheelHtml = renderToStaticMarkup(
+          <RouletteWheelModal highlight={hl} muted initialPhase="locked" onDismiss={() => {}} />,
+        );
+        expect(lockedWheelHtml).toContain('data-testid="wheel-confirm-btn"');
+        expect(lockedWheelHtml).toContain(hl.finalText);
       }
 
       if (careerStore.getState().view === 'career') {
@@ -393,22 +400,59 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
     expect(secondModalHtml).not.toContain('data-testid="top20-poster-modal"');
     expect(secondModalHtml).toContain('data-testid="career-decision-modal"');
 
-    // Regression: DestinyNodeTicker honors blue accent on transfer highlights
-    const blueTickerHtml = renderToStaticMarkup(
-      <DestinyNodeTicker
+    // Regression: RouletteWheelModal honors blue accent on transfer highlights and extracts involved historical events
+    const blueWheelHtml = renderToStaticMarkup(
+      <RouletteWheelModal
         highlight={{
           id: 'transfer_2026_faze',
+          kind: 'transfer',
           tag: 'TRANSFER ROLL',
-          label: '休赛期转会落位',
-          decoys: ['续约原队', '试训国际纵队'],
+          label: '休赛期转会转盘',
+          prompt: 'Team Vitality 合同节点已至，转会市场正在抽取新东家。',
+          options: [
+            { label: '续约 Team Vitality', isSelected: false },
+            { label: '加盟 FaZe Clan', isSelected: true },
+          ],
+          decoys: ['续约 Team Vitality', '试训国际纵队'],
           finalText: '加盟 FaZe Clan',
           accent: 'blue',
         }}
+        muted
+        initialPhase="locked"
         onDismiss={() => {}}
       />,
     );
-    expect(blueTickerHtml).toContain('data-ticker-accent="blue"');
-    expect(blueTickerHtml).toContain('border-[var(--accent-blue)]');
+    expect(blueWheelHtml).toContain('data-wheel-accent="blue"');
+    expect(blueWheelHtml).toContain('border-[var(--accent-blue)]');
+    expect(blueWheelHtml).toContain('加盟 FaZe Clan');
+
+    // Involved historical event in destiny mode produces a gold RouletteWheelModal highlight
+    const histHighlight = extractDestinyHighlight(
+      { ...started, modeConfig: { ...started.modeConfig, mode: 'destiny' } },
+      {
+        state: started,
+        kind: 'tournament_completed',
+        gapEvents: [
+          {
+            date: { year: 2020, month: 8, period: 'late' },
+            eventId: 'hist_2020_hunden_bug',
+            choiceId: 'cooperate_esic',
+            effectsApplied: { mentality: 2 },
+            context: { teamId: 'heroic', rating: 1.05 },
+            historical: {
+              mode: 'involved',
+              title: '2020 教练视角 Bug 丑闻',
+              text: '配合调查保住清白。',
+              scope: 'team_specific',
+            },
+          },
+        ],
+      },
+    );
+    expect(histHighlight).not.toBeNull();
+    expect(histHighlight!.kind).toBe('historical_event');
+    expect(histHighlight!.tag).toBe('HISTORICAL FATE');
+    expect(histHighlight!.accent).toBe('gold');
 
     // Regression: refusing retirement when no club offers a contract logs unemployment accurately
     const unemployedStore = createCareerStore(createMetaStore(null));
@@ -459,18 +503,22 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
     expect(vetRefuseLog?.severity).toBe('negative');
     expect(vetRefuseLog?.title).toContain('无人问津');
 
-    // Static scan of Phase 7 component source files for zero em-dash and zero Emoji
-    const phase7Files = [
+    // Static scan of component source files for zero em-dash and zero Emoji
+    const checkedFiles = [
       join(__dirname, '..', 'RadarChart.tsx'),
       join(__dirname, '..', 'radarGeometry.ts'),
+      join(__dirname, '..', 'WelcomeView.tsx'),
+      join(__dirname, '..', 'SetupView.tsx'),
+      join(__dirname, '..', 'RouletteSetupView.tsx'),
+      join(__dirname, '..', 'RouletteWheelModal.tsx'),
+      join(__dirname, '..', 'MechanicalReel.tsx'),
       join(__dirname, '..', 'CareerView', 'CareerView.tsx'),
       join(__dirname, '..', 'CareerView', 'PlayerSidebar.tsx'),
       join(__dirname, '..', 'CareerView', 'LogStream.tsx'),
       join(__dirname, '..', 'CareerView', 'DecisionModal.tsx'),
-      join(__dirname, '..', 'CareerView', 'DestinyNodeTicker.tsx'),
       join(__dirname, '..', 'CareerView', 'careerHelpers.ts'),
     ];
-    for (const file of phase7Files) {
+    for (const file of checkedFiles) {
       const content = readFileSync(file, 'utf8');
       expect(EMOJI_PATTERN.test(content)).toBe(false);
       expect(content).not.toContain('—');

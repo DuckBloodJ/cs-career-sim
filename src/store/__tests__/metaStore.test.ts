@@ -154,7 +154,14 @@ describe('careerStore: full run lifecycle, reverse-chronological year logs, and 
     const metaStore = createMetaStore(storage);
     const careerStore = createCareerStore(metaStore);
 
+    expect(careerStore.getState().view).toBe('welcome');
+
+    careerStore.getState().enterSetup('destiny');
     expect(careerStore.getState().view).toBe('setup');
+    expect(careerStore.getState().selectedMode).toBe('destiny');
+
+    careerStore.getState().returnToWelcome();
+    expect(careerStore.getState().view).toBe('welcome');
 
     careerStore.getState().startCareer({
       mode: 'destiny',
@@ -219,9 +226,9 @@ describe('careerStore: full run lifecycle, reverse-chronological year logs, and 
     expect(metaStore.getState().hallOfFame).toHaveLength(1);
     expect(metaStore.getState().hallOfFame[0]!.playerId).toBe('simAce');
 
-    // Verify clean one-click reset
+    // Verify clean one-click reset back to WelcomeView
     careerStore.getState().resetCareer();
-    expect(careerStore.getState().view).toBe('setup');
+    expect(careerStore.getState().view).toBe('welcome');
     expect(careerStore.getState().career).toBeNull();
     expect(careerStore.getState().logsByYear).toEqual({});
     expect(careerStore.getState().summary).toBeNull();
