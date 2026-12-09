@@ -1,0 +1,11 @@
+# Copy to `.dev.vars` for local `wrangler pages dev` testing (never commit `.dev.vars`).
+
+# Required: 32+ bytes random secret for HMAC-SHA256 one-time session tokens.
+HMAC_SECRET="replace-with-local-dev-random-secret-at-least-32-chars"
+
+# Production Turnstile secret key (leave empty when using local dev bypass below).
+TURNSTILE_SECRET_KEY=""
+
+# Local development ONLY: bypasses Turnstile remote verification on localhost.
+# MUST NOT be set in Cloudflare Pages Production or Preview environments.
+ALLOW_DEV_TURNSTILE_BYPASS="true"
