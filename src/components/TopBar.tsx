@@ -10,11 +10,12 @@ import type { WorldlineStatsState } from './useWorldlineStats';
 export const GITHUB_REPO_URL = 'https://github.com/DuckBloodJ/cs-career-sim';
 
 interface TopBarProps {
-  activeMode: GameMode;
+  activeMode: GameMode | null;
   worldlineStats: WorldlineStatsState;
+  onBrandClick?: () => void;
 }
 
-export function TopBar({ activeMode, worldlineStats }: TopBarProps) {
+export function TopBar({ activeMode, worldlineStats, onBrandClick }: TopBarProps) {
   const [openModal, setOpenModal] = useState<'worldline' | 'hof' | null>(null);
   const muted = useCareerStore((s) => s.muted);
   const toggleMuted = useCareerStore((s) => s.toggleMuted);
@@ -40,27 +41,56 @@ export function TopBar({ activeMode, worldlineStats }: TopBarProps) {
 
       <header className="sticky top-0 z-30 flex h-11 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <span
-            translate="no"
-            className="font-num inline-flex h-6 w-6 shrink-0 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11px] font-semibold tracking-wider text-[var(--text-primary)]"
-          >
-            CS
-          </span>
-          <span
-            translate="no"
-            className="hidden truncate text-[13px] font-semibold tracking-wide text-[var(--text-primary)] sm:inline"
-          >
-            CAREER SIMULATOR
-          </span>
-          <span
-            className={`shrink-0 border px-1.5 py-0.5 text-[11px] font-medium leading-none ${
-              activeMode === 'steer'
-                ? 'border-[var(--accent-blue)] text-[var(--text-primary)]'
-                : 'border-[var(--accent-gold)] text-[var(--accent-gold)]'
-            }`}
-          >
-            {activeMode === 'steer' ? '掌舵模式' : '天命转盘'}
-          </span>
+          {onBrandClick ? (
+            <button
+              type="button"
+              onClick={() => {
+                playMechanicalTick(muted);
+                onBrandClick();
+              }}
+              aria-label="返回模式选择主页"
+              className="flex min-w-0 items-center gap-2 transition-[transform,opacity] duration-150 hover:opacity-85 active:scale-[0.98]"
+            >
+              <span
+                translate="no"
+                className="font-num inline-flex h-6 w-6 shrink-0 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11px] font-semibold tracking-wider text-[var(--text-primary)]"
+              >
+                CS
+              </span>
+              <span
+                translate="no"
+                className="hidden truncate text-[13px] font-semibold tracking-wide text-[var(--text-primary)] sm:inline"
+              >
+                CAREER SIMULATOR
+              </span>
+            </button>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                translate="no"
+                className="font-num inline-flex h-6 w-6 shrink-0 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11px] font-semibold tracking-wider text-[var(--text-primary)]"
+              >
+                CS
+              </span>
+              <span
+                translate="no"
+                className="hidden truncate text-[13px] font-semibold tracking-wide text-[var(--text-primary)] sm:inline"
+              >
+                CAREER SIMULATOR
+              </span>
+            </div>
+          )}
+          {activeMode ? (
+            <span
+              className={`shrink-0 border px-1.5 py-0.5 text-[11px] font-medium leading-none ${
+                activeMode === 'steer'
+                  ? 'border-[var(--accent-blue)] text-[var(--text-primary)]'
+                  : 'border-[var(--accent-gold)] text-[var(--accent-gold)]'
+              }`}
+            >
+              {activeMode === 'steer' ? '掌舵模式' : '天命转盘'}
+            </span>
+          ) : null}
         </div>
 
         <nav aria-label="全局功能入口" className="flex shrink-0 items-center gap-1 sm:gap-1.5">

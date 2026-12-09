@@ -1,4 +1,12 @@
-import { ERA_END_YEAR, EVENTS, HIDDEN_TRAIT_THRESHOLDS, TALENTS, getEraByYear } from '../../data';
+import {
+  ERA_END_YEAR,
+  EVENTS,
+  HIDDEN_TRAIT_THRESHOLDS,
+  HISTORICAL_EVENTS,
+  TALENTS,
+  TEAMS,
+  getEraByYear,
+} from '../../data';
 import {
   compareSimDate,
   evaluateTournamentEligibility,
@@ -35,6 +43,7 @@ const HIDDEN_CATEGORY_LABELS: Record<HiddenTraitKey, string> = {
 
 const TALENT_BY_ID = new Map(TALENTS.map((t) => [t.id, t]));
 const EVENT_BY_ID = new Map(EVENTS.map((e) => [e.id, e]));
+const HISTORICAL_BY_ID = new Map(HISTORICAL_EVENTS.map((e) => [e.id, e]));
 
 export function formatCareerDate(date: SimDate): string {
   return `${date.year}.${String(date.month).padStart(2, '0')} ${PERIOD_LABELS[date.period]}`;
@@ -254,10 +263,19 @@ export function interpolateDecisionPrompt(
   });
 }
 
+export interface DestinyWheelOption {
+  label: string;
+  weight?: number;
+  isSelected?: boolean;
+}
+
 export interface DestinyTurnHighlight {
   id: string;
+  kind: 'career_event' | 'historical_event' | 'transfer';
   tag: string;
   label: string;
+  prompt: string;
+  options: DestinyWheelOption[];
   decoys: string[];
   finalText: string;
   accent: 'gold' | 'blue';
@@ -269,23 +287,82 @@ export function extractDestinyHighlight(
 ): DestinyTurnHighlight | null {
   if (prevCareer.modeConfig.mode !== 'destiny') return null;
 
-  // 1. Check if a multi-choice career_turn event auto-resolved
+  const prevTeam = getTeamById(prevCareer.currentTeamId);
+  const recentAvg =
+    prevCareer.recentRatings.length > 0
+      ? prevCareer.recentRatings.reduce((acc, r) => acc + r, 0) / prevCareer.recentRatings.length
+      : 1.0;
+
+  // 1. Involved historical event auto-resolved via weighted wheel
+  const histGap = result.gapEvents.find(
+    (g) => g.historical?.mode === 'involved' && Boolean(g.choiceId),
+  );
+  if (histGap && histGap.historical && histGap.choiceId) {
+    const histCfg = HISTORICAL_BY_ID.get(histGap.eventId);
+    const chosen = histCfg?.involvedChoices.find((c) => c.id === histGap.choiceId);
+    const finalText = chosen?.label ?? histGap.historical.title;
+    const options: DestinyWheelOption[] = histCfg
+      ? histCfg.involvedChoices.map((c) => ({
+          label: c.label,
+          weight: c.autoWeight,
+          isSelected: c.id === histGap.choiceId,
+        }))
+      : [
+          { label: finalText, isSelected: true },
+          { label: '按兵不动等待局势明朗', isSelected: false },
+        ];
+    const otherLabels = options.filter((o) => !o.isSelected).map((o) => o.label);
+    const decoys =
+      otherLabels.length > 0 ? [...otherLabels, finalText] : ['保守观望', '临场应变', finalText];
+    const promptSource = histCfg?.involvedPrompt ?? histGap.historical.text;
+    const prompt = interpolateTemplate(promptSource, {
+      id: prevCareer.player.id,
+      team: prevTeam.name,
+      rating: recentAvg,
+    });
+
+    return {
+      id: `hist_${histGap.eventId}_${histGap.date.year}_${histGap.date.month}`,
+      kind: 'historical_event',
+      tag: 'HISTORICAL FATE',
+      label: histGap.historical.title,
+      prompt,
+      options,
+      decoys,
+      finalText,
+      accent: 'gold',
+    };
+  }
+
+  // 2. Multi-choice career_turn event auto-resolved via weighted wheel
   const turnGap = result.gapEvents.find((g) => Boolean(g.choiceId));
   if (turnGap && turnGap.choiceId) {
     const ev = EVENT_BY_ID.get(turnGap.eventId);
     const chosen = ev?.choices?.find((c) => c.id === turnGap.choiceId);
     if (ev && chosen) {
-      const otherLabels = (ev.choices ?? [])
-        .filter((c) => c.id !== chosen.id)
-        .map((c) => c.label);
+      const options: DestinyWheelOption[] = (ev.choices ?? []).map((c) => ({
+        label: c.label,
+        weight: c.autoWeight,
+        isSelected: c.id === chosen.id,
+      }));
+      const otherLabels = options.filter((o) => !o.isSelected).map((o) => o.label);
       const decoys =
         otherLabels.length >= 2
-          ? [...otherLabels, chosen.label, ...otherLabels].slice(0, 4)
-          : [otherLabels[0] ?? '保守观望', '权衡利弊', otherLabels[0] ?? '团队沟通', '接受变动'];
+          ? [...otherLabels, chosen.label]
+          : [otherLabels[0] ?? '保守观望', '权衡利弊', '团队沟通', chosen.label];
+      const prompt = interpolateTemplate(ev.textTemplate, {
+        id: prevCareer.player.id,
+        team: prevTeam.name,
+        rating: recentAvg,
+      });
+
       return {
         id: `${turnGap.eventId}_${turnGap.date.year}_${turnGap.date.month}`,
+        kind: 'career_event',
         tag: 'DESTINY TURN',
-        label: '命运转折抽签',
+        label: '命运分支转盘',
+        prompt,
+        options,
         decoys,
         finalText: chosen.label,
         accent: 'gold',
@@ -293,16 +370,35 @@ export function extractDestinyHighlight(
     }
   }
 
-  // 2. Check if an automatic transfer moved the player to a new team
+  // 3. Automatic transfer moved the player to a new club
   if (result.state.currentTeamId !== prevCareer.currentTeamId) {
-    const prevTeam = getTeamById(prevCareer.currentTeamId);
     const nextTeam = getTeamById(result.state.currentTeamId);
+    const targetYear = result.state.currentDate.year;
+    const rivalClubs = TEAMS.filter(
+      (t) =>
+        t.id !== prevTeam.id &&
+        t.id !== nextTeam.id &&
+        t.snapshots.some((s) => targetYear >= s.years[0] && targetYear <= s.years[1]),
+    )
+      .slice(0, 2)
+      .map((t) => `加盟 ${t.name}`);
+
+    const finalText = `加盟 ${nextTeam.name}`;
+    const candidateLabels = [`续约 ${prevTeam.name}`, finalText, ...rivalClubs];
+    const options: DestinyWheelOption[] = candidateLabels.map((label) => ({
+      label,
+      isSelected: label === finalText,
+    }));
+
     return {
-      id: `transfer_${result.state.currentDate.year}_${nextTeam.id}`,
+      id: `transfer_${targetYear}_${nextTeam.id}`,
+      kind: 'transfer',
       tag: 'TRANSFER ROLL',
-      label: '休赛期转会落位',
-      decoys: [`续约 ${prevTeam.name}`, '试训国际纵队', '自由人待价而沽', '本土豪门报价'],
-      finalText: `加盟 ${nextTeam.name}`,
+      label: '休赛期转会转盘',
+      prompt: `${prevTeam.name} 合同节点已至，转会市场正在抽取新东家。`,
+      options,
+      decoys: [`续约 ${prevTeam.name}`, ...rivalClubs, '试训国际纵队', '本土战队报价'],
+      finalText,
       accent: 'blue',
     };
   }

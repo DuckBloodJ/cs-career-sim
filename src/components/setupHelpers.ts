@@ -1,4 +1,4 @@
-import { COUNTRIES, REGIONS, TALENTS, getEraByYear } from '../data';
+import { COUNTRIES, CT_ROLES, REGIONS, TALENTS, T_ROLES, getEraByYear } from '../data';
 import {
   SETUP_POINT_BUDGET,
   createCareer,
@@ -26,6 +26,7 @@ export const BASE_ATTRIBUTE_DISPLAY = 48;
 export const MIN_SINGLE_ALLOCATION = 0;
 export const MAX_SINGLE_ALLOCATION = 30;
 export const MAX_SELECTED_TALENTS = 3;
+export const MAX_TALENT_REROLLS = 3;
 
 export interface AttributeMetaItem {
   key: AttributeKey;
@@ -35,18 +36,18 @@ export interface AttributeMetaItem {
 }
 
 export const ATTRIBUTE_META: readonly AttributeMetaItem[] = [
-  { key: 'aim', label: '瞄准', code: 'AIM', hint: '正面架枪与首杀压制' },
-  { key: 'sense', label: '思路', code: 'SNS', hint: '中期阅读与指挥增益' },
-  { key: 'clutch', label: '残局', code: 'CLT', hint: '1vX 与爆种概率微调' },
-  { key: 'utility', label: '道具', code: 'UTL', hint: '战术协同与图池稳定' },
-  { key: 'comms', label: '沟通', code: 'COM', hint: '国际纵队语言与指挥' },
-  { key: 'mentality', label: '心态', code: 'MNT', hint: '抗压能力与防软脚' },
+  { key: 'aim', label: '瞄准', code: 'AIM', hint: '正面架枪' },
+  { key: 'sense', label: '思路', code: 'SNS', hint: '中期阅读' },
+  { key: 'clutch', label: '残局', code: 'CLT', hint: '1vX 关键局' },
+  { key: 'utility', label: '道具', code: 'UTL', hint: '协同投掷' },
+  { key: 'comms', label: '沟通', code: 'COM', hint: '队内报点' },
+  { key: 'mentality', label: '心态', code: 'MNT', hint: '大赛抗压' },
 ];
 
 export const INVITE_RULE_LABELS: Record<InviteRule, string> = {
-  OPEN: '自由时代 (HLTV 排名 + Minor)',
-  PARTNER: '席位制时代 (合作联赛 + RMR)',
-  VRS: 'VRS 开放时代 (Valve 区域积分)',
+  OPEN: '自由时代',
+  PARTNER: '席位制时代',
+  VRS: 'VRS 开放时代',
 };
 
 export const GAME_VERSION_LABELS: Record<GameVersion, string> = {
@@ -211,6 +212,39 @@ export function toggleTalentSelection(
   return [...selectedIds, talentId];
 }
 
+export interface TalentRerollResult {
+  didReroll: boolean;
+  rerollsLeft: number;
+  talentPool: TalentConfig[];
+  selectedTalentIds: string[];
+}
+
+/**
+ * Enforces V2 Steer-mode 10-pull cap (max 3 rerolls) and always clears selected talents
+ * on reroll so stale IDs from the previous pool can never persist.
+ */
+export function executeTalentReroll(
+  rerollsLeft: number,
+  currentPool: TalentConfig[],
+  currentSelectedIds: string[],
+  rollNextPool: () => TalentConfig[],
+): TalentRerollResult {
+  if (rerollsLeft <= 0) {
+    return {
+      didReroll: false,
+      rerollsLeft: 0,
+      talentPool: currentPool,
+      selectedTalentIds: currentSelectedIds,
+    };
+  }
+  return {
+    didReroll: true,
+    rerollsLeft: rerollsLeft - 1,
+    talentPool: rollNextPool(),
+    selectedTalentIds: [],
+  };
+}
+
 export function getCountriesForRegion(region: Region): readonly CountryConfig[] {
   return REGIONS.find((r) => r.id === region)?.countries ?? [];
 }
@@ -346,6 +380,166 @@ export function prepareDestinyRoll(seed: number): DestinyRollPreview {
     inviteRule: era?.inviteRule ?? 'VRS',
     talents,
   };
+}
+
+export interface RouletteReelSlot {
+  id: 'id' | 'country' | 'roles' | 'era' | 'talents' | 'attrs';
+  label: string;
+  decoys: string[];
+  finalText: string;
+  accent: 'gold' | 'default';
+}
+
+export const ROULETTE_SLOT_LABELS: ReadonlyArray<{
+  id: RouletteReelSlot['id'];
+  label: string;
+}> = [
+  { id: 'id', label: '游戏 ID' },
+  { id: 'country', label: '国籍 / 赛区' },
+  { id: 'roles', label: 'T/CT 位置与指挥' },
+  { id: 'era', label: '出道年代与首发战队' },
+  { id: 'talents', label: '开局天赋 (3)' },
+  { id: 'attrs', label: '60 点六维分配' },
+];
+
+function dedupeDecoys(decoys: readonly string[], finalText: string): string[] {
+  return decoys.filter((item) => item !== finalText);
+}
+
+/**
+ * Builds the 6 sequential deceleration reel tracks for RouletteSetupView in exact V2_SPEC order:
+ * ID -> Country/Region -> T/CT Roles & IGL -> Debut Era & Starting Team -> 3 Talents -> 60-pt Attributes.
+ */
+export function buildRouletteReels(preview: DestinyRollPreview): RouletteReelSlot[] {
+  const tLabel =
+    T_ROLES.find((r) => r.id === preview.player.tRole)?.displayName ?? preview.player.tRole;
+  const ctLabel =
+    CT_ROLES.find((r) => r.id === preview.player.ctRole)?.displayName ?? preview.player.ctRole;
+
+  const attrSummary = ATTRIBUTE_META.map(
+    (meta) => `${meta.code} ${(preview.player.attributes[meta.key] / 10).toFixed(1)}`,
+  ).join('  ');
+
+  const talentSummary = preview.talents.map((t) => `[${t.rarity}] ${t.name}`).join(' / ');
+  const hasSsr = preview.talents.some((t) => t.rarity === 'SSR');
+
+  const idFinal = preview.player.id;
+  const countryFinal = `[${preview.player.countryCode}] ${preview.countryName} / ${preview.regionName}`;
+  const rolesFinal = `T ${tLabel} / CT ${ctLabel}${preview.player.isIGL ? ' / IGL' : ''}`;
+  const eraFinal = `${preview.player.debutYear} ${GAME_VERSION_LABELS[preview.gameVersion]} / ${preview.teamName}`;
+
+  return [
+    {
+      id: 'id',
+      label: '游戏 ID',
+      decoys: dedupeDecoys(
+        ['kaze99', 'zorix', 'm1ran', 'vexel', 'danik', 'nyx0n', 's0lar', 'r1vex', 'k4iro', 'v0lta'],
+        idFinal,
+      ),
+      finalText: idFinal,
+      accent: 'default',
+    },
+    {
+      id: 'country',
+      label: '国籍 / 赛区',
+      decoys: dedupeDecoys(
+        [
+          '[DK] 丹麦 / 欧洲',
+          '[RU] 俄罗斯 / 独联体',
+          '[CN] 中国 / 亚洲 / 亚太',
+          '[BR] 巴西 / 美洲',
+          '[FR] 法国 / 欧洲',
+          '[SE] 瑞典 / 欧洲',
+          '[UA] 乌克兰 / 独联体',
+          '[MN] 蒙古 / 亚洲 / 亚太',
+          '[US] 美国 / 美洲',
+          '[PL] 波兰 / 欧洲',
+        ],
+        countryFinal,
+      ),
+      finalText: countryFinal,
+      accent: 'default',
+    },
+    {
+      id: 'roles',
+      label: 'T/CT 位置与指挥',
+      decoys: dedupeDecoys(
+        [
+          'T 突破手 / CT 明星协防位',
+          'T 进攻主狙 / CT 防守主狙',
+          'T 自由人 / CT 主防锚点',
+          'T 补枪明星位 / CT 补防辅助 / IGL',
+          'T 进攻道具辅助 / CT 主防锚点',
+          'T 突破手 / CT 主防锚点',
+          'T 补枪明星位 / CT 明星协防位',
+          'T 自由人 / CT 补防辅助 / IGL',
+          'T 进攻主狙 / CT 明星协防位',
+        ],
+        rolesFinal,
+      ),
+      finalText: rolesFinal,
+      accent: preview.player.isIGL ? 'gold' : 'default',
+    },
+    {
+      id: 'era',
+      label: '出道年代与首发战队',
+      decoys: dedupeDecoys(
+        [
+          '2015 CS:GO / Fnatic',
+          '2017 CS:GO / Astralis',
+          '2018 CS:GO / Natus Vincere',
+          '2019 CS:GO / Team Liquid',
+          '2020 CS:GO / HEROIC',
+          '2021 CS:GO / G2 Esports',
+          '2022 CS:GO / FaZe Clan',
+          '2023 CS2 / Team Vitality',
+          '2024 CS2 / Team Spirit',
+          '2025 CS2 / TYLOO',
+        ],
+        eraFinal,
+      ),
+      finalText: eraFinal,
+      accent: 'gold',
+    },
+    {
+      id: 'talents',
+      label: '开局天赋 (3)',
+      decoys: dedupeDecoys(
+        [
+          '[R] 跑图狂魔 / [N] 纯枪男 / [R] 手枪局先生',
+          '[SR] 战术大师 / [N] 红温体质 / [R] 大器晚成',
+          '[SSR] 大场馆战神 / [R] 万小时苦练 / [N] 自带节奏',
+          '[SR] 大心脏 / [R] 线上战神 / [N] 恋家体质',
+          '[SR] 亚秒级直觉 / [R] 数据刷子 / [N] 沉默杀手',
+          '[R] 关键残局手 / [N] 团队润滑剂 / [SR] 铁血心态',
+          '[SSR] 天生狙神 / [R] 道具百科 / [N] 稳健基本功',
+          '[SR] 破点尖刀 / [R] 双语沟通 / [N] 训练狂人',
+        ],
+        talentSummary,
+      ),
+      finalText: talentSummary,
+      accent: hasSsr ? 'gold' : 'default',
+    },
+    {
+      id: 'attrs',
+      label: '60 点六维分配',
+      decoys: dedupeDecoys(
+        [
+          'AIM 6.2  SNS 5.8  CLT 5.4  UTL 5.6  COM 5.5  MNT 5.9',
+          'AIM 6.8  SNS 5.4  CLT 6.1  UTL 5.2  COM 5.3  MNT 5.6',
+          'AIM 5.6  SNS 6.5  CLT 5.8  UTL 6.3  COM 6.2  MNT 5.7',
+          'AIM 6.5  SNS 6.0  CLT 6.0  UTL 5.5  COM 5.4  MNT 6.0',
+          'AIM 5.9  SNS 5.9  CLT 5.7  UTL 6.1  COM 6.0  MNT 5.8',
+          'AIM 7.0  SNS 5.3  CLT 6.2  UTL 5.0  COM 5.1  MNT 5.8',
+          'AIM 5.4  SNS 6.8  CLT 5.6  UTL 6.2  COM 6.5  MNT 5.9',
+          'AIM 6.3  SNS 5.7  CLT 6.4  UTL 5.4  COM 5.3  MNT 5.7',
+        ],
+        attrSummary,
+      ),
+      finalText: attrSummary,
+      accent: 'default',
+    },
+  ];
 }
 
 let seedCounter = 1;

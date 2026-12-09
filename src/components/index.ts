@@ -1,6 +1,9 @@
 export { TopBar } from './TopBar';
+export { WelcomeView } from './WelcomeView';
 export { SetupView } from './SetupView';
-export { DestinyRoulette } from './DestinyRoulette';
+export { RouletteSetupView } from './RouletteSetupView';
+export { RouletteWheelModal } from './RouletteWheelModal';
+export { MechanicalReelTrack } from './MechanicalReel';
 export { WorldlineStatsContent } from './WorldlineStatsPanel';
 export { useWorldlineSessionSync, useWorldlineStats } from './useWorldlineStats';
 export { HallOfFameModal, WorldlineModal } from './TopBarModals';

@@ -132,7 +132,7 @@ export interface CareerSummaryData {
   unlockedLocalIds: string[];
 }
 
-export type ActiveView = 'setup' | 'career' | 'final' | 'summary';
+export type ActiveView = 'welcome' | 'setup' | 'career' | 'final' | 'summary';
 
 export type CareerLogSeverity = 't2' | 't1' | 'major' | 'negative' | 'event' | 'annual';
 
