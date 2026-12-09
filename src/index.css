@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  /* HLTV dark slate palette */
+  --bg-base: #12161b;
+  --bg-panel: #191f26;
+  --bg-elevated: #202832;
+  --border-subtle: #2a333f;
+  --border-strong: #3a4656;
+  --text-primary: #e6ebf1;
+  --text-secondary: #9aa7b5;
+  --text-muted: #677585;
+
+  /* Data semantics */
+  --accent-blue: #3b7db5;
+  --accent-gold: #c9a24b;
+  --accent-green: #4a9d6b;
+  --accent-red: #c45353;
+
+  /* Black-gold TOP20 poster palette */
+  --poster-bg-start: #0c0d0f;
+  --poster-bg-end: #1a1610;
+  --poster-gold: #e5c97b;
+  --poster-border: rgba(201, 162, 75, 0.35);
+
+  /* Locked 6-tier font scale */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 15px;
+  --text-lg: 20px;
+  --text-display: 28px;
+
+  /* Strict sharp geometry */
+  --radius-sharp: 0px;
+  --radius-sm: 2px;
+}
+
+@theme {
+  --color-bg-base: var(--bg-base);
+  --color-bg-panel: var(--bg-panel);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-green: var(--accent-green);
+  --color-accent-red: var(--accent-red);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family:
+      'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+}
+
+.font-num {
+  font-family:
+    'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
