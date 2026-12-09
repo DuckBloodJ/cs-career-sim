@@ -209,6 +209,8 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
         result.resolvedDecision?.kind === 'retirement' &&
         result.resolvedDecision.choiceId === 'keep_grinding'
       ) {
+        const unemployed =
+          result.state.status === 'finished' && result.state.retirementReason === 'unemployed';
         const nextTeam = getTeamById(result.state.currentTeamId);
         const transferred = result.state.currentTeamId !== current.career.currentTeamId;
         const newlyBenched = result.state.benched && !current.career.benched;
@@ -218,13 +220,19 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
           year: result.state.currentDate.year,
           date: result.state.currentDate,
           kind: 'gap_event',
-          severity: newlyBenched ? 'negative' : 'event',
-          title: newlyBenched ? '老兵坚守 - 进入替补席' : '老兵坚守 - 继续征战',
-          body: transferred
-            ? `${result.state.player.id} 拒绝挂鼠退役，休赛期转投 ${nextTeam.name} 继续燃烧职业余热。`
+          severity: unemployed || newlyBenched ? 'negative' : 'event',
+          title: unemployed
+            ? '老兵坚守 - 休赛期无人问津'
             : newlyBenched
-              ? `${result.state.player.id} 坚持不退役，但在 ${nextTeam.name} 已被下放至替补席。`
-              : `${result.state.player.id} 拒绝体面退役，选择继续留在赛场征战 ${result.state.currentDate.year} 赛季。`,
+              ? '老兵坚守 - 进入替补席'
+              : '老兵坚守 - 继续征战',
+          body: unemployed
+            ? `${result.state.player.id} 拒绝体面退役，但休赛期未能收到任何战队报价，被迫告别职业赛场。`
+            : transferred
+              ? `${result.state.player.id} 拒绝挂鼠退役，休赛期转投 ${nextTeam.name} 继续燃烧职业余热。`
+              : newlyBenched
+                ? `${result.state.player.id} 坚持不退役，但在 ${nextTeam.name} 已被下放至替补席。`
+                : `${result.state.player.id} 拒绝体面退役，选择继续留在赛场征战 ${result.state.currentDate.year} 赛季。`,
           quotes: [],
         });
       }

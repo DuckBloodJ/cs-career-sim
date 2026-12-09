@@ -32,7 +32,9 @@ export function Top20QuickModal({ poster, onDismiss }: Top20QuickModalProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      previouslyFocused?.focus?.();
+      if (previouslyFocused?.isConnected) {
+        previouslyFocused.focus();
+      }
     };
   }, []);
 

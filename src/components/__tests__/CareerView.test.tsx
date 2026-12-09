@@ -347,6 +347,118 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
     expect(EMOJI_PATTERN.test(modalHtml)).toBe(false);
     expect(modalHtml).not.toContain('—');
 
+    // Regression: when both Top20 modal and a Steer pendingDecision occur together,
+    // CareerView queues them so only one aria-modal dialog mounts at a time.
+    const queuedStore = createCareerStore(createMetaStore(null));
+    const started = queuedStore.getState().startCareer({
+      mode: 'steer',
+      seed: 202609,
+      playerId: 'queuePro',
+      region: 'EU',
+      countryCode: 'FR',
+      tRole: 'Trader',
+      ctRole: 'Rotator',
+      isIGL: false,
+      debutYear: 2025,
+      debutAge: 21,
+      initialTeamId: 'vitality',
+      allocatedPoints: { aim: 12, sense: 10, clutch: 10, utility: 10, comms: 9, mentality: 9 },
+      talentIds: ['lan_stage_beast', 'iron_mental', 'polyglot_comms'],
+    });
+    queuedStore.setState({
+      activeTop20Modal: poster,
+      career: {
+        ...started,
+        pendingDecision: {
+          id: 'transfer_2026',
+          kind: 'transfer',
+          date: { year: 2026, month: 1, period: 'early' },
+          title: '休赛期转会报价：选择留队或加盟新东家',
+          options: [
+            { id: 'vitality', label: '续约留在 Team Vitality', autoWeight: 50 },
+            { id: 'faze', label: '加盟 FaZe Clan', autoWeight: 50 },
+          ],
+        },
+      },
+    });
+
+    const firstModalHtml = renderToStaticMarkup(<CareerView store={queuedStore} />);
+    expect(firstModalHtml.match(/aria-modal="true"/g)).toHaveLength(1);
+    expect(firstModalHtml).toContain('data-testid="top20-quick-modal"');
+    expect(firstModalHtml).not.toContain('data-testid="career-decision-modal"');
+
+    queuedStore.getState().dismissTop20Modal();
+    const secondModalHtml = renderToStaticMarkup(<CareerView store={queuedStore} />);
+    expect(secondModalHtml.match(/aria-modal="true"/g)).toHaveLength(1);
+    expect(secondModalHtml).not.toContain('data-testid="top20-quick-modal"');
+    expect(secondModalHtml).toContain('data-testid="career-decision-modal"');
+
+    // Regression: DestinyNodeTicker honors blue accent on transfer highlights
+    const blueTickerHtml = renderToStaticMarkup(
+      <DestinyNodeTicker
+        highlight={{
+          id: 'transfer_2026_faze',
+          tag: 'TRANSFER ROLL',
+          label: '休赛期转会落位',
+          decoys: ['续约原队', '试训国际纵队'],
+          finalText: '加盟 FaZe Clan',
+          accent: 'blue',
+        }}
+        onDismiss={() => {}}
+      />,
+    );
+    expect(blueTickerHtml).toContain('data-ticker-accent="blue"');
+    expect(blueTickerHtml).toContain('border-[var(--accent-blue)]');
+
+    // Regression: refusing retirement when no club offers a contract logs unemployment accurately
+    const unemployedStore = createCareerStore(createMetaStore(null));
+    const vetStart = unemployedStore.getState().startCareer({
+      mode: 'steer',
+      seed: 314159,
+      playerId: 'oldGuard',
+      region: 'APAC',
+      countryCode: 'CN',
+      tRole: 'Entry',
+      ctRole: 'Anchor',
+      isIGL: false,
+      debutYear: 2024,
+      debutAge: 39,
+      initialTeamId: 'tyloo',
+      allocatedPoints: { aim: 10, sense: 10, clutch: 10, utility: 10, comms: 10, mentality: 10 },
+      talentIds: ['lan_stage_beast', 'iron_mental', 'polyglot_comms'],
+    });
+    unemployedStore.setState({
+      career: {
+        ...vetStart,
+        benched: true,
+        yearsRefusedRetirement: 4,
+        recentRatings: [0.65, 0.68],
+        player: {
+          ...vetStart.player,
+          age: 40,
+          attributes: { aim: 25, sense: 25, clutch: 25, utility: 25, comms: 25, mentality: 25 },
+          hidden: { potential: 10, attitude: 10, aura: 10, metaFit: 10 },
+        },
+        pendingDecision: {
+          id: 'retirement_2025',
+          kind: 'retirement',
+          date: { year: 2025, month: 1, period: 'early' },
+          title: '已满 40 岁，是否选择体面挂鼠退役？',
+          options: [
+            { id: 'retire_now', label: '体面退役', autoWeight: 70 },
+            { id: 'keep_grinding', label: '拒绝挂鼠', autoWeight: 30 },
+          ],
+        },
+      },
+    });
+    const vetResult = unemployedStore.getState().advanceStep({ decisionChoiceId: 'keep_grinding' });
+    expect(vetResult?.kind).toBe('career_finished');
+    expect(vetResult?.state.retirementReason).toBe('unemployed');
+    const vetLogs = unemployedStore.getState().logsByYear[vetResult!.state.currentDate.year] ?? [];
+    const vetRefuseLog = vetLogs.find((l) => l.kind === 'gap_event');
+    expect(vetRefuseLog?.severity).toBe('negative');
+    expect(vetRefuseLog?.title).toContain('无人问津');
+
     // Static scan of Phase 7 component source files for zero em-dash and zero Emoji
     const phase7Files = [
       join(__dirname, '..', 'RadarChart.tsx'),

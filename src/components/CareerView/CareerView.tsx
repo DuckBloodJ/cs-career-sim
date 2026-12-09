@@ -161,7 +161,8 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
   const activeLogs = logsByYear[activeYear] ?? [];
   const isViewingPastYear = activeYear !== currentYear;
   const nextPreview = getNextNodePreview(career);
-  const canStep = career.status === 'active' && career.pendingDecision === null;
+  const canStep =
+    career.status === 'active' && career.pendingDecision === null && activeTop20Modal === null;
 
   const switchYearTab = (year: number, moveFocus = false) => {
     if (year === activeYear) return;
@@ -374,21 +375,20 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
         </div>
       </main>
 
-      {/* Modals: Steer Career Decision & HLTV Top 20 Award */}
-      <AnimatePresence>
-        {career.pendingDecision ? (
-          <DecisionModal
-            key={career.pendingDecision.id}
-            decision={career.pendingDecision}
-            career={career}
-            onSelect={handleSelectDecision}
-          />
-        ) : null}
+      {/* Modals: queue Top20 award before any Steer decision so only one aria-modal mounts at once */}
+      <AnimatePresence mode="wait">
         {activeTop20Modal ? (
           <Top20QuickModal
             key={`top20_${activeTop20Modal.year}_${activeTop20Modal.rank}`}
             poster={activeTop20Modal}
             onDismiss={handleDismissTop20}
+          />
+        ) : career.pendingDecision ? (
+          <DecisionModal
+            key={career.pendingDecision.id}
+            decision={career.pendingDecision}
+            career={career}
+            onSelect={handleSelectDecision}
           />
         ) : null}
       </AnimatePresence>

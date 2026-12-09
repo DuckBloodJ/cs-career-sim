@@ -25,17 +25,21 @@ export function DestinyNodeTicker({ highlight, onDismiss }: DestinyNodeTickerPro
 
   const items = [...highlight.decoys, highlight.finalText];
   const targetOffset = -(items.length - 1) * ROW_HEIGHT;
+  const isBlue = highlight.accent === 'blue';
+  const frameBorderClass = isBlue ? 'border-[var(--accent-blue)]' : 'border-[var(--accent-gold)]';
+  const accentTextClass = isBlue ? 'text-[#6ca6d9]' : 'text-[var(--accent-gold)]';
 
   return (
     <div
       data-testid="destiny-node-ticker"
+      data-ticker-accent={highlight.accent}
       aria-live="polite"
-      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border border-[var(--accent-gold)] bg-[var(--bg-elevated)] px-3 py-1.5"
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border ${frameBorderClass} bg-[var(--bg-elevated)] px-3 py-1.5`}
     >
       <div className="flex items-center gap-1.5">
         <span
           translate="no"
-          className="font-num border border-[var(--accent-gold)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--accent-gold)]"
+          className={`font-num border px-1.5 py-0.5 text-[11px] font-semibold leading-none ${frameBorderClass} ${accentTextClass}`}
         >
           {highlight.tag}
         </span>
@@ -51,7 +55,7 @@ export function DestinyNodeTicker({ highlight, onDismiss }: DestinyNodeTickerPro
         {shouldReduceMotion ? (
           <div
             style={{ height: `${ROW_HEIGHT}px` }}
-            className="flex items-center truncate text-[12px] font-semibold text-[var(--accent-gold)]"
+            className={`flex items-center truncate text-[12px] font-semibold ${accentTextClass}`}
           >
             {highlight.finalText}
           </div>
@@ -68,7 +72,7 @@ export function DestinyNodeTicker({ highlight, onDismiss }: DestinyNodeTickerPro
                 style={{ height: `${ROW_HEIGHT}px` }}
                 className={`flex items-center truncate text-[12px] ${
                   idx === items.length - 1
-                    ? 'font-semibold text-[var(--accent-gold)]'
+                    ? `font-semibold ${accentTextClass}`
                     : 'text-[var(--text-secondary)]'
                 }`}
               >

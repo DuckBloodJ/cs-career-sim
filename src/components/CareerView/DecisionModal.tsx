@@ -23,7 +23,9 @@ export function DecisionModal({ decision, career, onSelect }: DecisionModalProps
     const previouslyFocused = document.activeElement as HTMLElement | null;
     firstOptionRef.current?.focus();
     return () => {
-      previouslyFocused?.focus?.();
+      if (previouslyFocused?.isConnected) {
+        previouslyFocused.focus();
+      }
     };
   }, [decision.id]);
 
