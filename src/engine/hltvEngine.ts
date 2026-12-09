@@ -15,44 +15,76 @@ import { selectCareerEpitaph } from './narrative';
 import { type Rng, weightedPick } from './prng';
 import { clamp, round1, round2 } from './ratingEngine';
 
-const SCORE_FOR_TOP1 = 122;
-const SCORE_FOR_TOP20 = 64;
-const UNRANKED_CUTOFF_SCORE = 54;
-const RANK_WINDOW_SIGMA = 1.05;
+const SCORE_FOR_TOP1 = 108;
+const SCORE_FOR_TOP20 = 38;
+const UNRANKED_CUTOFF_SCORE = 32;
+const RANK_WINDOW_SIGMA = 0.85;
+const RANK_WINDOW_RADIUS = 2;
+const MIN_T1_EVENTS_FOR_TOP20 = 2;
+const TOP_K_EVENTS = 6;
 
 export interface AnnualScoreBreakdown {
   annualScore: number;
+  t1EventCount: number;
+  sampleFactor: number;
   avgT1Rating: number;
-  bigEventWeight: number;
-  majorBonus: number;
-  mvpEvpBonus: number;
+  avgPlayoffRating: number;
+  effectiveRating: number;
+  ratingPoints: number;
+  eventPoints: number;
+  awardPoints: number;
 }
 
-function getPlacementBigEventPoints(record: TournamentRecord): number {
-  const base =
-    record.placement === '1st'
-      ? 0.34
-      : record.placement === '2nd'
-        ? 0.24
-        : record.placement === '3rd-4th'
-          ? 0.16
-          : record.placement === '5th-8th'
-            ? 0.1
-            : 0.04;
-  return record.lodLevel === 3 ? base * 1.2 : base;
+function isPlayoffStageName(stage: string): boolean {
+  const lower = stage.toLowerCase();
+  return (
+    lower.includes('playoff') ||
+    lower.includes('quarter') ||
+    lower.includes('semi') ||
+    lower.includes('final')
+  );
 }
 
-function getMajorPlacementPoints(record: TournamentRecord): number {
-  if (record.placement === '1st') return 0.72;
-  if (record.placement === '2nd') return 0.45;
-  if (record.placement === '3rd-4th') return 0.28;
-  if (record.placement === '5th-8th') return 0.16;
-  return 0.05;
+function getEventPlacementPoints(record: TournamentRecord): number {
+  if (record.tier === 'MAJOR') {
+    if (record.placement === '1st') return 9;
+    if (record.placement === '2nd') return 6;
+    if (record.placement === '3rd-4th') return 4;
+    if (record.placement === '5th-8th') return 2.5;
+    return 0.8;
+  }
+  if (record.lodLevel === 3) {
+    if (record.placement === '1st') return 6.5;
+    if (record.placement === '2nd') return 4.5;
+    if (record.placement === '3rd-4th') return 2.8;
+    if (record.placement === '5th-8th') return 1.5;
+    return 0.5;
+  }
+  if (record.placement === '1st') return 5;
+  if (record.placement === '2nd') return 3.2;
+  if (record.placement === '3rd-4th') return 2;
+  if (record.placement === '5th-8th') return 1;
+  return 0.3;
+}
+
+function extractPlayoffRatings(t1Events: readonly TournamentRecord[]): number[] {
+  const ratings: number[] = [];
+  for (const event of t1Events) {
+    const playoffStages = event.stagesPlayed.filter((s) => isPlayoffStageName(s.stage));
+    if (playoffStages.length > 0) {
+      for (const stage of playoffStages) {
+        ratings.push(stage.playerStats.rating);
+      }
+    } else if (event.stagesPlayed.length === 0 && event.placement !== 'GroupStage') {
+      ratings.push(event.playerStats.rating);
+    }
+  }
+  return ratings;
 }
 
 /**
- * Computes HLTV AnnualScore per DATA_SCHEMA.md §2.4:
- * AnnualScore = AvgRating_T1 * 40 + BigEventWeight * 35 + MajorBonus * 15 + MVP_EVP_Bonus * 10
+ * Computes V2 HLTV AnnualScore per V2_SPEC.md Phase A1:
+ * AnnualScore = S_sample * (P_rating + P_events + P_awards)
  */
 export function calculateAnnualScore(
   summary: AnnualSummaryRecord,
@@ -62,44 +94,78 @@ export function calculateAnnualScore(
     (t) => t.year === summary.year && t.placement !== 'QualifierFailed',
   );
   const t1Events = played.filter((t) => t.tier === 'MAJOR' || t.tier === 'T1');
-  if (t1Events.length === 0) {
+  const t1EventCount = t1Events.length;
+
+  if (t1EventCount === 0) {
     return {
       annualScore: 0,
+      t1EventCount: 0,
+      sampleFactor: 0,
       avgT1Rating: 0,
-      bigEventWeight: 0,
-      majorBonus: 0,
-      mvpEvpBonus: 0,
+      avgPlayoffRating: 0,
+      effectiveRating: 0,
+      ratingPoints: 0,
+      eventPoints: 0,
+      awardPoints: 0,
     };
   }
 
-  const avgT1Rating = round2(
-    t1Events.reduce((acc, t) => acc + t.playerStats.rating, 0) / t1Events.length,
-  );
+  const avgT1RatingRaw = t1Events.reduce((acc, t) => acc + t.playerStats.rating, 0) / t1EventCount;
+  const playoffRatings = extractPlayoffRatings(t1Events);
+  const avgPlayoffRatingRaw =
+    playoffRatings.length > 0
+      ? playoffRatings.reduce((acc, r) => acc + r, 0) / playoffRatings.length
+      : avgT1RatingRaw - 0.04;
 
-  const rawBigEvent = t1Events.reduce((acc, t) => acc + getPlacementBigEventPoints(t), 0);
-  const bigEventWeight = round2(clamp(rawBigEvent, 0, 1.5));
+  const effectiveRatingRaw = 0.65 * avgT1RatingRaw + 0.35 * avgPlayoffRatingRaw;
+  const ratingPointsRaw =
+    effectiveRatingRaw >= 1.04
+      ? (effectiveRatingRaw - 1.0) * 220
+      : (effectiveRatingRaw - 1.04) * 380 + 8.8;
 
-  const majorEvents = t1Events.filter((t) => t.tier === 'MAJOR');
-  const rawMajor = majorEvents.reduce((acc, t) => acc + getMajorPlacementPoints(t), 0);
-  const majorBonus = round2(clamp(rawMajor, 0, 1.5));
+  const weightedEventScores = t1Events
+    .map((event) => {
+      const contribution = clamp((event.playerStats.rating - 0.85) / 0.3, 0.15, 1.35);
+      return getEventPlacementPoints(event) * contribution;
+    })
+    .sort((a, b) => b - a);
+  const eventPointsRaw = weightedEventScores
+    .slice(0, TOP_K_EVENTS)
+    .reduce((acc, pts) => acc + pts, 0);
 
-  const rawMvpEvp = t1Events.reduce((acc, t) => {
-    if (t.wonMvp) return acc + (t.tier === 'MAJOR' ? 0.55 : 0.38);
-    if (t.wonEvp) return acc + (t.tier === 'MAJOR' ? 0.25 : 0.16);
-    return acc;
+  const awardPointsRaw = t1Events.reduce((acc, event) => {
+    const base = (event.wonMvp ? 14 : 0) + (event.wonEvp ? 5.5 : 0);
+    if (base === 0) return acc;
+    return acc + base * (event.tier === 'MAJOR' ? 1.45 : 1.0);
   }, 0);
-  const mvpEvpBonus = round2(clamp(rawMvpEvp, 0, 1.5));
 
-  const annualScore = round2(
-    avgT1Rating * 40 + bigEventWeight * 35 + majorBonus * 15 + mvpEvpBonus * 10,
-  );
+  if (t1EventCount < MIN_T1_EVENTS_FOR_TOP20) {
+    return {
+      annualScore: 0,
+      t1EventCount,
+      sampleFactor: 0,
+      avgT1Rating: round2(avgT1RatingRaw),
+      avgPlayoffRating: round2(avgPlayoffRatingRaw),
+      effectiveRating: round2(effectiveRatingRaw),
+      ratingPoints: round2(ratingPointsRaw),
+      eventPoints: round2(eventPointsRaw),
+      awardPoints: round2(awardPointsRaw),
+    };
+  }
+
+  const sampleFactorRaw = Math.pow(Math.min(1, t1EventCount / 5), 0.75);
+  const rawTotal = sampleFactorRaw * (ratingPointsRaw + eventPointsRaw + awardPointsRaw);
 
   return {
-    annualScore,
-    avgT1Rating,
-    bigEventWeight,
-    majorBonus,
-    mvpEvpBonus,
+    annualScore: round2(Math.max(0, rawTotal)),
+    t1EventCount,
+    sampleFactor: round2(sampleFactorRaw),
+    avgT1Rating: round2(avgT1RatingRaw),
+    avgPlayoffRating: round2(avgPlayoffRatingRaw),
+    effectiveRating: round2(effectiveRatingRaw),
+    ratingPoints: round2(ratingPointsRaw),
+    eventPoints: round2(eventPointsRaw),
+    awardPoints: round2(awardPointsRaw),
   };
 }
 
@@ -306,7 +372,7 @@ function buildHltvPosterData(
 }
 
 /**
- * Evaluates HLTV Top 20 placement for a completed season via a Gaussian-weighted +/-3 rank window.
+ * Evaluates HLTV Top 20 placement for a completed season via a tightened +/-2 Gaussian rank window.
  */
 export function evaluateHltvTop20(
   state: CareerState,
@@ -317,7 +383,7 @@ export function evaluateHltvTop20(
   const breakdown = calculateAnnualScore(summary, yearTournaments);
   const { annualScore } = breakdown;
 
-  if (annualScore < UNRANKED_CUTOFF_SCORE) {
+  if (breakdown.t1EventCount < MIN_T1_EVENTS_FOR_TOP20 || annualScore < UNRANKED_CUTOFF_SCORE) {
     return {
       year: summary.year,
       gameVersion: summary.gameVersion,
@@ -331,13 +397,13 @@ export function evaluateHltvTop20(
   const continuousRank = clamp(
     1 + ((SCORE_FOR_TOP1 - annualScore) / (SCORE_FOR_TOP1 - SCORE_FOR_TOP20)) * 19,
     0.5,
-    23,
+    22,
   );
   const center = Math.round(continuousRank);
   const expectedRank = center <= 20 ? clamp(center, 1, 20) : null;
 
   const rankWeights = new Map<number | null, number>();
-  for (let delta = -3; delta <= 3; delta += 1) {
+  for (let delta = -RANK_WINDOW_RADIUS; delta <= RANK_WINDOW_RADIUS; delta += 1) {
     const candidate = center + delta;
     if (candidate < 1) continue;
     const weight = Math.exp(-0.5 * Math.pow((candidate - continuousRank) / RANK_WINDOW_SIGMA, 2));
@@ -515,15 +581,9 @@ export function evaluateCareerAchievements(
   // 15. stage_choker_050
   const hadStageChoke = played.some((t) => {
     if (t.tier !== 'MAJOR' && t.tier !== 'T1') return false;
-    const playoffStageChoke = t.stagesPlayed.some((s) => {
-      const lower = s.stage.toLowerCase();
-      const isPlayoff =
-        lower.includes('playoff') ||
-        lower.includes('quarter') ||
-        lower.includes('semi') ||
-        lower.includes('final');
-      return isPlayoff && s.playerStats.rating < 0.55;
-    });
+    const playoffStageChoke = t.stagesPlayed.some(
+      (s) => isPlayoffStageName(s.stage) && s.playerStats.rating < 0.55,
+    );
     const finalMapChoke =
       t.finalMatch?.completedMaps.some((m) =>
         m.playerStats.some((line) => line.isPlayer && line.rating < 0.55),

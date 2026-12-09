@@ -18,6 +18,7 @@ import type {
   StagePlayResult,
   TeamConfig,
   TeamSnapshot,
+  TournamentFormat,
   TournamentPlacement,
   TournamentRecord,
   TournamentScheduleItem,
@@ -41,6 +42,74 @@ import {
 
 export const WIN_PROB_MIN = 0.06;
 export const WIN_PROB_MAX = 0.94;
+
+/**
+ * Resolves explicit tournament format with V2_SPEC §0.1 fallback for unannotated era schedules:
+ * Major >= 2017 -> 'swiss', otherwise 'gsl_groups'.
+ */
+export function resolveTournamentFormat(
+  tournament: Pick<TournamentScheduleItem, 'format' | 'tier'>,
+  year: number,
+): TournamentFormat {
+  if (tournament.format) return tournament.format;
+  return tournament.tier === 'MAJOR' && year >= 2017 ? 'swiss' : 'gsl_groups';
+}
+
+/**
+ * Maps tournament placement + format to accurate Chinese elimination stage copy.
+ * Guarantees Swiss / Double-Elim / Single-Elim / Round-Robin exits never collapse into "小组赛出局".
+ */
+export function getTournamentPlacementLabel(
+  record: Pick<
+    TournamentRecord,
+    'placement' | 'format' | 'tier' | 'year' | 'stagesPlayed' | 'playerStats'
+  >,
+): string {
+  switch (record.placement) {
+    case '1st':
+      return '冠军';
+    case '2nd':
+      return '亚军';
+    case '3rd-4th':
+      return '四强';
+    case '5th-8th':
+      return '八强';
+    case 'QualifierFailed':
+      return '预选出局';
+    case 'GroupStage': {
+      const format = resolveTournamentFormat(
+        { format: record.format, tier: record.tier },
+        record.year,
+      );
+      if (format === 'swiss') {
+        const lastStage = record.stagesPlayed[record.stagesPlayed.length - 1];
+        if ((lastStage && lastStage.scoreFor >= 1) || record.playerStats.rating >= 1.0) {
+          return '瑞士轮 2-3 止步';
+        }
+        if (record.playerStats.rating >= 0.82) {
+          return '瑞士轮 1-3 止步';
+        }
+        return '瑞士轮 0-3 止步';
+      }
+      if (format === 'play_in_gsl') {
+        const lastStage =
+          record.stagesPlayed[record.stagesPlayed.length - 1]?.stage.toLowerCase() ?? '';
+        if (
+          lastStage.includes('playin') ||
+          lastStage.includes('play_in') ||
+          lastStage.includes('play-in')
+        ) {
+          return 'Play-In 阶段止步';
+        }
+        return 'GSL 小组赛止步';
+      }
+      if (format === 'double_elim') return '败者组止步';
+      if (format === 'single_elim') return '单败淘汰止步';
+      if (format === 'round_robin') return '循环赛止步';
+      return 'GSL 小组赛止步';
+    }
+  }
+}
 
 const TEAM_MAP: ReadonlyMap<string, TeamConfig> = new Map(TEAMS.map((team) => [team.id, team]));
 
@@ -475,6 +544,7 @@ export function simulateLOD1Tournament(ctx: TournamentSimContext, rng: Rng): Tou
     month: tournament.month,
     period: tournament.period,
     tier: tournament.tier,
+    format: resolveTournamentFormat(tournament, era.year),
     lodLevel: 1,
     finalFormat: tournament.finalFormat,
     teamId,
@@ -550,6 +620,7 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
       month: tournament.month,
       period: tournament.period,
       tier: tournament.tier,
+      format: resolveTournamentFormat(tournament, era.year),
       lodLevel: 2,
       finalFormat: tournament.finalFormat,
       teamId,
@@ -633,6 +704,7 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
     month: tournament.month,
     period: tournament.period,
     tier: tournament.tier,
+    format: resolveTournamentFormat(tournament, era.year),
     lodLevel: 2,
     finalFormat: tournament.finalFormat,
     teamId,
@@ -790,6 +862,7 @@ export function simulateLOD3Prelims(ctx: TournamentSimContext, rng: Rng): LOD3Pr
           month: tournament.month,
           period: tournament.period,
           tier: tournament.tier,
+          format: resolveTournamentFormat(tournament, era.year),
           lodLevel: 3,
           finalFormat: tournament.finalFormat,
           teamId,

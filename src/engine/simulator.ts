@@ -4,6 +4,7 @@ import {
   ERA_END_YEAR,
   ERA_START_YEAR,
   EVENTS,
+  HISTORICAL_EVENTS,
   IGL_MODIFIER,
   REGIONS,
   TALENTS,
@@ -24,6 +25,7 @@ import type {
   GameEventConfig,
   GameMode,
   GapEventLog,
+  HistoricalEraEvent,
   ModeConfig,
   PendingCareerDecision,
   Period,
@@ -49,6 +51,7 @@ import {
   getTeamById,
   getTeamSnapshotForYear,
   resolveConvergedOutcome,
+  resolveTournamentFormat,
   simulateLOD1Tournament,
   simulateLOD2Tournament,
   simulateLOD3Prelims,
@@ -109,6 +112,15 @@ const TIER_RANK: Record<TeamTier, number> = {
   A: 2,
   S: 3,
 };
+
+const VALID_RETIREMENT_REASONS = new Set<RetirementReason>([
+  'graceful_retirement',
+  'unemployed',
+  'abrupt_vac',
+  'abrupt_switch_game',
+  'abrupt_matchfix',
+  'timeline_cap_2027',
+]);
 
 const AUTO_ID_PREFIXES = [
   'k',
@@ -653,6 +665,8 @@ function applyEffectsToState(
       } else if (key === 'retireGracefully' && val) {
         status = 'finished';
         retirementReason = 'graceful_retirement';
+      } else if (key === 'benched') {
+        benched = val;
       } else if (key === 'transferTierUp' && val) {
         const currentSnap = getTeamSnapshotForYear(currentTeamId, state.currentDate.year);
         const higher = getActiveTeamsForYear(state.currentDate.year).filter(
@@ -678,6 +692,13 @@ function applyEffectsToState(
       if (!worldlineFlags.includes(val)) {
         worldlineFlags = [...worldlineFlags, val];
       }
+    } else if (
+      typeof val === 'string' &&
+      key === 'retirementReason' &&
+      VALID_RETIREMENT_REASONS.has(val as RetirementReason)
+    ) {
+      status = 'finished';
+      retirementReason = val as RetirementReason;
     }
   }
 
@@ -738,6 +759,147 @@ function pickGapEventContext(
     teammate,
     rating: round2(getRecentAvgRating(state.recentRatings)),
   };
+}
+
+function isHistoricalEventInWindow(
+  eventDate: SimDate,
+  prevDate: SimDate,
+  targetDate: SimDate,
+): boolean {
+  if (eventDate.year !== targetDate.year) return false;
+  if (compareSimDate(eventDate, targetDate) > 0) return false;
+  if (compareSimDate(eventDate, prevDate) > 0) return true;
+  // Include Jan-early historical events at the initial start-of-year cursor.
+  return (
+    prevDate.month === 1 &&
+    prevDate.period === 'early' &&
+    compareSimDate(eventDate, prevDate) === 0
+  );
+}
+
+function processHistoricalEventsInWindow(
+  state: CareerState,
+  era: EraYearConfig,
+  prevDate: SimDate,
+  targetDate: SimDate,
+  historicalCatalog: readonly HistoricalEraEvent[] | undefined,
+  tournamentParticipants: readonly string[] | undefined,
+  rng: Rng,
+): { state: CareerState; gapEvents: GapEventLog[]; pausedDecision: PendingCareerDecision | null } {
+  const catalog = historicalCatalog ?? HISTORICAL_EVENTS;
+  if (catalog.length === 0) {
+    return { state, gapEvents: [], pausedDecision: null };
+  }
+
+  const dueEvents = catalog
+    .filter((ev) => {
+      if (state.triggeredEventIds.includes(ev.id)) return false;
+      const evDate: SimDate = { year: ev.year, month: ev.month, period: ev.period };
+      return isHistoricalEventInWindow(evDate, prevDate, targetDate);
+    })
+    .sort((a, b) =>
+      compareSimDate(
+        { year: a.year, month: a.month, period: a.period },
+        { year: b.year, month: b.month, period: b.period },
+      ),
+    );
+
+  if (dueEvents.length === 0) {
+    return { state, gapEvents: [], pausedDecision: null };
+  }
+
+  let nextState = state;
+  const generated: GapEventLog[] = [];
+
+  for (const ev of dueEvents) {
+    const evDate: SimDate = { year: ev.year, month: ev.month, period: ev.period };
+    const triggeredEventIds = nextState.triggeredEventIds.includes(ev.id)
+      ? nextState.triggeredEventIds
+      : [...nextState.triggeredEventIds, ev.id];
+    const eventLastTriggeredYear = {
+      ...nextState.eventLastTriggeredYear,
+      [ev.id]: ev.year,
+    };
+    nextState = { ...nextState, triggeredEventIds, eventLastTriggeredYear };
+
+    const isInvolved =
+      ev.scope === 'era_global' ||
+      (ev.scope === 'team_specific' &&
+        Boolean(ev.targetTeamIds?.includes(nextState.currentTeamId)));
+
+    if (isInvolved && ev.involvedChoices.length > 0) {
+      if (nextState.modeConfig.pauseOnCareerDecision) {
+        const promptTitle = ev.involvedPrompt.startsWith(ev.title)
+          ? ev.involvedPrompt
+          : `${ev.title}：${ev.involvedPrompt}`;
+        const decision: PendingCareerDecision = {
+          id: `historical_${ev.id}_${ev.year}_${ev.month}`,
+          kind: 'career_event',
+          date: evDate,
+          title: promptTitle,
+          eventId: ev.id,
+          historicalEvent: ev,
+          options: ev.involvedChoices.map((choice) => ({
+            id: choice.id,
+            label: choice.label,
+            autoWeight: choice.autoWeight,
+          })),
+        };
+        return {
+          state: nextState,
+          gapEvents: generated,
+          pausedDecision: decision,
+        };
+      }
+
+      const chosen = weightedPick(
+        ev.involvedChoices.map((choice) => ({ item: choice, weight: choice.autoWeight })),
+        rng,
+      );
+      const eventContext = pickGapEventContext(nextState, era, rng, tournamentParticipants);
+      nextState = applyEffectsToState(nextState, chosen.effects, rng);
+      generated.push({
+        date: evDate,
+        eventId: ev.id,
+        choiceId: chosen.id,
+        effectsApplied: { ...chosen.effects },
+        context: eventContext,
+        historical: {
+          mode: 'involved',
+          title: ev.title,
+          text: chosen.resultText,
+          scope: ev.scope,
+          sourceUrl: ev.sourceUrl,
+        },
+      });
+
+      if (nextState.status === 'finished') {
+        nextState = {
+          ...nextState,
+          currentDate:
+            compareSimDate(evDate, nextState.currentDate) > 0 ? evDate : nextState.currentDate,
+        };
+        return { state: nextState, gapEvents: generated, pausedDecision: null };
+      }
+    } else {
+      const eventContext = pickGapEventContext(nextState, era, rng, tournamentParticipants);
+      generated.push({
+        date: evDate,
+        eventId: ev.id,
+        effectsApplied: {},
+        context: eventContext,
+        historical: {
+          mode: 'observer',
+          title: ev.title,
+          text: ev.observerNewsText,
+          scope: ev.scope,
+          sourceUrl: ev.sourceUrl,
+        },
+      });
+    }
+  }
+
+  return { state: nextState, gapEvents: generated, pausedDecision: null };
 }
 
 function rollGapEventsForJump(
@@ -1168,6 +1330,53 @@ export function stepCareer(
 
     let nextState: CareerState = { ...inputState, pendingDecision: null };
 
+    if (pending.kind === 'career_event' && pending.historicalEvent) {
+      const histEvent = pending.historicalEvent;
+      const choice = histEvent.involvedChoices.find((c) => c.id === choiceId);
+      const resolvedGapLogs: GapEventLog[] = [];
+      if (choice) {
+        const era = getEraByYear(pending.date.year) ?? getEraByYear(nextState.currentDate.year);
+        const eventContext = era
+          ? pickGapEventContext(nextState, era, rng)
+          : {
+              teamId: nextState.currentTeamId,
+              rating: round2(getRecentAvgRating(nextState.recentRatings)),
+            };
+        nextState = applyEffectsToState(nextState, choice.effects, rng);
+
+        const logEntry: GapEventLog = {
+          date: pending.date,
+          eventId: histEvent.id,
+          choiceId: choice.id,
+          effectsApplied: { ...choice.effects },
+          context: eventContext,
+          historical: {
+            mode: 'involved',
+            title: histEvent.title,
+            text: choice.resultText,
+            scope: histEvent.scope,
+            sourceUrl: histEvent.sourceUrl,
+          },
+        };
+        resolvedGapLogs.push(logEntry);
+        nextState = {
+          ...nextState,
+          currentDate:
+            nextState.status === 'finished' &&
+            compareSimDate(pending.date, nextState.currentDate) > 0
+              ? pending.date
+              : nextState.currentDate,
+          gapEvents: [...nextState.gapEvents, logEntry],
+        };
+      }
+      return {
+        state: commit(nextState),
+        kind: nextState.status === 'finished' ? 'career_finished' : 'decision_resolved',
+        gapEvents: resolvedGapLogs,
+        resolvedDecision: { id: pending.id, kind: pending.kind, choiceId },
+      };
+    }
+
     if (pending.kind === 'career_event' && pending.event?.choices) {
       const choice = pending.event.choices.find((c) => c.id === choiceId);
       const resolvedGapLogs: GapEventLog[] = [];
@@ -1342,6 +1551,7 @@ export function stepCareer(
       month: tournament.month,
       period: tournament.period,
       tier: tournament.tier,
+      format: resolveTournamentFormat(tournament, era.year),
       lodLevel: 3,
       finalFormat: tournament.finalFormat,
       teamId: inputState.currentTeamId,
@@ -1392,58 +1602,97 @@ export function stepCareer(
 
   const nextCandidate = findNextPlayableTournament(inputState, currentEra);
 
-  // 4. No more playable tournaments this year -> jump straight to Annual Review / 2027 Cap
+  // 4. No more playable tournaments this year -> scan remaining year-end historical events then Annual Review / 2027 Cap
   if (!nextCandidate) {
-    const summary = buildAnnualSummary(inputState, currentYear);
-    const updatedSummaries = [...inputState.annualSummaries, summary];
+    const yearEndDate: SimDate = { year: currentYear, month: 12, period: 'late' };
+    const histScan = processHistoricalEventsInWindow(
+      inputState,
+      currentEra,
+      inputState.currentDate,
+      yearEndDate,
+      stepInput.historicalEvents,
+      undefined,
+      rng,
+    );
+    if (histScan.pausedDecision) {
+      const pausedState: CareerState = {
+        ...histScan.state,
+        gapEvents: [...histScan.state.gapEvents, ...histScan.gapEvents],
+        pendingDecision: histScan.pausedDecision,
+      };
+      return {
+        state: commit(pausedState),
+        kind: 'decision_required',
+        gapEvents: histScan.gapEvents,
+      };
+    }
+
+    const yearEndState: CareerState = {
+      ...histScan.state,
+      gapEvents: [...histScan.state.gapEvents, ...histScan.gapEvents],
+    };
+    if (yearEndState.status === 'finished') {
+      return {
+        state: commit(yearEndState),
+        kind: 'career_finished',
+        gapEvents: histScan.gapEvents,
+      };
+    }
+
+    const summary = buildAnnualSummary(yearEndState, currentYear);
+    const updatedSummaries = [...yearEndState.annualSummaries, summary];
 
     // Hard timeline cap at end of 2027
     if (currentYear >= ERA_END_YEAR) {
       const cappedState: CareerState = {
-        ...inputState,
+        ...yearEndState,
         currentDate: { year: ERA_END_YEAR, month: 12, period: 'late' },
         annualSummaries: updatedSummaries,
         status: 'finished',
         retirementReason: 'timeline_cap_2027',
-        activeLegendStatus: computeActiveLegendStatus(inputState),
+        activeLegendStatus: computeActiveLegendStatus(yearEndState),
       };
       return {
         state: commit(cappedState),
         kind: 'career_finished',
-        gapEvents: [],
+        gapEvents: histScan.gapEvents,
         annualSummary: summary,
       };
     }
 
     const nextYear = currentYear + 1;
-    const progressedAttrs = applyAnnualAgeProgression(inputState.player, rng);
-    const nextAge = inputState.player.age + 1;
-    const currentTeam = getTeamById(inputState.currentTeamId);
+    const progressedAttrs = applyAnnualAgeProgression(yearEndState.player, rng);
+    const nextAge = yearEndState.player.age + 1;
+    const currentTeam = getTeamById(yearEndState.currentTeamId);
 
     const nextMetaFit =
-      nextYear >= 2023 && inputState.player.hidden.metaFit === null
-        ? rollCs2MetaFit(inputState.player.talentIds, rng)
-        : inputState.player.hidden.metaFit;
+      nextYear >= 2023 && yearEndState.player.hidden.metaFit === null
+        ? rollCs2MetaFit(yearEndState.player.talentIds, rng)
+        : yearEndState.player.hidden.metaFit;
 
     const clearedLang =
-      inputState.player.languageBarrierCleared ||
+      yearEndState.player.languageBarrierCleared ||
       (currentTeam.isInternational &&
-        inputState.seasonsOnCurrentTeam >= 1 &&
+        yearEndState.seasonsOnCurrentTeam >= 1 &&
         progressedAttrs.attributes.comms >= 70);
 
     let nextState: CareerState = {
-      ...inputState,
+      ...yearEndState,
       currentDate: { year: nextYear, month: 1, period: 'early' },
       annualSummaries: updatedSummaries,
       player: {
-        ...inputState.player,
+        ...yearEndState.player,
         age: nextAge,
         attributes: progressedAttrs.attributes,
         peakAttributes: progressedAttrs.peakAttributes,
-        hidden: { ...inputState.player.hidden, metaFit: nextMetaFit },
+        hidden: { ...yearEndState.player.hidden, metaFit: nextMetaFit },
         languageBarrierCleared: clearedLang,
       },
-      teamHistory: updateTeamHistory(inputState.teamHistory, inputState.currentTeamId, currentYear),
+      teamHistory: updateTeamHistory(
+        yearEndState.teamHistory,
+        yearEndState.currentTeamId,
+        currentYear,
+      ),
     };
 
     // High-tolerance retirement prompt (age >= 32 or poor annual rating < 0.90)
@@ -1486,7 +1735,7 @@ export function stepCareer(
         return {
           state: commit(nextState),
           kind: 'annual_review',
-          gapEvents: [],
+          gapEvents: histScan.gapEvents,
           annualSummary: summary,
         };
       }
@@ -1507,7 +1756,7 @@ export function stepCareer(
         return {
           state: commit(nextState),
           kind: 'career_finished',
-          gapEvents: [],
+          gapEvents: histScan.gapEvents,
           annualSummary: summary,
         };
       }
@@ -1527,12 +1776,12 @@ export function stepCareer(
     return {
       state: commit(nextState),
       kind: nextState.status === 'finished' ? 'career_finished' : 'annual_review',
-      gapEvents: [],
+      gapEvents: histScan.gapEvents,
       annualSummary: summary,
     };
   }
 
-  // 5. Jump directly to next playable tournament date and roll 0~2 gap events
+  // 5. Jump directly to next playable tournament date: scan historical events in (prevDate, targetDate] then roll 0~2 gap events
   let { tournament, entryMode } = nextCandidate;
   let targetDate: SimDate = {
     year: currentEra.year,
@@ -1540,20 +1789,53 @@ export function stepCareer(
     period: tournament.period,
   };
 
-  const alreadyRolledForTarget = inputState.gapEvents.some(
-    (ev) => compareSimDate(ev.date, targetDate) === 0,
+  const histScan = processHistoricalEventsInWindow(
+    inputState,
+    currentEra,
+    inputState.currentDate,
+    targetDate,
+    stepInput.historicalEvents,
+    tournament.participants,
+    rng,
+  );
+  if (histScan.pausedDecision) {
+    const pausedState: CareerState = {
+      ...histScan.state,
+      gapEvents: [...histScan.state.gapEvents, ...histScan.gapEvents],
+      pendingDecision: histScan.pausedDecision,
+    };
+    return {
+      state: commit(pausedState),
+      kind: 'decision_required',
+      gapEvents: histScan.gapEvents,
+    };
+  }
+  if (histScan.state.status === 'finished') {
+    const finishedState: CareerState = {
+      ...histScan.state,
+      gapEvents: [...histScan.state.gapEvents, ...histScan.gapEvents],
+    };
+    return {
+      state: commit(finishedState),
+      kind: 'career_finished',
+      gapEvents: histScan.gapEvents,
+    };
+  }
+
+  const alreadyRolledForTarget = histScan.state.gapEvents.some(
+    (ev) => !ev.historical && compareSimDate(ev.date, targetDate) === 0,
   );
   const gapRoll = alreadyRolledForTarget
-    ? { state: inputState, gapEvents: [] as GapEventLog[], pausedDecision: null }
+    ? { state: histScan.state, gapEvents: [] as GapEventLog[], pausedDecision: null }
     : rollGapEventsForJump(
-        inputState,
+        histScan.state,
         currentEra,
         targetDate,
         tournament.participants,
         stepInput.localHistoryCounts,
         rng,
       );
-  let resolvedGapEvents = gapRoll.gapEvents;
+  let resolvedGapEvents = [...histScan.gapEvents, ...gapRoll.gapEvents];
   let workingState: CareerState = { ...gapRoll.state };
 
   // If a gap event paused for a steer-mode career decision, stop just before the tournament
@@ -1585,7 +1867,9 @@ export function stepCareer(
     if (updatedEligibility === 'ineligible') {
       const relocated = findNextPlayableTournament(workingState, currentEra);
       if (!relocated) {
-        resolvedGapEvents = resolvedGapEvents.map((ev) => ({ ...ev, date: inputState.currentDate }));
+        resolvedGapEvents = resolvedGapEvents.map((ev) =>
+          ev.historical ? ev : { ...ev, date: inputState.currentDate },
+        );
         workingState = {
           ...workingState,
           gapEvents: [...workingState.gapEvents, ...resolvedGapEvents],
@@ -1603,7 +1887,9 @@ export function stepCareer(
         month: tournament.month,
         period: tournament.period,
       };
-      resolvedGapEvents = resolvedGapEvents.map((ev) => ({ ...ev, date: targetDate }));
+      resolvedGapEvents = resolvedGapEvents.map((ev) =>
+        ev.historical ? ev : { ...ev, date: targetDate },
+      );
     } else {
       entryMode = updatedEligibility;
     }
@@ -1678,6 +1964,7 @@ export function stepCareer(
         month: tournament.month,
         period: tournament.period,
         tier: tournament.tier,
+        format: resolveTournamentFormat(tournament, currentEra.year),
         lodLevel: tournament.lodLevel,
         finalFormat: tournament.finalFormat,
         teamId: workingState.currentTeamId,
