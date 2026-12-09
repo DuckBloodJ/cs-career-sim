@@ -98,6 +98,14 @@ describe('simulator: setup helpers and deterministic replay', () => {
       validateAllocatedPoints({ aim: 20, sense: 10, clutch: 10, utility: 10, comms: 5, mentality: 10 }),
     ).toBe(false);
     expect(SETUP_POINT_BUDGET).toBe(60);
+
+    expect(() =>
+      createCareer({
+        mode: 'steer',
+        seed: 42,
+        allocatedPoints: { aim: 30, sense: 20, clutch: 20, utility: 10, comms: 10, mentality: 10 },
+      }),
+    ).toThrow();
   });
 
   it('replays the exact same career timeline, tournaments, ratings, and ending for identical seed', () => {
@@ -153,6 +161,54 @@ describe('simulator: setup helpers and deterministic replay', () => {
     expect(first.pausesSeen).toBeGreaterThan(0);
     expect(first.state).toEqual(second.state);
     expect(first.state.status).toBe('finished');
+
+    // Never double-roll more than 2 gap events onto a single tournament jump date, and always populate oppTeamId
+    const gapCountsByDate = new Map<string, number>();
+    for (const ev of first.state.gapEvents) {
+      const key = formatSimDate(ev.date);
+      gapCountsByDate.set(key, (gapCountsByDate.get(key) ?? 0) + 1);
+      expect(ev.context.oppTeamId).toBeTruthy();
+      expect(ev.context.oppTeamId).not.toBe(ev.context.teamId);
+    }
+    for (const count of gapCountsByDate.values()) {
+      expect(count).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('returns the resolved career_event log in stepResult.gapEvents and keeps MVP/EVP mutually exclusive on LOD-3 finals', () => {
+    let sawCareerEventLog = false;
+    for (let seed = 1; seed <= 25 && !sawCareerEventLog; seed += 1) {
+      let state = createCareer({
+        mode: 'steer',
+        seed,
+        debutYear: 2023,
+        debutAge: 20,
+        region: 'EU',
+        countryCode: 'FR',
+        initialTeamId: 'vitality',
+      });
+      for (let step = 0; step < 120 && state.status !== 'finished'; step += 1) {
+        const wasCareerEvent = state.pendingDecision?.kind === 'career_event';
+        const input: CareerStepInput = {};
+        if (state.pendingDecision) {
+          input.decisionChoiceId = state.pendingDecision.options[0]!.id;
+        }
+        if (state.activeFinal?.pendingTacticalDecision) {
+          input.tacticalChoiceId = state.activeFinal.pendingTacticalDecision.options[0]!.id;
+        }
+        const res = stepCareer(state, input);
+        if (wasCareerEvent) {
+          sawCareerEventLog = true;
+          expect(res.gapEvents).toHaveLength(1);
+          expect(res.gapEvents[0]!.context.oppTeamId).toBeTruthy();
+        }
+        if (res.tournament) {
+          expect(res.tournament.wonMvp && res.tournament.wonEvp).toBe(false);
+        }
+        state = res.state;
+      }
+    }
+    expect(sawCareerEventLog).toBe(true);
   });
 });
 
@@ -329,6 +385,39 @@ describe('simulator: high-tolerance retirement, unemployment, and 2027 hard time
       decisionChoiceId: state.pendingDecision?.options[0]?.id,
     });
     expect(nextStep.state.status).toBe('active');
+  });
+
+  it('applies declining-veteran benching roll when renewing a contract in steer mode', () => {
+    const base = createCareer({
+      mode: 'steer',
+      seed: 3501,
+      debutYear: 2025,
+      debutAge: 34,
+      region: 'EU',
+      countryCode: 'DK',
+      initialTeamId: 'astralis',
+    });
+    const pendingTransferState: CareerState = {
+      ...base,
+      yearsRefusedRetirement: 2,
+      recentRatings: [0.82, 0.84],
+      pendingDecision: {
+        id: 'transfer_2026',
+        kind: 'transfer',
+        date: { year: 2026, month: 1, period: 'early' },
+        title: 'test transfer',
+        options: [
+          { id: 'astralis', label: 'renew', autoWeight: 50 },
+          { id: 'nip', label: 'join', autoWeight: 50 },
+        ],
+      },
+    };
+    const renewed = stepCareer(
+      pendingTransferState,
+      { decisionChoiceId: 'astralis' },
+      () => 0.1,
+    );
+    expect(renewed.state.benched).toBe(true);
   });
 
   it('forces retirement as unemployed when an aging declining player receives zero offers', () => {

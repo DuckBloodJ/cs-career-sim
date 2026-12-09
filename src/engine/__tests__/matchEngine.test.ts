@@ -9,10 +9,13 @@ import {
   generateMapVeto,
   getTeamById,
   getTeamSnapshotForYear,
+  mapWinProbToRoundWinProb,
+  resolveConvergedOutcome,
   resolveHalfWinProbability,
   runFinalMatchToCompletion,
   simulateLOD1Tournament,
   simulateLOD2Tournament,
+  simulateLOD3Prelims,
   stepFinalMatch,
 } from '../matchEngine';
 import { createRng } from '../prng';
@@ -287,18 +290,21 @@ describe('matchEngine: final match micro-simulation, 10-player scoreboard, and t
     const lod2 = era2024.schedule.find((t) => t.lodLevel === 2)!;
     const player = makeTestPlayer();
 
+    const lod1NonFinalist = lod1.participants.find((id) => !lod1.realFinalists.includes(id))!;
     const r1 = simulateLOD1Tournament(
-      { player, teamId: lod1.participants[0]!, era: era2024, tournament: lod1, qualifiedViaQualifier: false },
+      { player, teamId: lod1NonFinalist, era: era2024, tournament: lod1, qualifiedViaQualifier: false },
       createRng(41),
     );
     expect(r1.lodLevel).toBe(1);
     expect(r1.stagesPlayed).toHaveLength(1);
     if (r1.placement !== '1st') {
       expect(r1.championId).toBe(lod1.realWinner);
+      expect(r1.finalists).toContain(r1.championId);
     }
 
+    const lod2NonFinalist = lod2.participants.find((id) => !lod2.realFinalists.includes(id))!;
     const r2 = simulateLOD2Tournament(
-      { player, teamId: lod2.participants[0]!, era: era2024, tournament: lod2, qualifiedViaQualifier: false },
+      { player, teamId: lod2NonFinalist, era: era2024, tournament: lod2, qualifiedViaQualifier: false },
       createRng(42),
     );
     expect(r2.lodLevel).toBe(2);
@@ -306,6 +312,111 @@ describe('matchEngine: final match micro-simulation, 10-player scoreboard, and t
     expect(r2.stagesPlayed.length).toBeLessThanOrEqual(2);
     if (r2.placement !== '1st') {
       expect(r2.championId).toBe(lod2.realWinner);
+      expect(r2.championId).not.toBe(r2.teamId);
+      expect(r2.finalists).toContain(r2.championId);
     }
+  });
+
+  it('never crowns an eliminated realWinner, always includes champion in finalists, and keeps MVP/EVP mutually exclusive', () => {
+    const era2025 = getEraByYear(2025)!;
+    const budapest = era2025.schedule.find((t) => t.id === 'budapest_major_2025')!;
+    const epl = era2025.schedule.find((t) => t.id === 'epl_s21_2025')!;
+    const weakPlayer = makeTestPlayer({
+      attributes: { aim: 35, sense: 35, clutch: 35, utility: 35, comms: 35, mentality: 35 },
+      talentIds: [],
+    });
+    const starPlayer = makeTestPlayer({
+      attributes: { aim: 96, sense: 92, clutch: 94, utility: 88, comms: 88, mentality: 92 },
+    });
+
+    // When the realWinner (vitality) is eliminated in LOD-3 prelims, it must not still be crowned champion
+    let sawVitalityEliminated = false;
+    for (let seed = 1; seed <= 80 && !sawVitalityEliminated; seed += 1) {
+      const prelim = simulateLOD3Prelims(
+        {
+          player: weakPlayer,
+          teamId: budapest.realWinner,
+          era: era2025,
+          tournament: budapest,
+          qualifiedViaQualifier: false,
+        },
+        createRng(seed),
+      );
+      if (!prelim.reachedFinal) {
+        sawVitalityEliminated = true;
+        expect(prelim.record.championId).not.toBe(budapest.realWinner);
+        expect(prelim.record.finalists).not.toContain(budapest.realWinner);
+        expect(prelim.record.finalists).toContain(prelim.record.championId);
+        expect(new Set(prelim.record.finalists).size).toBe(2);
+      }
+    }
+    expect(sawVitalityEliminated).toBe(true);
+
+    // Direct outcome check for 2nd place on both realWinner and dark-horse teams
+    const secondDarkHorse = resolveConvergedOutcome(epl, 'tyloo', '2nd', 'g2');
+    expect(secondDarkHorse.championId).toBe(epl.realWinner);
+    expect(secondDarkHorse.finalists).toEqual(['tyloo', epl.realWinner]);
+
+    const secondRealWinner = resolveConvergedOutcome(epl, epl.realWinner, '2nd', 'g2');
+    expect(secondRealWinner.championId).not.toBe(epl.realWinner);
+    expect(secondRealWinner.finalists).toContain(secondRealWinner.championId);
+    expect(secondRealWinner.finalists).toContain(epl.realWinner);
+
+    // MVP and EVP must never both be true on the same tournament record
+    let sawMvp = false;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const r = simulateLOD2Tournament(
+        {
+          player: starPlayer,
+          teamId: 'vitality',
+          era: era2025,
+          tournament: epl,
+          qualifiedViaQualifier: false,
+        },
+        createRng(seed),
+      );
+      expect(r.wonMvp && r.wonEvp).toBe(false);
+      expect(r.finalists).toContain(r.championId);
+      if (r.placement !== '1st') {
+        expect(r.championId).not.toBe(r.teamId);
+      }
+      if (r.wonMvp) sawMvp = true;
+    }
+    expect(sawMvp).toBe(true);
+  });
+
+  it('calibrates final-match round probabilities so single-map upset odds match [0.06, 0.94] instead of collapsing to 0%', () => {
+    const pRound12 = mapWinProbToRoundWinProb(0.73, 12);
+    expect(pRound12).toBeGreaterThan(0.53);
+    expect(pRound12).toBeLessThan(0.58);
+
+    const rng = createRng(40404);
+    const trials = 400;
+    let wins = 0;
+    for (let t = 0; t < trials; t += 1) {
+      let a = 0;
+      let b = 0;
+      while (a < 13 && b < 13 && !(a === 12 && b === 12)) {
+        if (rng() < pRound12) a += 1;
+        else b += 1;
+      }
+      if (a === 12 && b === 12) {
+        let ot = 0;
+        while (true) {
+          ot += 1;
+          const target = 12 + (ot - 1) * 3 + 4;
+          const tie = 12 + ot * 3;
+          while (a < target && b < target && !(a === tie && b === tie)) {
+            if (rng() < pRound12) a += 1;
+            else b += 1;
+          }
+          if (a === target || b === target) break;
+        }
+      }
+      if (a > b) wins += 1;
+    }
+    const empiricalMapWinRate = wins / trials;
+    expect(empiricalMapWinRate).toBeGreaterThan(0.64);
+    expect(empiricalMapWinRate).toBeLessThan(0.82);
   });
 });

@@ -120,6 +120,82 @@ export function resolveHalfWinProbability(
   return clamp(baseWinProb + tacticalWinProbDelta + iglBonus, WIN_PROB_MIN, WIN_PROB_MAX);
 }
 
+/**
+ * Converts a single-map win probability in [0.06, 0.94] to the calibrated per-round
+ * Bernoulli win probability so a full MR12/MR15 map preserves the target map win rate.
+ */
+export function mapWinProbToRoundWinProb(mapWinProb: number, halfRounds: number): number {
+  const p = clamp(mapWinProb, WIN_PROB_MIN, WIN_PROB_MAX);
+  const logit = Math.log(p / (1 - p));
+  const scale = halfRounds <= 12 ? 4.45 : 4.95;
+  return 1 / (1 + Math.exp(-logit / scale));
+}
+
+/**
+ * Low-butterfly-effect outcome resolver:
+ * Keeps historical finalists/champion anchored whenever the player's team didn't directly
+ * displace them, while guaranteeing an eliminated team never wins and the champion is always
+ * one of the two finalists.
+ */
+export function resolveConvergedOutcome(
+  tournament: Pick<TournamentScheduleItem, 'participants' | 'realFinalists' | 'realWinner'>,
+  teamId: string,
+  placement: TournamentPlacement,
+  opponentTeamId: string,
+): { championId: string; finalists: [string, string]; finalOpponentId: string } {
+  const [realF1, realF2] = tournament.realFinalists;
+  const pickFallbackTeam = (excludeA: string, excludeB?: string): string =>
+    tournament.participants.find((id) => id !== excludeA && id !== excludeB) ??
+    (opponentTeamId !== excludeA && opponentTeamId !== excludeB ? opponentTeamId : excludeA);
+
+  if (placement === '1st') {
+    const finalOpp =
+      teamId === realF1
+        ? realF2
+        : teamId === realF2
+          ? realF1
+          : opponentTeamId !== teamId
+            ? opponentTeamId
+            : pickFallbackTeam(teamId);
+    return { championId: teamId, finalists: [teamId, finalOpp], finalOpponentId: finalOpp };
+  }
+
+  if (placement === '2nd') {
+    const championId =
+      tournament.realWinner !== teamId
+        ? tournament.realWinner
+        : teamId === realF1
+          ? realF2
+          : teamId === realF2
+            ? realF1
+            : opponentTeamId !== teamId
+              ? opponentTeamId
+              : pickFallbackTeam(teamId);
+    return { championId, finalists: [teamId, championId], finalOpponentId: championId };
+  }
+
+  if (teamId !== realF1 && teamId !== realF2) {
+    return {
+      championId: tournament.realWinner,
+      finalists: [realF1, realF2],
+      finalOpponentId: opponentTeamId,
+    };
+  }
+
+  const remainingFinalist = teamId === realF1 ? realF2 : realF1;
+  const replacementFinalist =
+    opponentTeamId !== teamId && opponentTeamId !== remainingFinalist
+      ? opponentTeamId
+      : pickFallbackTeam(teamId, remainingFinalist);
+  const championId =
+    tournament.realWinner === teamId ? remainingFinalist : tournament.realWinner;
+  return {
+    championId,
+    finalists: [remainingFinalist, replacementFinalist],
+    finalOpponentId: opponentTeamId,
+  };
+}
+
 export interface VetoTeamInput {
   id: string;
   name: string;
@@ -387,11 +463,10 @@ export function simulateLOD1Tournament(ctx: TournamentSimContext, rng: Rng): Tou
   const stats = derivePlayerMatchStats(rating, form, 24, rng, winBias);
   const playedMap = pickRandomActiveMap(era, rng);
 
-  const championId = placement === '1st' ? teamId : tournament.realWinner;
-  const finalists: [string, string] =
-    placement === '1st' || placement === '2nd'
-      ? [teamId, opponentTeamId]
-      : [...tournament.realFinalists];
+  const outcome = resolveConvergedOutcome(tournament, teamId, placement, opponentTeamId);
+  const resolvedOppId = outcome.finalOpponentId;
+  const wonMvp = placement === '1st' && stats.rating >= 1.15;
+  const wonEvp = !wonMvp && (placement === '1st' || placement === '2nd') && stats.rating >= 1.1;
 
   return {
     tournamentId: tournament.id,
@@ -405,13 +480,13 @@ export function simulateLOD1Tournament(ctx: TournamentSimContext, rng: Rng): Tou
     teamId,
     qualifiedViaQualifier: ctx.qualifiedViaQualifier,
     placement,
-    championId,
-    finalists,
-    opponentTeamId,
+    championId: outcome.championId,
+    finalists: outcome.finalists,
+    opponentTeamId: resolvedOppId,
     stagesPlayed: [
       {
         stage: tournament.stages[0] ?? 'MainEvent',
-        opponentTeamId,
+        opponentTeamId: resolvedOppId,
         won: placement === '1st',
         scoreFor: placement === '1st' ? 2 : 1,
         scoreAgainst: placement === '1st' ? 0 : 2,
@@ -419,8 +494,8 @@ export function simulateLOD1Tournament(ctx: TournamentSimContext, rng: Rng): Tou
       },
     ],
     playerStats: stats,
-    wonMvp: placement === '1st' && stats.rating >= 1.15,
-    wonEvp: (placement === '1st' || placement === '2nd') && stats.rating >= 1.1,
+    wonMvp,
+    wonEvp,
     mapRatings: [{ map: playedMap, rating: stats.rating }],
   };
 }
@@ -467,6 +542,7 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
   const mapRatings: Array<{ map: string; rating: number }> = [{ map: groupMap, rating: groupStats.rating }];
 
   if (!passedGroups) {
+    const groupOutcome = resolveConvergedOutcome(tournament, teamId, 'GroupStage', groupOppId);
     return {
       tournamentId: tournament.id,
       tournamentName: tournament.name,
@@ -479,8 +555,8 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
       teamId,
       qualifiedViaQualifier: ctx.qualifiedViaQualifier,
       placement: 'GroupStage',
-      championId: tournament.realWinner,
-      finalists: [...tournament.realFinalists],
+      championId: groupOutcome.championId,
+      finalists: groupOutcome.finalists,
       opponentTeamId: groupOppId,
       stagesPlayed,
       playerStats: groupStats,
@@ -530,9 +606,12 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
   );
   const playoffMap = pickRandomActiveMap(era, rng);
 
+  const outcome = resolveConvergedOutcome(tournament, teamId, playoffPlacement, playoffOppId);
+  const resolvedPlayoffOppId = outcome.finalOpponentId;
+
   stagesPlayed.push({
     stage: tournament.stages[1] ?? 'Playoffs',
-    opponentTeamId: playoffOppId,
+    opponentTeamId: resolvedPlayoffOppId,
     won: playoffPlacement === '1st',
     scoreFor: playoffPlacement === '1st' ? 2 : playoffPlacement === '2nd' ? 1 : 0,
     scoreAgainst: playoffPlacement === '1st' ? 1 : 2,
@@ -541,11 +620,11 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
   mapRatings.push({ map: playoffMap, rating: playoffStats.rating });
 
   const combinedStats = aggregatePlayerMatchStats([groupStats, playoffStats], [48, 56]);
-  const championId = playoffPlacement === '1st' ? teamId : tournament.realWinner;
-  const finalists: [string, string] =
-    playoffPlacement === '1st' || playoffPlacement === '2nd'
-      ? [teamId, playoffOppId]
-      : [...tournament.realFinalists];
+  const wonMvp = playoffPlacement === '1st' && combinedStats.rating >= 1.15;
+  const wonEvp =
+    !wonMvp &&
+    (playoffPlacement === '1st' || playoffPlacement === '2nd' || playoffPlacement === '3rd-4th') &&
+    combinedStats.rating >= 1.12;
 
   return {
     tournamentId: tournament.id,
@@ -559,15 +638,13 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
     teamId,
     qualifiedViaQualifier: ctx.qualifiedViaQualifier,
     placement: playoffPlacement,
-    championId,
-    finalists,
-    opponentTeamId: playoffOppId,
+    championId: outcome.championId,
+    finalists: outcome.finalists,
+    opponentTeamId: resolvedPlayoffOppId,
     stagesPlayed,
     playerStats: combinedStats,
-    wonMvp: playoffPlacement === '1st' && combinedStats.rating >= 1.15,
-    wonEvp:
-      (playoffPlacement === '1st' || playoffPlacement === '2nd' || playoffPlacement === '3rd-4th') &&
-      combinedStats.rating >= 1.12,
+    wonMvp,
+    wonEvp,
     mapRatings,
   };
 }
@@ -703,6 +780,7 @@ export function simulateLOD3Prelims(ctx: TournamentSimContext, rng: Rng): LOD3Pr
     if (!won) {
       const placement = mapStageToEliminationPlacement(stage, i, preFinalStages.length);
       const combinedStats = aggregatePlayerMatchStats(statsList, roundsList);
+      const outcome = resolveConvergedOutcome(tournament, teamId, placement, opponentTeamId);
       return {
         reachedFinal: false,
         record: {
@@ -717,8 +795,8 @@ export function simulateLOD3Prelims(ctx: TournamentSimContext, rng: Rng): LOD3Pr
           teamId,
           qualifiedViaQualifier: ctx.qualifiedViaQualifier,
           placement,
-          championId: tournament.realWinner,
-          finalists: [...tournament.realFinalists],
+          championId: outcome.championId,
+          finalists: outcome.finalists,
           opponentTeamId,
           stagesPlayed,
           playerStats: combinedStats,
@@ -950,6 +1028,38 @@ function buildTacticalDecision(
     scoreB: currentMap.scoreB,
     iglReadTriggered,
     options,
+  };
+}
+
+function promptOrApplyTacticalDecision(
+  session: FinalMatchSession,
+  mapState: FinalMapInProgress,
+  phase: 'half2' | 'overtime',
+  player: PlayerProfile,
+  modeConfig: ModeConfig,
+  rng: Rng,
+): FinalMatchSession {
+  const decision = buildTacticalDecision(session, mapState, phase, player, rng);
+  if (modeConfig.pauseOnFinalTactics) {
+    return {
+      ...session,
+      currentMap: mapState,
+      pendingTacticalDecision: decision,
+    };
+  }
+  const autoOption = weightedPick(
+    decision.options.map((o) => ({ item: o, weight: o.autoWeight })),
+    rng,
+  );
+  return {
+    ...session,
+    currentMap: {
+      ...mapState,
+      tacticalChoiceUsed: true,
+      tacticalWinProbDelta: autoOption.winProbDelta,
+      iglReadTriggered: decision.iglReadTriggered,
+    },
+    pendingTacticalDecision: null,
   };
 }
 
@@ -1229,7 +1339,8 @@ export function stepFinalMatch(
   const pistolBonus = sumTalentHook(player.talentIds, 'pistolRoundBonus');
 
   if (currentMap.phase === 'half1') {
-    const h1 = simulateRoundsBatch(halfRounds, baseMapWinProb, pistolBonus, rng);
+    const h1RoundWinProb = mapWinProbToRoundWinProb(baseMapWinProb, halfRounds);
+    const h1 = simulateRoundsBatch(halfRounds, h1RoundWinProb, pistolBonus, rng);
     const leaderTeam = h1.a >= h1.b ? session.teamAId : session.teamBId;
     const leaderName = h1.a >= h1.b ? session.teamAName : session.teamBName;
     const highlight =
@@ -1265,28 +1376,7 @@ export function stepFinalMatch(
     const isCloseHalf = Math.abs(h1.a - h1.b) <= 4;
 
     if (!nextMapState.tacticalChoiceUsed && (isMatchPointOrDecider || isCloseHalf)) {
-      const decision = buildTacticalDecision(session, nextMapState, 'half2', player, rng);
-      if (modeConfig.pauseOnFinalTactics) {
-        return {
-          ...session,
-          currentMap: nextMapState,
-          pendingTacticalDecision: decision,
-        };
-      }
-      const autoOption = weightedPick(
-        decision.options.map((o) => ({ item: o, weight: o.autoWeight })),
-        rng,
-      );
-      return {
-        ...session,
-        currentMap: {
-          ...nextMapState,
-          tacticalChoiceUsed: true,
-          tacticalWinProbDelta: autoOption.winProbDelta,
-          iglReadTriggered: decision.iglReadTriggered,
-        },
-        pendingTacticalDecision: null,
-      };
+      return promptOrApplyTacticalDecision(session, nextMapState, 'half2', player, modeConfig, rng);
     }
 
     return {
@@ -1302,12 +1392,13 @@ export function stepFinalMatch(
       currentMap.tacticalWinProbDelta,
       currentMap.iglReadTriggered,
     );
+    const h2RoundWinProb = mapWinProbToRoundWinProb(h2WinProb, halfRounds);
 
     let scoreA = currentMap.scoreA;
     let scoreB = currentMap.scoreB;
     let roundIdx = 0;
     while (scoreA < winTarget && scoreB < winTarget && !(scoreA === halfRounds && scoreB === halfRounds)) {
-      const prob = roundIdx === 0 ? clamp(h2WinProb + pistolBonus, WIN_PROB_MIN, WIN_PROB_MAX) : h2WinProb;
+      const prob = roundIdx === 0 ? clamp(h2RoundWinProb + pistolBonus, WIN_PROB_MIN, WIN_PROB_MAX) : h2RoundWinProb;
       if (rng() < prob) scoreA += 1;
       else scoreB += 1;
       roundIdx += 1;
@@ -1337,28 +1428,7 @@ export function stepFinalMatch(
 
     if (wentToOT) {
       if (!updatedMap.tacticalChoiceUsed) {
-        const decision = buildTacticalDecision(session, updatedMap, 'overtime', player, rng);
-        if (modeConfig.pauseOnFinalTactics) {
-          return {
-            ...session,
-            currentMap: updatedMap,
-            pendingTacticalDecision: decision,
-          };
-        }
-        const autoOption = weightedPick(
-          decision.options.map((o) => ({ item: o, weight: o.autoWeight })),
-          rng,
-        );
-        return {
-          ...session,
-          currentMap: {
-            ...updatedMap,
-            tacticalChoiceUsed: true,
-            tacticalWinProbDelta: autoOption.winProbDelta,
-            iglReadTriggered: decision.iglReadTriggered,
-          },
-          pendingTacticalDecision: null,
-        };
+        return promptOrApplyTacticalDecision(session, updatedMap, 'overtime', player, modeConfig, rng);
       }
       return {
         ...session,
@@ -1377,6 +1447,7 @@ export function stepFinalMatch(
     currentMap.tacticalWinProbDelta,
     currentMap.iglReadTriggered,
   );
+  const otRoundWinProb = mapWinProbToRoundWinProb(otWinProb, halfRounds);
 
   let scoreA = currentMap.scoreA;
   let scoreB = currentMap.scoreB;
@@ -1388,7 +1459,7 @@ export function stepFinalMatch(
     const tiePoint = halfRounds + overtimeCount * 3;
 
     while (scoreA < target && scoreB < target && !(scoreA === tiePoint && scoreB === tiePoint)) {
-      if (rng() < otWinProb) scoreA += 1;
+      if (rng() < otRoundWinProb) scoreA += 1;
       else scoreB += 1;
     }
 

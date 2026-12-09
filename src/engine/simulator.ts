@@ -43,15 +43,16 @@ import type {
   TournamentScheduleItem,
 } from '../types';
 import {
+  calculateMapWinProbability,
+  calculateTeamPower,
   createFinalMatchSession,
   getTeamById,
   getTeamSnapshotForYear,
+  resolveConvergedOutcome,
   simulateLOD1Tournament,
   simulateLOD2Tournament,
   simulateLOD3Prelims,
   stepFinalMatch,
-  calculateMapWinProbability,
-  calculateTeamPower,
 } from './matchEngine';
 import { type Rng, createStatefulRng, weightedPick } from './prng';
 import {
@@ -412,6 +413,9 @@ export function createCareer(input: CareerSetupInput): CareerState {
       comms: input.allocatedPoints.comms ?? 0,
       mentality: input.allocatedPoints.mentality ?? 0,
     };
+    if (!validateAllocatedPoints(allocation)) {
+      throw new Error(`allocatedPoints must be non-negative and sum to ${SETUP_POINT_BUDGET}`);
+    }
   } else {
     allocation = autoAllocatePoints(tRole, ctRole, isIGL, rng, SETUP_POINT_BUDGET);
   }
@@ -611,6 +615,7 @@ function applyEffectsToState(
     hidden: { ...state.player.hidden },
   };
   let currentTeamId = state.currentTeamId;
+  let benched = state.benched;
   let teamHistory = [...state.teamHistory];
   let seasonsOnCurrentTeam = state.seasonsOnCurrentTeam;
   let worldlineFlags = [...state.worldlineFlags];
@@ -656,6 +661,7 @@ function applyEffectsToState(
             rng,
           );
           currentTeamId = picked;
+          benched = false;
           seasonsOnCurrentTeam = 0;
           teamHistory = updateTeamHistory(teamHistory, picked, state.currentDate.year);
         }
@@ -671,6 +677,7 @@ function applyEffectsToState(
     ...state,
     player,
     currentTeamId,
+    benched,
     teamHistory,
     seasonsOnCurrentTeam,
     worldlineFlags,
@@ -694,10 +701,42 @@ function updateTeamHistory(
   return next;
 }
 
+function pickGapEventContext(
+  state: CareerState,
+  era: EraYearConfig,
+  rng: Rng,
+  tournamentParticipants?: readonly string[],
+): GapEventLog['context'] {
+  const teamSnap = getTeamSnapshotForYear(state.currentTeamId, era.year);
+  const teammate =
+    teamSnap.coreRoster.find((n) => n.toLowerCase() !== state.player.id.toLowerCase()) ??
+    teamSnap.coreRoster[0];
+  const map = era.activeMapPool[Math.floor(rng() * era.activeMapPool.length)]!;
+
+  const participantOpps = (tournamentParticipants ?? []).filter((id) => id !== state.currentTeamId);
+  const oppPool =
+    participantOpps.length > 0
+      ? participantOpps
+      : getActiveTeamsForYear(era.year)
+          .filter((entry) => entry.team.id !== state.currentTeamId)
+          .map((entry) => entry.team.id);
+  const oppTeamId =
+    oppPool.length > 0 ? oppPool[Math.floor(rng() * oppPool.length)] : undefined;
+
+  return {
+    teamId: state.currentTeamId,
+    oppTeamId,
+    map,
+    teammate,
+    rating: round2(getRecentAvgRating(state.recentRatings)),
+  };
+}
+
 function rollGapEventsForJump(
   state: CareerState,
   era: EraYearConfig,
   targetDate: SimDate,
+  tournamentParticipants: readonly string[],
   rng: Rng,
 ): { state: CareerState; gapEvents: GapEventLog[]; pausedDecision: PendingCareerDecision | null } {
   const desiredCount = weightedPick(
@@ -724,9 +763,6 @@ function rollGapEventsForJump(
       eligible.map((ev) => ({ item: ev, weight: ev.trigger.baseWeight })),
       rng,
     );
-
-    const teammate = teamSnap.coreRoster.find((n) => n !== nextState.player.id) ?? teamSnap.coreRoster[0];
-    const map = era.activeMapPool[Math.floor(rng() * era.activeMapPool.length)]!;
 
     // Track cooldown immediately
     const triggeredEventIds = nextState.triggeredEventIds.includes(picked.id)
@@ -771,12 +807,7 @@ function rollGapEventsForJump(
         eventId: picked.id,
         choiceId: chosen.id,
         effectsApplied: { ...chosen.effects },
-        context: {
-          teamId: nextState.currentTeamId,
-          map,
-          teammate,
-          rating: round2(recentAvg),
-        },
+        context: pickGapEventContext(nextState, era, rng, tournamentParticipants),
       });
     } else {
       nextState = applyEffectsToState(nextState, picked.effects, rng);
@@ -784,12 +815,7 @@ function rollGapEventsForJump(
         date: targetDate,
         eventId: picked.id,
         effectsApplied: { ...(picked.effects ?? {}) },
-        context: {
-          teamId: nextState.currentTeamId,
-          map,
-          teammate,
-          rating: round2(recentAvg),
-        },
+        context: pickGapEventContext(nextState, era, rng, tournamentParticipants),
       });
     }
   }
@@ -1130,28 +1156,29 @@ export function stepCareer(
 
     if (pending.kind === 'career_event' && pending.event?.choices) {
       const choice = pending.event.choices.find((c) => c.id === choiceId);
+      const resolvedGapLogs: GapEventLog[] = [];
       if (choice) {
         nextState = applyEffectsToState(nextState, choice.effects, rng);
-        const era = getEraByYear(nextState.currentDate.year);
-        const snap = getTeamSnapshotForYear(nextState.currentTeamId, nextState.currentDate.year);
+        const era = getEraByYear(pending.date.year) ?? getEraByYear(nextState.currentDate.year);
         const logEntry: GapEventLog = {
           date: pending.date,
           eventId: pending.event.id,
           choiceId: choice.id,
           effectsApplied: { ...choice.effects },
-          context: {
-            teamId: nextState.currentTeamId,
-            map: era?.activeMapPool[0],
-            teammate: snap.coreRoster.find((n) => n !== nextState.player.id) ?? snap.coreRoster[0],
-            rating: round2(getRecentAvgRating(nextState.recentRatings)),
-          },
+          context: era
+            ? pickGapEventContext(nextState, era, rng)
+            : {
+                teamId: nextState.currentTeamId,
+                rating: round2(getRecentAvgRating(nextState.recentRatings)),
+              },
         };
+        resolvedGapLogs.push(logEntry);
         nextState = { ...nextState, gapEvents: [...nextState.gapEvents, logEntry] };
       }
       return {
         state: commit(nextState),
         kind: nextState.status === 'finished' ? 'career_finished' : 'decision_resolved',
-        gapEvents: [],
+        gapEvents: resolvedGapLogs,
         resolvedDecision: { id: pending.id, kind: pending.kind, choiceId },
       };
     }
@@ -1204,10 +1231,14 @@ export function stepCareer(
     if (pending.kind === 'transfer') {
       const stayed = choiceId === nextState.currentTeamId;
       const year = nextState.currentDate.year;
+      const prevSummary = nextState.annualSummaries[nextState.annualSummaries.length - 1];
+      const prevAvg = prevSummary?.avgRating ?? getRecentAvgRating(nextState.recentRatings);
+      const benched =
+        stayed && nextState.yearsRefusedRetirement >= 1 && prevAvg < 0.94 && rng() < 0.45;
       nextState = {
         ...nextState,
         currentTeamId: choiceId,
-        benched: false,
+        benched,
         seasonsOnCurrentTeam: stayed ? nextState.seasonsOnCurrentTeam + 1 : 0,
         teamHistory: updateTeamHistory(nextState.teamHistory, choiceId, year),
       };
@@ -1270,6 +1301,9 @@ export function stepCareer(
       },
     };
 
+    const wonMvp = progressed.mvpPlayerId === inputState.player.id;
+    const wonEvp = !wonMvp && playerFinalLine.rating >= 1.12;
+
     const record: TournamentRecord = {
       tournamentId: tournament.id,
       tournamentName: tournament.name,
@@ -1288,8 +1322,8 @@ export function stepCareer(
       stagesPlayed: [...finalCtx.stagesPlayed, finalStageResult],
       playerStats: finalStageResult.playerStats,
       finalMatch: progressed,
-      wonMvp: progressed.mvpPlayerId === inputState.player.id,
-      wonEvp: playerFinalLine.rating >= 1.12,
+      wonMvp,
+      wonEvp,
       mapRatings: [...finalCtx.prelimMapRatings, ...finalMapRatings],
     };
 
@@ -1475,7 +1509,12 @@ export function stepCareer(
     period: tournament.period,
   };
 
-  const gapRoll = rollGapEventsForJump(inputState, currentEra, targetDate, rng);
+  const alreadyRolledForTarget = inputState.gapEvents.some(
+    (ev) => compareSimDate(ev.date, targetDate) === 0,
+  );
+  const gapRoll = alreadyRolledForTarget
+    ? { state: inputState, gapEvents: [] as GapEventLog[], pausedDecision: null }
+    : rollGapEventsForJump(inputState, currentEra, targetDate, tournament.participants, rng);
   let workingState: CareerState = {
     ...gapRoll.state,
     gapEvents: [...gapRoll.state.gapEvents, ...gapRoll.gapEvents],
@@ -1537,6 +1576,17 @@ export function stepCareer(
         team,
       });
       const qualStats = derivePlayerMatchStats(qualRating, qualForm, 24, rng, -0.5);
+      const qualOppId =
+        tournament.participants.find((id) => id !== workingState.currentTeamId) ??
+        tournament.realWinner;
+      const qualOutcome = resolveConvergedOutcome(
+        tournament,
+        workingState.currentTeamId,
+        'QualifierFailed',
+        qualOppId,
+      );
+      const qualMap =
+        currentEra.activeMapPool[Math.floor(rng() * currentEra.activeMapPool.length)]!;
       const failedRecord: TournamentRecord = {
         tournamentId: tournament.id,
         tournamentName: tournament.name,
@@ -1549,14 +1599,14 @@ export function stepCareer(
         teamId: workingState.currentTeamId,
         qualifiedViaQualifier: false,
         placement: 'QualifierFailed',
-        championId: tournament.realWinner,
-        finalists: [...tournament.realFinalists],
-        opponentTeamId: tournament.participants.find((id) => id !== workingState.currentTeamId) ?? tournament.realWinner,
+        championId: qualOutcome.championId,
+        finalists: qualOutcome.finalists,
+        opponentTeamId: qualOppId,
         stagesPlayed: [],
         playerStats: qualStats,
         wonMvp: false,
         wonEvp: false,
-        mapRatings: [{ map: currentEra.activeMapPool[0]!, rating: round2(clamp(qualStats.rating, RATING_MIN, RATING_MAX)) }],
+        mapRatings: [{ map: qualMap, rating: round2(clamp(qualStats.rating, RATING_MIN, RATING_MAX)) }],
       };
 
       workingState = {
