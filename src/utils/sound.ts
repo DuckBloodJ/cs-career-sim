@@ -71,3 +71,9 @@ export function playLaunchConfirm(muted: boolean): void {
   playTone(440, 0.05, 0.035, 'sine', 0);
   playTone(660, 0.08, 0.04, 'sine', 0.045);
 }
+
+export function playTeletypePrint(muted: boolean): void {
+  if (muted) return;
+  playTone(880, 0.014, 0.02, 'triangle', 0);
+  playTone(540, 0.018, 0.018, 'triangle', 0.018);
+}
