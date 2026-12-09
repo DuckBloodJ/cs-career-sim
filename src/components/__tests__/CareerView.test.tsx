@@ -7,9 +7,13 @@ import { EMOJI_PATTERN } from '../../engine';
 import { createCareerStore, createMetaStore } from '../../store';
 import type { CareerLogEntry, HltvTop20PosterData } from '../../types';
 import {
+  AUTO_PLAY_INTERVAL_MS,
   CareerView,
   LogStream,
   extractDestinyHighlight,
+  getAutoPlayDelayMs,
+  getAutoPlayMode,
+  isSecondaryTimelineEntry,
 } from '../CareerView';
 import { RouletteWheelModal } from '../RouletteWheelModal';
 import { Top20PosterModal } from '../Top20PosterModal';
@@ -90,6 +94,13 @@ describe('CareerView: reverse-chronological log stream & year review navigation'
     expect(currentHtml).toContain(`data-year-tab="${firstYear}"`);
     expect(currentHtml).toContain(`data-year-tab="${currentYear}"`);
     expect(currentHtml).toContain('data-current-year="true"');
+    expect(currentHtml).toContain('data-testid="player-silhouette"');
+    expect(currentHtml).toContain('data-country-flag="FR"');
+    expect(currentHtml).toContain('data-team-logo="');
+    expect(currentHtml).toContain('data-testid="autoplay-speed-control"');
+    expect(currentHtml).toContain('data-autoplay-mode="paused"');
+    expect(currentHtml).toContain('data-autoplay-mode="1x"');
+    expect(currentHtml).toContain('data-autoplay-mode="2x"');
 
     // 2. Switching to historical year renders ONLY that historical year's reverse-chronological logs
     careerStore.getState().selectYear(firstYear);
@@ -304,6 +315,16 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
         placement: '1st',
         quotes: [],
       },
+      {
+        id: 'log_secondary_news',
+        year: 2026,
+        date: { year: 2026, month: 1, period: 'mid' },
+        kind: 'gap_event',
+        severity: 'event',
+        title: '旁观历史新闻 - 阵容更迭',
+        body: '休赛期多支欧洲豪门完成阵容重组，社区热议新赛季格局。',
+        quotes: [],
+      },
     ];
 
     const streamHtml = renderToStaticMarkup(
@@ -314,6 +335,7 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
       'log_t1',
       'log_neg',
       'log_t2',
+      'log_secondary_news',
     ]);
     expect(streamHtml).toContain('border-l-[var(--accent-gold)]');
     expect(streamHtml).toContain('border-l-[var(--accent-blue)]');
@@ -321,6 +343,20 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
     expect(streamHtml).toContain('[贴吧热评]');
     expect(streamHtml).toContain('[HLTV 网友]');
     expect(streamHtml).toContain('RTG 1.18');
+    // Verify primary vs indented secondary timeline hierarchy (ml-7)
+    expect(isSecondaryTimelineEntry(sampleEntries[0]!)).toBe(false);
+    expect(isSecondaryTimelineEntry(sampleEntries[4]!)).toBe(true);
+    expect(streamHtml).toContain('data-log-id="log_major" data-log-year="2026" data-log-severity="major" data-log-tier="primary"');
+    expect(streamHtml).toMatch(/data-log-id="log_secondary_news"[^>]*data-log-tier="secondary"[^>]*class="[^"]*ml-7/);
+    // Verify 1x / 2x / paused playback speed helpers align with V2_SPEC timing budget
+    expect(AUTO_PLAY_INTERVAL_MS['1x']).toBe(1600);
+    expect(AUTO_PLAY_INTERVAL_MS['2x']).toBe(800);
+    expect(getAutoPlayMode(false, 2)).toBe('paused');
+    expect(getAutoPlayMode(true, 1)).toBe('1x');
+    expect(getAutoPlayMode(true, 2)).toBe('2x');
+    expect(getAutoPlayDelayMs(1, false)).toBe(1600);
+    expect(getAutoPlayDelayMs(2, false)).toBe(800);
+    expect(getAutoPlayDelayMs(2, true)).toBe(AUTO_PLAY_INTERVAL_MS.skip);
     expect(EMOJI_PATTERN.test(streamHtml)).toBe(false);
     expect(streamHtml).not.toContain('—');
 
@@ -399,6 +435,8 @@ describe('CareerView: four-tier semantic borders, quotes, Top20 modal, and DESIG
     expect(secondModalHtml.match(/aria-modal="true"/g)).toHaveLength(1);
     expect(secondModalHtml).not.toContain('data-testid="top20-poster-modal"');
     expect(secondModalHtml).toContain('data-testid="career-decision-modal"');
+    expect(secondModalHtml).toContain('data-team-logo="vitality"');
+    expect(secondModalHtml).toContain('data-team-logo="faze"');
 
     // Regression: RouletteWheelModal honors blue accent on transfer highlights and extracts involved historical events
     const blueWheelHtml = renderToStaticMarkup(

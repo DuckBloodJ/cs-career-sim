@@ -8,8 +8,10 @@ import {
   getArchiveTeamMetaSafe,
   resolveCareerEndingMeta,
 } from './archiveHelpers';
+import { CountryFlag } from './CountryFlag';
 import { RadarChart } from './RadarChart';
 import { ShareQrFooter } from './ShareQrFooter';
+import { TeamLogo } from './TeamLogo';
 import type { WorldlineStatsState } from './useWorldlineStats';
 
 export interface SummaryViewProps {
@@ -177,16 +179,11 @@ export function SummaryView({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-baseline gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <CountryFlag code={career.player.countryCode} size="md" />
                 <h1 className="truncate text-[28px] font-bold leading-none tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-[34px]">
                   {career.player.id}
                 </h1>
-                <span
-                  translate="no"
-                  className="font-num shrink-0 border border-[var(--border-strong)] bg-[var(--bg-base)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--text-primary)]"
-                >
-                  [{career.player.countryCode}]
-                </span>
                 {career.player.realName ? (
                   <span className="text-[13px] text-[var(--text-secondary)]">
                     {career.player.realName}
@@ -284,16 +281,19 @@ export function SummaryView({
                     className="flex items-center gap-2"
                   >
                     <div className="flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1.5">
-                      <span
-                        translate="no"
-                        className="font-num border border-[var(--border-strong)] bg-[var(--bg-panel)] px-1 py-0.5 text-[11px] leading-none text-[var(--text-secondary)]"
-                      >
-                        {team.countryCode}
-                      </span>
+                      <TeamLogo
+                        teamId={stint.teamId}
+                        shortName={team.shortName}
+                        teamName={team.name}
+                        size="sm"
+                      />
                       <div className="min-w-0">
-                        <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
-                          {team.name}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <CountryFlag code={team.countryCode} size="xs" decorative />
+                          <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
+                            {team.name}
+                          </p>
+                        </div>
                         <p className="font-num text-[11px] text-[var(--text-secondary)]">
                           {spanLabel}
                         </p>

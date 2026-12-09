@@ -399,6 +399,8 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(steerHtml).toContain('CT-Side');
     expect(steerHtml).toContain('IGL');
     expect(steerHtml).toContain('重抽 (3/3)');
+    expect(steerHtml).toContain('data-country-flag="CN"');
+    expect(steerHtml).not.toContain('[CN]');
     expect(steerHtml).toContain('匿名上传世界线成就');
     // Right-hand telemetry sidebar and legacy verbose copy must be absent
     expect(steerHtml).not.toContain('WORLDLINE TELEMETRY');
@@ -435,6 +437,8 @@ describe('SetupView: region/country linkage and dual-mode career initialization'
     expect(lockedRouletteHtml).toContain('data-testid="enter-career-btn"');
     expect(lockedRouletteHtml).toContain('进入职业赛场');
     expect(lockedRouletteHtml).toContain(preview.player.id);
+    expect(lockedRouletteHtml).toContain(`data-country-flag="${preview.player.countryCode}"`);
+    expect(lockedRouletteHtml).toContain(`data-team-logo="${preview.teamId}"`);
     expect(lockedRouletteHtml).toContain(preview.teamName);
     expect(lockedRouletteHtml).toContain('VRS 开放时代');
     expect(EMOJI_PATTERN.test(lockedRouletteHtml)).toBe(false);

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ACHIEVEMENTS } from '../data';
 import { useMetaStore } from '../store';
+import { CountryFlag } from './CountryFlag';
+import { TeamLogo } from './TeamLogo';
 import { WorldlineStatsContent } from './WorldlineStatsPanel';
 import type { WorldlineStatsState } from './useWorldlineStats';
 
@@ -210,20 +212,22 @@ export function HallOfFameModal({ onClose }: { onClose: () => void }) {
                       </td>
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1.5">
-                          <span
-                            translate="no"
-                            className="font-num border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1 py-0.5 text-[11px] leading-none text-[var(--text-primary)]"
-                          >
-                            {entry.countryCode}
-                          </span>
+                          <CountryFlag code={entry.countryCode} size="xs" />
                           <span className="font-semibold text-[var(--text-primary)]">
                             {entry.playerId}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                          {entry.lastTeamName} ·{' '}
-                          <span className="font-num">
-                            {entry.debutYear}-{entry.endYear}
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                          <TeamLogo
+                            teamId={entry.lastTeamId}
+                            teamName={entry.lastTeamName}
+                            size="xs"
+                          />
+                          <span>
+                            {entry.lastTeamName} ·{' '}
+                            <span className="font-num">
+                              {entry.debutYear}-{entry.endYear}
+                            </span>
                           </span>
                         </div>
                       </td>

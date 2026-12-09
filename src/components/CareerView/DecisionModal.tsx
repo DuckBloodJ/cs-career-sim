@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { TEAMS } from '../../data';
 import type { CareerState, PendingCareerDecision } from '../../types';
+import { TeamLogo } from '../TeamLogo';
 import { formatCareerDate, interpolateDecisionPrompt } from './careerHelpers';
+
+const KNOWN_TEAM_IDS = new Set(TEAMS.map((t) => t.id));
 
 interface DecisionModalProps {
   decision: PendingCareerDecision;
@@ -76,6 +80,9 @@ export function DecisionModal({ decision, career, onSelect }: DecisionModalProps
           <div className="space-y-2">
             {decision.options.map((option, idx) => {
               const offer = offersById.get(option.id);
+              const offerTeamId =
+                offer?.teamId ??
+                (decision.kind === 'transfer' && KNOWN_TEAM_IDS.has(option.id) ? option.id : null);
               return (
                 <button
                   key={option.id}
@@ -90,7 +97,14 @@ export function DecisionModal({ decision, career, onSelect }: DecisionModalProps
                       <span className="font-num shrink-0 border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--text-secondary)]">
                         {idx + 1}
                       </span>
-                      <span className="text-[13px] font-medium text-[var(--text-primary)]">
+                      {offerTeamId ? (
+                        <TeamLogo
+                          teamId={offerTeamId}
+                          teamName={offer?.teamName}
+                          size="sm"
+                        />
+                      ) : null}
+                      <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
                         {option.label}
                       </span>
                     </div>

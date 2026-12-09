@@ -406,6 +406,28 @@ export function extractDestinyHighlight(
   return null;
 }
 
+export type AutoPlayMode = 'paused' | '1x' | '2x';
+
+export const AUTO_PLAY_INTERVAL_MS = {
+  '1x': 1600,
+  '2x': 800,
+  skip: 160,
+} as const;
+
+export function getAutoPlayMode(autoPlay: boolean, playbackSpeed: 1 | 2): AutoPlayMode {
+  if (!autoPlay) return 'paused';
+  return playbackSpeed === 2 ? '2x' : '1x';
+}
+
+export function getAutoPlayDelayMs(playbackSpeed: 1 | 2, skipAnimations: boolean): number {
+  if (skipAnimations) return AUTO_PLAY_INTERVAL_MS.skip;
+  return playbackSpeed === 2 ? AUTO_PLAY_INTERVAL_MS['2x'] : AUTO_PLAY_INTERVAL_MS['1x'];
+}
+
+export function isSecondaryTimelineEntry(entry: CareerLogEntry): boolean {
+  return entry.kind === 'gap_event';
+}
+
 export function getLogBadgeLabel(entry: CareerLogEntry): string {
   if (entry.kind === 'hltv_top20') return 'HLTV TOP 20';
   if (entry.kind === 'annual_review') return '年度总结';

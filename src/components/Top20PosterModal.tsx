@@ -3,7 +3,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import type { HltvTop20PosterData } from '../types';
 import { playLaunchConfirm, playMechanicalTick } from '../utils/sound';
 import { computeStatBarPercent, exportTop20PosterNode } from './archiveHelpers';
+import { CountryFlag } from './CountryFlag';
+import { PlayerSilhouette } from './PlayerSilhouette';
 import { ShareQrFooter } from './ShareQrFooter';
+import { TeamLogo } from './TeamLogo';
 
 export interface Top20PosterModalProps {
   poster: HltvTop20PosterData;
@@ -106,7 +109,7 @@ export const Top20PosterCanvas = forwardRef<HTMLDivElement, Top20PosterCanvasPro
             {poster.teamShortName}
           </span>
 
-          {/* SECTION 1: Top Masthead */}
+          {/* SECTION 1: Top Masthead + Editorial Silhouette Plate */}
           <header className="relative border-b border-[rgba(201,162,75,0.35)] pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <p
@@ -121,30 +124,48 @@ export const Top20PosterCanvas = forwardRef<HTMLDivElement, Top20PosterCanvasPro
               </p>
             </div>
 
-            <h2
-              id={headingId}
-              className="mt-2 truncate text-[32px] font-bold leading-none tracking-[-0.02em] text-[#e5c97b] [text-wrap:balance] sm:text-[42px]"
-            >
-              {poster.playerId}
-            </h2>
+            <div className="mt-2.5 flex items-end justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <h2
+                  id={headingId}
+                  className="truncate text-[32px] font-bold leading-none tracking-[-0.02em] text-[#e5c97b] [text-wrap:balance] sm:text-[42px]"
+                >
+                  {poster.playerId}
+                </h2>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#d5dce4]">
-              <span
-                translate="no"
-                className="font-num border border-[rgba(201,162,75,0.55)] bg-[#0c0d0f] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[#e5c97b]"
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#d5dce4]">
+                  <CountryFlag code={poster.countryCode} size="sm" />
+                  {poster.realName ? (
+                    <span className="font-medium text-[#e6ebf1]">{poster.realName}</span>
+                  ) : null}
+                  <span className="font-num text-[#b4bcc6]">
+                    <span translate="no">AGE</span> {poster.age}
+                  </span>
+                  <span aria-hidden="true" className="text-[rgba(201,162,75,0.6)]">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold tracking-wide text-[#f0f4f8]">
+                    <TeamLogo
+                      teamId={poster.teamId}
+                      shortName={poster.teamShortName}
+                      teamName={poster.teamName}
+                      size="sm"
+                    />
+                    <span>{poster.teamName}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div
+                data-testid="poster-player-silhouette"
+                className="shrink-0 border border-[rgba(201,162,75,0.45)] bg-[#0c0d0f] p-1"
               >
-                [{poster.countryCode}]
-              </span>
-              {poster.realName ? (
-                <span className="font-medium text-[#e6ebf1]">{poster.realName}</span>
-              ) : null}
-              <span className="font-num text-[#b4bcc6]">
-                <span translate="no">AGE</span> {poster.age}
-              </span>
-              <span aria-hidden="true" className="text-[rgba(201,162,75,0.6)]">
-                ·
-              </span>
-              <span className="font-semibold tracking-wide text-[#f0f4f8]">{poster.teamName}</span>
+                <PlayerSilhouette
+                  variant="gold"
+                  size={76}
+                  className="h-[68px] w-[68px] sm:h-[80px] sm:w-[80px]"
+                />
+              </div>
             </div>
           </header>
 

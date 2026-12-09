@@ -9,6 +9,7 @@ import {
 import { useCareerStore } from '../store';
 import type { CTRole, PlayerAttributes, Region, TRole, TalentConfig } from '../types';
 import { playLaunchConfirm, playMechanicalTick } from '../utils/sound';
+import { CountryFlag } from './CountryFlag';
 import {
   ATTRIBUTE_META,
   BASE_ATTRIBUTE_DISPLAY,
@@ -234,8 +235,9 @@ export function SetupView({ onBack, onSwitchToRoulette }: SetupViewProps) {
           <section className="space-y-4 p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">身份与国籍</h2>
-              <span className="font-num text-[11px] text-[var(--text-secondary)]">
-                4 赛区 · 35 国 · [{countryCode}]
+              <span className="font-num inline-flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                <span>4 赛区 · 35 国</span>
+                <CountryFlag code={countryCode} size="xs" />
               </span>
             </div>
 
@@ -375,16 +377,7 @@ export function SetupView({ onBack, onSwitchToRoulette }: SetupViewProps) {
                           : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      <span
-                        translate="no"
-                        className={`font-num shrink-0 border px-1 py-0.5 text-[11px] leading-none ${
-                          active
-                            ? 'border-[var(--accent-blue)] text-[var(--text-primary)]'
-                            : 'border-[var(--border-strong)] text-[var(--text-secondary)]'
-                        }`}
-                      >
-                        {c.code}
-                      </span>
+                      <CountryFlag code={c.code} size="sm" decorative />
                       <span className="truncate">{c.name}</span>
                     </button>
                   );

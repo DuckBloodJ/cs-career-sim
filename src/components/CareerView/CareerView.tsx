@@ -8,8 +8,11 @@ import { PlayerSidebar } from './PlayerSidebar';
 import { RouletteWheelModal } from '../RouletteWheelModal';
 import { Top20PosterModal } from '../Top20PosterModal';
 import {
+  type AutoPlayMode,
   type DestinyTurnHighlight,
   extractDestinyHighlight,
+  getAutoPlayDelayMs,
+  getAutoPlayMode,
   getNextNodePreview,
 } from './careerHelpers';
 
@@ -87,7 +90,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
       return;
     }
 
-    const delayMs = skipAnimations ? 140 : playbackSpeed === 2 ? 420 : 820;
+    const delayMs = getAutoPlayDelayMs(playbackSpeed, skipAnimations);
     const timer = window.setTimeout(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       stepAndAnnotate();
@@ -125,9 +128,13 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, [autoPlay, destinyHighlight, stepAndAnnotate, store]);
 
-  const handleToggleAutoPlay = () => {
-    if (autoPlay) {
+  const handleSelectAutoPlayMode = (mode: AutoPlayMode) => {
+    if (mode === getAutoPlayMode(autoPlay, playbackSpeed)) return;
+    if (mode === 'paused') {
       setAutoPlay(false);
+    } else if (mode === '1x') {
+      setPlaybackSpeed(1);
+      setAutoPlay(true);
     } else {
       setPlaybackSpeed(2);
       setAutoPlay(true);
@@ -162,6 +169,7 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
   const activeLogs = logsByYear[activeYear] ?? [];
   const isViewingPastYear = activeYear !== currentYear;
   const nextPreview = getNextNodePreview(career);
+  const activeAutoPlayMode = getAutoPlayMode(autoPlay, playbackSpeed);
   const canStep =
     career.status === 'active' &&
     career.pendingDecision === null &&
@@ -295,19 +303,41 @@ export function CareerView({ store = useCareerStore }: CareerViewProps) {
                   下一节点
                 </button>
 
-                <button
-                  type="button"
-                  disabled={!canStep && !autoPlay}
-                  aria-pressed={autoPlay}
-                  onClick={handleToggleAutoPlay}
-                  className={`h-10 border px-3 text-[12px] font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.97] disabled:opacity-45 sm:h-9 ${
-                    autoPlay
-                      ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)] font-semibold text-[#12161b]'
-                      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-blue)]'
-                  }`}
+                <div
+                  role="group"
+                  aria-label="自动推进倍速"
+                  data-testid="autoplay-speed-control"
+                  className="inline-flex divide-x divide-[var(--border-subtle)] border border-[var(--border-strong)] bg-[var(--bg-base)]"
                 >
-                  {autoPlay ? '暂停自动' : '自动 2x'}
-                </button>
+                  {(
+                    [
+                      { mode: 'paused', label: '暂停', activeClass: 'bg-[var(--bg-elevated)] font-semibold text-[var(--text-primary)]' },
+                      { mode: '1x', label: '1x', activeClass: 'bg-[#2e689b] font-semibold text-white' },
+                      { mode: '2x', label: '2x', activeClass: 'bg-[var(--accent-gold)] font-semibold text-[#12161b]' },
+                    ] as const
+                  ).map((opt) => {
+                    const isActive = activeAutoPlayMode === opt.mode;
+                    const isDisabled = opt.mode !== 'paused' && !canStep && !isActive;
+                    return (
+                      <button
+                        key={opt.mode}
+                        type="button"
+                        translate={opt.mode === 'paused' ? undefined : 'no'}
+                        disabled={isDisabled}
+                        aria-pressed={isActive}
+                        data-autoplay-mode={opt.mode}
+                        onClick={() => handleSelectAutoPlayMode(opt.mode)}
+                        className={`font-num h-10 px-3 text-[12px] transition-[transform,background-color,color] duration-150 focus-visible:relative focus-visible:z-10 active:scale-[0.97] disabled:opacity-45 sm:h-9 ${
+                          isActive
+                            ? opt.activeClass
+                            : 'bg-[var(--bg-base)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
                 <button
                   type="button"
