@@ -37,3 +37,5 @@ export const HIDDEN_TRAIT_THRESHOLDS: HiddenTraitsConfig = TALENTS_DATA.hiddenTr
 export const ACHIEVEMENTS: readonly AchievementConfig[] = achievementsJson as AchievementConfig[];
 export const TEAMS: readonly TeamConfig[] = teamsJson as TeamConfig[];
 export const EVENTS: readonly GameEventConfig[] = eventsJson as unknown as GameEventConfig[];
+
+export { ERA_END_YEAR, ERA_START_YEAR, ERAS, ERAS_BY_YEAR, getEraByYear } from './eras';
