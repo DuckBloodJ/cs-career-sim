@@ -7,5 +7,7 @@ export { HallOfFameModal, WorldlineModal } from './TopBarModals';
 export { RadarChart } from './RadarChart';
 export * from './radarGeometry';
 export { CareerView } from './CareerView';
+export { FinalMatchView } from './FinalMatchView';
 export * from './setupHelpers';
 export * from './CareerView/careerHelpers';
+export * from './FinalMatchView/finalHelpers';

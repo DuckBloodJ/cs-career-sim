@@ -33,6 +33,7 @@ export interface CareerStoreState {
   selectedYear: number | null;
   hltvHistory: HltvAnnualResult[];
   activeTop20Modal: HltvTop20PosterData | null;
+  completedFinal: TournamentRecord | null;
   summary: CareerSummaryData | null;
   autoPlay: boolean;
   playbackSpeed: 1 | 2;
@@ -46,6 +47,7 @@ export interface CareerStoreState {
   advanceStep: (input?: CareerStepInput) => CareerStepResult | null;
   selectYear: (year: number) => void;
   dismissTop20Modal: () => void;
+  returnFromFinal: () => void;
   setAutoPlay: (autoPlay: boolean) => void;
   setPlaybackSpeed: (speed: 1 | 2) => void;
   toggleSkipAnimations: () => void;
@@ -119,6 +121,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
     selectedYear: null,
     hltvHistory: [],
     activeTop20Modal: null,
+    completedFinal: null,
     summary: null,
     autoPlay: false,
     playbackSpeed: 1,
@@ -152,6 +155,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
         selectedYear: debutYear,
         hltvHistory: [],
         activeTop20Modal: null,
+        completedFinal: null,
         summary: null,
         autoPlay: false,
         logSequence: 1,
@@ -342,14 +346,16 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
         }
       }
 
-      let nextView: ActiveView = current.view;
+      let nextView: ActiveView = current.completedFinal ? 'career' : current.view;
+      let nextCompletedFinal: TournamentRecord | null = null;
       let nextSummary = current.summary;
       let nextAutoPlay = current.autoPlay;
 
       if (result.kind === 'final_started') {
         nextView = 'final';
       } else if (result.kind === 'final_completed') {
-        nextView = 'career';
+        nextView = 'final';
+        nextCompletedFinal = result.tournament ?? null;
       }
 
       if (
@@ -401,6 +407,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
         selectedYear: latestLogYear,
         hltvHistory: nextHltvHistory,
         activeTop20Modal: nextTop20Modal,
+        completedFinal: nextCompletedFinal,
         summary: nextSummary,
         autoPlay: nextAutoPlay,
         logSequence: seq,
@@ -417,6 +424,12 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
     },
 
     dismissTop20Modal: () => set({ activeTop20Modal: null }),
+
+    returnFromFinal: () =>
+      set((s) => ({
+        view: s.career ? (s.career.status === 'finished' ? 'summary' : 'career') : 'setup',
+        completedFinal: null,
+      })),
 
     setAutoPlay: (autoPlay) => set({ autoPlay }),
 
@@ -439,6 +452,7 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
         selectedYear: null,
         hltvHistory: [],
         activeTop20Modal: null,
+        completedFinal: null,
         summary: null,
         autoPlay: false,
         sessionToken: null,
