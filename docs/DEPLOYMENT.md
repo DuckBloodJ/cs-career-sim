@@ -68,7 +68,8 @@
    npx wrangler kv namespace create WORLDLINE_KV
    npx wrangler kv namespace create WORLDLINE_KV --preview
    ```
-   将返回的 `id` 与 `preview_id` 填入 `wrangler.toml`（或在 Cloudflare Pages 控制台 **Settings → Bindings** 直接绑定 `WORLDLINE_KV`）。
+   取消注释 `wrangler.toml` 中的 `[[kv_namespaces]]` 代码块，并将返回的真实 `id` 与 `preview_id` 填入其中。
+   > 说明：当仓库根目录存在带 `pages_build_output_dir` 的 `wrangler.toml` 时，Cloudflare Pages 会以该文件作为绑定唯一真源并锁定控制台 **Settings → Bindings** 为只读；保留 `[[kv_namespaces]]` 注释状态可直接开箱部署（前端自动离线降级），若希望改由 Pages 控制台手动管理绑定，可删除仓库中的 `wrangler.toml`。
 
 2. **创建 Turnstile 站点**：
    - 在 Cloudflare Dashboard → **Turnstile** 新建 Widget，模式推荐 **Managed** 或 **Invisible**，添加 `*.pages.dev` 与正式自定义域名。

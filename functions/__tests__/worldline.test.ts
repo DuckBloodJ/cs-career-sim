@@ -7,7 +7,9 @@ import {
   validateWorldlineAchievementIds,
 } from '../../src/data';
 import {
+  acquireTurnstileToken,
   fetchWorldlineStats,
+  isValidWorldlineResponse,
   startWorldlineSession,
   submitWorldlineRun,
 } from '../../src/services/worldlineApi';
@@ -721,6 +723,145 @@ describe('Frontend worldlineApi: consent gating, offline graceful degradation & 
     expect(fetched.ok).toBe(true);
     if (fetched.ok) {
       expect(fetched.data.totalCareers).toBe(1);
+    }
+  });
+
+  it('rejects malformed worldline responses with negative totals or non-numeric achievement counts', () => {
+    expect(isValidWorldlineResponse({ totalCareers: 10, achievements: { cncs_major_champion: 2 } })).toBe(
+      true,
+    );
+    expect(isValidWorldlineResponse({ totalCareers: -1, achievements: {} })).toBe(false);
+    expect(
+      isValidWorldlineResponse({
+        totalCareers: 10,
+        achievements: { cncs_major_champion: '2' },
+      }),
+    ).toBe(false);
+    expect(
+      isValidWorldlineResponse({
+        totalCareers: 10,
+        achievements: { cncs_major_champion: -3 },
+      }),
+    ).toBe(false);
+  });
+
+  it('cleans up failed Turnstile script tags so retries recover, sets inert on hidden host, and guards undefined render IDs', async () => {
+    interface FakeEl {
+      tagName: string;
+      src: string;
+      async: boolean;
+      defer: boolean;
+      attrs: Map<string, string>;
+      style: Record<string, string>;
+      onload: (() => void) | null;
+      onerror: (() => void) | null;
+      removed: boolean;
+      setAttribute: (name: string, value: string) => void;
+      remove: () => void;
+    }
+
+    const headChildren: FakeEl[] = [];
+    const bodyChildren: FakeEl[] = [];
+
+    const makeEl = (tagName: string): FakeEl => {
+      const el: FakeEl = {
+        tagName,
+        src: '',
+        async: false,
+        defer: false,
+        attrs: new Map(),
+        style: {},
+        onload: null,
+        onerror: null,
+        removed: false,
+        setAttribute(name: string, value: string) {
+          this.attrs.set(name, value);
+        },
+        remove() {
+          this.removed = true;
+          const headIdx = headChildren.indexOf(this);
+          if (headIdx >= 0) headChildren.splice(headIdx, 1);
+          const bodyIdx = bodyChildren.indexOf(this);
+          if (bodyIdx >= 0) bodyChildren.splice(bodyIdx, 1);
+        },
+      };
+      return el;
+    };
+
+    const fakeWindow: { turnstile?: unknown } = {};
+    const fakeDocument = {
+      head: {
+        appendChild: (el: FakeEl) => {
+          headChildren.push(el);
+          return el;
+        },
+      },
+      body: {
+        appendChild: (el: FakeEl) => {
+          bodyChildren.push(el);
+          return el;
+        },
+      },
+      createElement: (tag: string) => makeEl(tag),
+      querySelector: (selector: string) =>
+        headChildren.find((el) => selector.includes(el.src) && el.src.length > 0) ?? null,
+    };
+
+    vi.stubGlobal('window', fakeWindow);
+    vi.stubGlobal('document', fakeDocument);
+
+    try {
+      // 1. First attempt fails to load script -> resolves null AND removes dead script from head
+      const firstPromise = acquireTurnstileToken('site-key-test', 5_000);
+      expect(headChildren).toHaveLength(1);
+      headChildren[0]!.onerror?.();
+      await expect(firstPromise).resolves.toBeNull();
+      expect(headChildren).toHaveLength(0);
+
+      // 2. Second attempt creates fresh script, renders with inert + aria-hidden, and returns token
+      let observedCallback: ((token: string) => void) | undefined;
+      let observedContainer: FakeEl | null = null;
+      const removeWidget = vi.fn();
+      const executeWidget = vi.fn(() => {
+        observedCallback?.('fresh-cf-turnstile-token');
+      });
+      const renderWidget = vi.fn(
+        (container: FakeEl, opts: { callback?: (token: string) => void }) => {
+          observedContainer = container;
+          observedCallback = opts.callback;
+          return 'widget-1';
+        },
+      );
+
+      const secondPromise = acquireTurnstileToken('site-key-test', 5_000);
+      expect(headChildren).toHaveLength(1);
+      fakeWindow.turnstile = {
+        render: renderWidget,
+        execute: executeWidget,
+        remove: removeWidget,
+      };
+      headChildren[0]!.onload?.();
+
+      await expect(secondPromise).resolves.toBe('fresh-cf-turnstile-token');
+      expect(observedContainer).not.toBeNull();
+      expect((observedContainer as unknown as FakeEl).attrs.get('aria-hidden')).toBe('true');
+      expect((observedContainer as unknown as FakeEl).attrs.get('inert')).toBe('');
+      expect(executeWidget).toHaveBeenCalledWith('widget-1');
+      expect(removeWidget).toHaveBeenCalledWith('widget-1');
+      expect(bodyChildren).toHaveLength(0);
+
+      // 3. Guard when turnstile.render returns undefined -> does not invoke execute, cleans container
+      const executeGuard = vi.fn();
+      fakeWindow.turnstile = {
+        render: vi.fn(() => undefined),
+        execute: executeGuard,
+        remove: vi.fn(),
+      };
+      await expect(acquireTurnstileToken('site-key-test', 5_000)).resolves.toBeNull();
+      expect(executeGuard).not.toHaveBeenCalled();
+      expect(bodyChildren).toHaveLength(0);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

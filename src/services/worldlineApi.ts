@@ -29,7 +29,7 @@ interface TurnstileWidgetApi {
       'expired-callback'?: () => void;
       'timeout-callback'?: () => void;
     },
-  ): string;
+  ): string | undefined;
   execute(widgetId: string): void;
   remove(widgetId: string): void;
 }
@@ -48,9 +48,20 @@ let turnstileScriptPromise: Promise<TurnstileWidgetApi | null> | null = null;
 export function isValidWorldlineResponse(value: unknown): value is WorldlineStatsResponse {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const obj = value as Record<string, unknown>;
-  if (typeof obj.totalCareers !== 'number' || !Number.isFinite(obj.totalCareers)) return false;
+  if (
+    typeof obj.totalCareers !== 'number' ||
+    !Number.isFinite(obj.totalCareers) ||
+    obj.totalCareers < 0
+  ) {
+    return false;
+  }
   if (!obj.achievements || typeof obj.achievements !== 'object' || Array.isArray(obj.achievements)) {
     return false;
+  }
+  for (const count of Object.values(obj.achievements as Record<string, unknown>)) {
+    if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) {
+      return false;
+    }
   }
   return true;
 }
@@ -179,11 +190,15 @@ function loadTurnstileScript(timeoutMs: number): Promise<TurnstileWidgetApi | nu
 
   turnstileScriptPromise = new Promise<TurnstileWidgetApi | null>((resolve) => {
     let settled = false;
+    let managedScript: HTMLScriptElement | null = null;
+
     const finish = (api: TurnstileWidgetApi | null) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       if (!api) {
+        // Remove failed/timed-out script tag so a later retry does not attach to a dead element.
+        managedScript?.remove();
         turnstileScriptPromise = null;
       }
       resolve(api);
@@ -195,12 +210,14 @@ function loadTurnstileScript(timeoutMs: number): Promise<TurnstileWidgetApi | nu
     );
 
     if (existing) {
+      managedScript = existing;
       existing.addEventListener('load', () => finish(window.turnstile ?? null), { once: true });
       existing.addEventListener('error', () => finish(null), { once: true });
       return;
     }
 
     const script = document.createElement('script');
+    managedScript = script;
     script.src = TURNSTILE_SCRIPT_SRC;
     script.async = true;
     script.defer = true;
@@ -231,6 +248,7 @@ export async function acquireTurnstileToken(
   return new Promise<string | null>((resolve) => {
     const container = document.createElement('div');
     container.setAttribute('aria-hidden', 'true');
+    container.setAttribute('inert', '');
     container.style.position = 'fixed';
     container.style.left = '-9999px';
     container.style.top = '-9999px';
@@ -260,7 +278,7 @@ export async function acquireTurnstileToken(
     const timer = setTimeout(() => finish(null), timeoutMs);
 
     try {
-      widgetId = turnstile.render(container, {
+      const renderedId = turnstile.render(container, {
         sitekey: key,
         execution: 'execute',
         appearance: 'interaction-only',
@@ -269,6 +287,11 @@ export async function acquireTurnstileToken(
         'expired-callback': () => finish(null),
         'timeout-callback': () => finish(null),
       });
+      if (!renderedId) {
+        finish(null);
+        return;
+      }
+      widgetId = renderedId;
       turnstile.execute(widgetId);
     } catch {
       finish(null);

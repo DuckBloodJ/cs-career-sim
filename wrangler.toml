@@ -2,12 +2,17 @@ name = "cs-career-sim"
 compatibility_date = "2026-01-01"
 pages_build_output_dir = "./dist"
 
-# Bind the KV namespace used by Pages Functions (/api/worldline).
-# Create namespaces with:
-#   npx wrangler kv namespace create WORLDLINE_KV
-#   npx wrangler kv namespace create WORLDLINE_KV --preview
-# Replace the placeholder IDs below before deploying, or configure the binding in the Cloudflare Pages dashboard.
-[[kv_namespaces]]
-binding = "WORLDLINE_KV"
-id = "REPLACE_WITH_PRODUCTION_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+# Optional KV binding for online worldline telemetry (/api/worldline).
+# Keeping [[kv_namespaces]] commented allows out-of-the-box Cloudflare Pages deployment
+# (running in 100% offline-degraded mode) and clean local `wrangler pages dev dist --kv WORLDLINE_KV`.
+#
+# To enable online KV in production:
+#   1. Run `npx wrangler kv namespace create WORLDLINE_KV` (and `--preview`)
+#   2. Uncomment the block below and replace the placeholder IDs with the real 32-hex IDs.
+# Note: While `wrangler.toml` is present, Cloudflare Pages treats it as the source of truth
+# and marks Dashboard Settings -> Bindings as read-only (delete `wrangler.toml` if you prefer
+# managing bindings exclusively in the Pages Dashboard).
+# [[kv_namespaces]]
+# binding = "WORLDLINE_KV"
+# id = "<PRODUCTION_KV_NAMESPACE_ID>"
+# preview_id = "<PREVIEW_KV_NAMESPACE_ID>"
