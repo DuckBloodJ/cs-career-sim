@@ -9,6 +9,7 @@ import type {
   Region,
   TRole,
   TeamTier,
+  TournamentFormat,
   TournamentTier,
 } from './index';
 
@@ -206,6 +207,7 @@ export interface TournamentRecord {
   month: number;
   period: Period;
   tier: TournamentTier;
+  format?: TournamentFormat;
   lodLevel: 1 | 2 | 3;
   finalFormat: 'BO3' | 'BO5';
   teamId: string;

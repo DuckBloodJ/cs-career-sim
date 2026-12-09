@@ -3,6 +3,7 @@ import type {
   CountryConfig,
   GameEventConfig,
   HiddenTraitsConfig,
+  HistoricalEraEvent,
   IGLModifierConfig,
   NarrativeTemplatesData,
   Region,
@@ -15,6 +16,7 @@ import type {
 } from '../types';
 import achievementsJson from './achievements.json';
 import eventsJson from './events.json';
+import historicalEventsJson from './historicalEvents.json';
 import narrativeJson from './narrative.json';
 import regionsJson from './regions.json';
 import rolesJson from './roles.json';
@@ -39,6 +41,8 @@ export const HIDDEN_TRAIT_THRESHOLDS: HiddenTraitsConfig = TALENTS_DATA.hiddenTr
 export const ACHIEVEMENTS: readonly AchievementConfig[] = achievementsJson as AchievementConfig[];
 export const TEAMS: readonly TeamConfig[] = teamsJson as TeamConfig[];
 export const EVENTS: readonly GameEventConfig[] = eventsJson as unknown as GameEventConfig[];
+export const HISTORICAL_EVENTS: readonly HistoricalEraEvent[] =
+  historicalEventsJson as HistoricalEraEvent[];
 export const NARRATIVE_TEMPLATES: NarrativeTemplatesData = narrativeJson as NarrativeTemplatesData;
 
 export { ERA_END_YEAR, ERA_START_YEAR, ERAS, ERAS_BY_YEAR, getEraByYear } from './eras';

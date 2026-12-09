@@ -5,6 +5,7 @@ import {
   CT_ROLES,
   EVENTS,
   HIDDEN_TRAIT_THRESHOLDS,
+  HISTORICAL_EVENTS,
   IGL_MODIFIER,
   NARRATIVE_TEMPLATES,
   REGIONS,
@@ -14,7 +15,13 @@ import {
   TEAMS,
   T_ROLES,
 } from '../index';
-import type { AttributeKey, HiddenTraitKey, Region } from '../../types';
+import type {
+  AttributeKey,
+  HiddenTraitKey,
+  HistoricalEraEvent,
+  Region,
+  TournamentFormat,
+} from '../../types';
 
 const EMOJI_PATTERN = /\p{Extended_Pictographic}|\uFE0F|\u200D|[\u{1F1E6}-\u{1F1FF}]/u;
 const ALLOWED_PLACEHOLDERS = new Set(['id', 'team', 'opp', 'map', 'teammate', 'rating']);
@@ -70,6 +77,7 @@ describe('L2 global uniqueness and zero-emoji guardrails', () => {
     assertUniqueIds(ACHIEVEMENTS.map((a) => a.id), 'achievements');
     assertUniqueIds(TEAMS.map((t) => t.id), 'teams');
     assertUniqueIds(EVENTS.map((e) => e.id), 'events');
+    assertUniqueIds(HISTORICAL_EVENTS.map((e) => e.id), 'historicalEvents');
 
     for (const event of EVENTS) {
       if (event.choices) {
@@ -80,12 +88,20 @@ describe('L2 global uniqueness and zero-emoji guardrails', () => {
       }
     }
 
+    for (const histEvent of HISTORICAL_EVENTS) {
+      assertUniqueIds(
+        histEvent.involvedChoices.map((c) => c.id),
+        `historicalEvent:${histEvent.id}.involvedChoices`,
+      );
+    }
+
     assertUniqueIds(
       [
         ...TALENTS.map((t) => t.id),
         ...ACHIEVEMENTS.map((a) => a.id),
         ...TEAMS.map((t) => t.id),
         ...EVENTS.map((e) => e.id),
+        ...HISTORICAL_EVENTS.map((e) => e.id),
       ],
       'global entity catalogs',
     );
@@ -99,6 +115,7 @@ describe('L2 global uniqueness and zero-emoji guardrails', () => {
       achievements: ACHIEVEMENTS,
       teams: TEAMS,
       events: EVENTS,
+      historicalEvents: HISTORICAL_EVENTS,
       narrative: NARRATIVE_TEMPLATES,
     });
 
@@ -391,6 +408,68 @@ describe('events.json validation', () => {
           ALLOWED_PLACEHOLDERS.has(token),
           `Disallowed placeholder "{${token}}" in narrative.json`,
         ).toBe(true);
+      }
+    }
+  });
+});
+
+describe('historicalEvents.json & V2 Stage 0 contract validation', () => {
+  it('validates HistoricalEraEvent entries and TournamentFormat union contract', () => {
+    const supportedFormats: readonly TournamentFormat[] = [
+      'swiss',
+      'gsl_groups',
+      'double_elim',
+      'single_elim',
+      'round_robin',
+      'play_in_gsl',
+    ];
+    expect(supportedFormats).toHaveLength(6);
+    expect(Array.isArray(HISTORICAL_EVENTS)).toBe(true);
+
+    const validPeriods = new Set(['early', 'mid', 'late']);
+    const validScopes = new Set(['era_global', 'team_specific']);
+    const validTeamIds = new Set(TEAMS.map((t) => t.id));
+
+    for (const entry of HISTORICAL_EVENTS as readonly HistoricalEraEvent[]) {
+      expect(entry.id.length).toBeGreaterThan(0);
+      expect(Number.isInteger(entry.year)).toBe(true);
+      expect(entry.year).toBeGreaterThanOrEqual(2014);
+      expect(entry.year).toBeLessThanOrEqual(2027);
+      expect(Number.isInteger(entry.month)).toBe(true);
+      expect(entry.month).toBeGreaterThanOrEqual(1);
+      expect(entry.month).toBeLessThanOrEqual(12);
+      expect(validPeriods.has(entry.period)).toBe(true);
+      expect(validScopes.has(entry.scope)).toBe(true);
+      expect(entry.title.length).toBeGreaterThan(0);
+      expect(entry.involvedPrompt.length).toBeGreaterThan(0);
+      expect(entry.observerNewsText.length).toBeGreaterThan(0);
+
+      if (entry.scope === 'team_specific') {
+        expect(entry.targetTeamIds && entry.targetTeamIds.length > 0).toBe(true);
+        for (const teamId of entry.targetTeamIds ?? []) {
+          expect(validTeamIds.has(teamId), `Unknown targetTeamId "${teamId}" on ${entry.id}`).toBe(
+            true,
+          );
+        }
+      }
+
+      expect(entry.involvedChoices.length).toBeGreaterThanOrEqual(2);
+      for (const choice of entry.involvedChoices) {
+        expect(choice.id.length).toBeGreaterThan(0);
+        expect(choice.label.length).toBeGreaterThan(0);
+        expect(choice.resultText.length).toBeGreaterThan(0);
+        expect(choice.autoWeight).toBeGreaterThan(0);
+        for (const val of Object.values(choice.effects)) {
+          const isValid =
+            (typeof val === 'number' && Number.isFinite(val)) ||
+            typeof val === 'boolean' ||
+            (typeof val === 'string' && val.length > 0);
+          expect(isValid).toBe(true);
+        }
+      }
+
+      if (entry.sourceUrl !== undefined) {
+        expect(entry.sourceUrl).toMatch(/^https?:\/\//);
       }
     }
   });

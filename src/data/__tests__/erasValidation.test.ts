@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { ERAS, ERAS_BY_YEAR, ERA_END_YEAR, ERA_START_YEAR, getEraByYear } from '../eras';
 import { TEAMS } from '../index';
-import type { Period, Region, TeamSnapshot } from '../../types';
+import type { Period, Region, TeamSnapshot, TournamentFormat } from '../../types';
 
 const EMOJI_PATTERN = /\p{Extended_Pictographic}|\uFE0F|\u200D|[\u{1F1E6}-\u{1F1FF}]/u;
 const PERIOD_RANK: Record<Period, number> = { early: 0, mid: 1, late: 2 };
+const VALID_TOURNAMENT_FORMATS = new Set<TournamentFormat>([
+  'swiss',
+  'gsl_groups',
+  'double_elim',
+  'single_elim',
+  'round_robin',
+  'play_in_gsl',
+]);
 const ALL_REGIONS: readonly Region[] = ['EU', 'CIS', 'APAC', 'AM'];
 
 function collectStrings(value: unknown, out: string[] = []): string[] {
@@ -138,6 +146,12 @@ describe('schedule ordering, Major BO5 transition, and LOD-3 constraints', () =>
 
       for (const item of era.schedule) {
         expect(item.stages.length).toBeGreaterThan(0);
+        if (item.format !== undefined) {
+          expect(
+            VALID_TOURNAMENT_FORMATS.has(item.format),
+            `Invalid format "${item.format}" on ${era.year} ${item.id}`,
+          ).toBe(true);
+        }
 
         if (item.lodLevel === 3) {
           const isAllowed = item.tier === 'MAJOR' || PRESTIGE_LAN_PATTERN.test(item.name);
