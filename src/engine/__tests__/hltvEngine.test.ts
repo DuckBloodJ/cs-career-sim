@@ -201,6 +201,27 @@ describe('hltvEngine: AnnualScore, weighted Top 20 roll, and poster data packet'
     expect(firstPoster!.notableTeamAchievements.first).toHaveLength(4);
     expect(firstPoster!.notableTeamAchievements.second).toHaveLength(1);
     expect(firstPoster!.teamShortName).toBe('VIT');
+
+    // T2 regional MVPs/EVPs must not leak into HLTV Top 20 poster awards when T1 events exist
+    const withT2MvpState: CareerState = {
+      ...state,
+      tournaments: [
+        ...grandSlamTournaments,
+        makeTournament({
+          tournamentId: 'eu_vrs_challenger_2025',
+          tournamentName: '欧洲 VRS 挑战赛 2025',
+          tier: 'T2',
+          lodLevel: 1,
+          placement: '1st',
+          wonMvp: true,
+          wonEvp: false,
+        }),
+      ],
+    };
+    const withT2Res = evaluateHltvTop20(withT2MvpState, summary, createRng(202501));
+    expect(withT2Res.poster).not.toBeNull();
+    expect(withT2Res.poster!.mvpAwards).not.toContain('欧洲 VRS 挑战赛 2025');
+    expect(withT2Res.poster!.notableTeamAchievements.first).not.toContain('欧洲 VRS 挑战赛 2025');
   });
 
   it('consistently leaves a pure T2 mediocre season unranked', () => {
@@ -388,5 +409,26 @@ describe('hltvEngine: worldline achievements, exclusiveGroup mutual exclusion, a
     expect(containsEmoji(summary.epitaph.text)).toBe(false);
     expect(summary.unlockedWorldlineIds).toContain('fix_niko_cologne_2026');
     expect(summary.unlockedLocalIds).toContain('major_mvp_award');
+
+    // Triggering a roster coup on a team WITHOUT Twistzz (e.g. vitality) and later joining liquid
+    // must NOT falsely unlock bench_twistzz_no_mountain
+    const nonTwistzzCoupState: CareerState = {
+      ...state,
+      currentTeamId: 'liquid',
+      currentDate: { year: 2026, month: 12, period: 'late' },
+      worldlineFlags: ['roster_coup_triggered'],
+      gapEvents: [
+        {
+          date: { year: 2024, month: 5, period: 'mid' },
+          eventId: 'lore_roster_power_struggle',
+          choiceId: 'push_rebuild',
+          effectsApplied: { worldlineFlag: 'roster_coup_triggered' },
+          context: { teamId: 'vitality', teammate: 'ZywOo', rating: 1.1 },
+        },
+      ],
+    };
+    expect(evaluateCareerAchievements(nonTwistzzCoupState, hltvResults)).not.toContain(
+      'bench_twistzz_no_mountain',
+    );
   });
 });

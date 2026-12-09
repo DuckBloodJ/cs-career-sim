@@ -202,10 +202,10 @@ function buildHltvPosterData(
     },
   ];
 
-  const mvpAwards = played.filter((t) => t.wonMvp).map((t) => t.tournamentName);
-  const evpAwards = played.filter((t) => t.wonEvp).map((t) => t.tournamentName);
-
   const podiumSource = t1Events.length > 0 ? t1Events : played;
+  const mvpAwards = podiumSource.filter((t) => t.wonMvp).map((t) => t.tournamentName);
+  const evpAwards = podiumSource.filter((t) => t.wonEvp).map((t) => t.tournamentName);
+
   const notableTeamAchievements = {
     first: podiumSource.filter((t) => t.placement === '1st').map((t) => t.tournamentName),
     second: podiumSource.filter((t) => t.placement === '2nd').map((t) => t.tournamentName),
@@ -428,12 +428,11 @@ export function evaluateCareerAchievements(
   const coupedTwistzz =
     state.worldlineFlags.includes('bench_twistzz_no_mountain') ||
     (state.worldlineFlags.includes('roster_coup_triggered') &&
-      (state.gapEvents.some(
+      state.gapEvents.some(
         (ev) =>
           ev.effectsApplied.worldlineFlag === 'roster_coup_triggered' &&
           teamRosterContains(ev.context.teamId, ev.date.year, 'Twistzz'),
-      ) ||
-        teamRosterContains(state.currentTeamId, state.currentDate.year, 'Twistzz')));
+      ));
   if (coupedTwistzz) rawUnlocked.push('bench_twistzz_no_mountain');
 
   // 3. cncs_major_champion

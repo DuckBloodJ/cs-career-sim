@@ -126,7 +126,7 @@ export function classifyMatchTone(
   stats: Pick<PlayerMatchStats, 'rating' | 'formBranch'>,
   won: boolean,
 ): MatchNarrativeTone {
-  if (stats.formBranch === 'life_game' || (won && stats.rating >= 1.32)) {
+  if (won && (stats.formBranch === 'life_game' || stats.rating >= 1.32)) {
     return 'life_game';
   }
   if (stats.formBranch === 'soft_foot' || stats.rating < 0.85) {

@@ -54,7 +54,7 @@ import {
   simulateLOD3Prelims,
   stepFinalMatch,
 } from './matchEngine';
-import { computeEventEffectiveWeight } from './narrative';
+import { computeEventEffectiveWeight, isEventBlockedByCooldown } from './narrative';
 import { type Rng, createStatefulRng, weightedPick } from './prng';
 import {
   RATING_MAX,
@@ -578,14 +578,14 @@ function isEventEligible(
     }
   }
 
-  if (event.cooldownPolicy === 'ONCE_PER_CAREER' && state.triggeredEventIds.includes(event.id)) {
+  if (
+    isEventBlockedByCooldown(event, {
+      currentYear: state.currentDate.year,
+      triggeredEventIds: state.triggeredEventIds,
+      eventLastTriggeredYear: state.eventLastTriggeredYear,
+    })
+  ) {
     return false;
-  }
-  if (event.cooldownPolicy === 'COOLDOWN_YEARS' && event.cooldownYears) {
-    const lastYear = state.eventLastTriggeredYear[event.id];
-    if (lastYear !== undefined && state.currentDate.year - lastYear < event.cooldownYears) {
-      return false;
-    }
   }
 
   if (event.choices && event.choices.length > 0 && state.careerDecisionsCount >= MAX_CAREER_EVENT_DECISIONS) {

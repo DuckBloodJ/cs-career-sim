@@ -198,6 +198,35 @@ describe('narrative: template interpolation and four-tier match tone routing', (
     expect(ordinaryExit.body).not.toContain('奠定胜局');
     expect(ordinaryExit.body).not.toContain('顺利压制');
     expect(ordinaryExit.body).not.toMatch(/\{[^}]*\}/);
+
+    // Losing a final or failing a qualifier with a life_game formBranch must route to empty_frag_loss (never victorious life_game)
+    expect(classifyMatchTone({ rating: 1.48, formBranch: 'life_game' }, false)).toBe(
+      'empty_frag_loss',
+    );
+    expect(classifyMatchTone({ rating: 1.04, formBranch: 'life_game' }, false)).toBe('normal_win');
+
+    for (const lossPlacement of ['2nd', 'QualifierFailed'] as const) {
+      const lossLifeGame = generateTournamentNarrative(
+        makeTournamentRecord({
+          placement: lossPlacement,
+          playerStats: {
+            ...makeTournamentRecord().playerStats,
+            rating: 1.46,
+            formBranch: 'life_game',
+            formTier: 'S',
+          },
+        }),
+        player,
+        0,
+        createRng(912),
+      );
+      expect(lossLifeGame.tone).toBe('empty_frag_loss');
+      expect(lossLifeGame.body).not.toContain('击碎');
+      for (const quote of lossLifeGame.quotes) {
+        expect(quote.text).not.toContain('把奖杯直接焊在');
+        expect(quote.text).not.toContain('躺赢局');
+      }
+    }
   });
 });
 
