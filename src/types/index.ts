@@ -2,6 +2,13 @@ export type InviteRule = 'OPEN' | 'PARTNER' | 'VRS';
 export type GameVersion = 'CSGO' | 'CS2';
 export type Period = 'early' | 'mid' | 'late';
 export type TournamentTier = 'MAJOR' | 'T1' | 'T2';
+export type TournamentFormat =
+  | 'swiss'
+  | 'gsl_groups'
+  | 'double_elim'
+  | 'single_elim'
+  | 'round_robin'
+  | 'play_in_gsl';
 export type Region = 'EU' | 'CIS' | 'APAC' | 'AM';
 export type RegionScope = 'GLOBAL' | Region;
 export type TeamTier = 'S' | 'A' | 'B' | 'C';
@@ -24,6 +31,7 @@ export interface TournamentScheduleItem {
   month: number;
   period: Period;
   tier: TournamentTier;
+  format?: TournamentFormat;
   lodLevel: 1 | 2 | 3;
   regionScope: RegionScope;
   crossRegionInvite: boolean;
@@ -186,6 +194,30 @@ export interface AchievementConfig {
   desc: string;
   scope: AchievementScope;
   exclusiveGroup?: string;
+}
+
+export type HistoricalEventScope = 'era_global' | 'team_specific';
+
+export interface HistoricalEventChoice {
+  id: string;
+  label: string;
+  autoWeight: number;
+  resultText: string;
+  effects: Record<string, number | boolean | string>;
+}
+
+export interface HistoricalEraEvent {
+  id: string;
+  year: number;
+  month: number;
+  period: Period;
+  scope: HistoricalEventScope;
+  targetTeamIds?: string[];
+  title: string;
+  involvedPrompt: string;
+  involvedChoices: HistoricalEventChoice[];
+  observerNewsText: string;
+  sourceUrl?: string;
 }
 
 export * from './engine';
