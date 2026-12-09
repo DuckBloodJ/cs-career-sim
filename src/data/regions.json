@@ -1,0 +1,61 @@
+[
+  {
+    "id": "EU",
+    "name": "欧洲",
+    "countries": [
+      { "code": "DK", "name": "丹麦", "nameEn": "Denmark" },
+      { "code": "SE", "name": "瑞典", "nameEn": "Sweden" },
+      { "code": "FR", "name": "法国", "nameEn": "France" },
+      { "code": "PL", "name": "波兰", "nameEn": "Poland" },
+      { "code": "DE", "name": "德国", "nameEn": "Germany" },
+      { "code": "FI", "name": "芬兰", "nameEn": "Finland" },
+      { "code": "NO", "name": "挪威", "nameEn": "Norway" },
+      { "code": "CZ", "name": "捷克", "nameEn": "Czechia" },
+      { "code": "SK", "name": "斯洛伐克", "nameEn": "Slovakia" },
+      { "code": "TR", "name": "土耳其", "nameEn": "Turkey" },
+      { "code": "IL", "name": "以色列", "nameEn": "Israel" },
+      { "code": "NL", "name": "荷兰", "nameEn": "Netherlands" },
+      { "code": "BA", "name": "波黑", "nameEn": "Bosnia and Herzegovina" },
+      { "code": "RS", "name": "塞尔维亚", "nameEn": "Serbia" },
+      { "code": "BG", "name": "保加利亚", "nameEn": "Bulgaria" },
+      { "code": "RO", "name": "罗马尼亚", "nameEn": "Romania" },
+      { "code": "GB", "name": "英国", "nameEn": "United Kingdom" },
+      { "code": "EE", "name": "爱沙尼亚", "nameEn": "Estonia" },
+      { "code": "LV", "name": "拉脱维亚", "nameEn": "Latvia" },
+      { "code": "UA", "name": "乌克兰", "nameEn": "Ukraine" }
+    ]
+  },
+  {
+    "id": "CIS",
+    "name": "独联体",
+    "countries": [
+      { "code": "RU", "name": "俄罗斯", "nameEn": "Russia" },
+      { "code": "KZ", "name": "哈萨克斯坦", "nameEn": "Kazakhstan" },
+      { "code": "BY", "name": "白俄罗斯", "nameEn": "Belarus" }
+    ]
+  },
+  {
+    "id": "APAC",
+    "name": "亚洲 / 亚太",
+    "countries": [
+      { "code": "CN", "name": "中国", "nameEn": "China" },
+      { "code": "MN", "name": "蒙古", "nameEn": "Mongolia" },
+      { "code": "AU", "name": "澳大利亚", "nameEn": "Australia" },
+      { "code": "NZ", "name": "新西兰", "nameEn": "New Zealand" },
+      { "code": "ID", "name": "印度尼西亚", "nameEn": "Indonesia" },
+      { "code": "IN", "name": "印度", "nameEn": "India" }
+    ]
+  },
+  {
+    "id": "AM",
+    "name": "美洲",
+    "countries": [
+      { "code": "US", "name": "美国", "nameEn": "United States" },
+      { "code": "CA", "name": "加拿大", "nameEn": "Canada" },
+      { "code": "BR", "name": "巴西", "nameEn": "Brazil" },
+      { "code": "AR", "name": "阿根廷", "nameEn": "Argentina" },
+      { "code": "CL", "name": "智利", "nameEn": "Chile" },
+      { "code": "UY", "name": "乌拉圭", "nameEn": "Uruguay" }
+    ]
+  }
+]

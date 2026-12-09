@@ -1,0 +1,165 @@
+{
+  "tRoles": [
+    {
+      "id": "Entry",
+      "side": "T",
+      "displayName": "突破手",
+      "attrWeights": {
+        "aim": 0.34,
+        "sense": 0.16,
+        "clutch": 0.12,
+        "utility": 0.1,
+        "comms": 0.12,
+        "mentality": 0.16
+      },
+      "ratingBias": 1.02,
+      "teamImpactWeight": 1.04,
+      "cs2Penalty": 0.01,
+      "decayStartAge": 26
+    },
+    {
+      "id": "Trader",
+      "side": "T",
+      "displayName": "补枪明星位",
+      "attrWeights": {
+        "aim": 0.3,
+        "sense": 0.22,
+        "clutch": 0.18,
+        "utility": 0.1,
+        "comms": 0.1,
+        "mentality": 0.1
+      },
+      "ratingBias": 1.06,
+      "teamImpactWeight": 1.03,
+      "cs2Penalty": 0.02,
+      "decayStartAge": 27
+    },
+    {
+      "id": "Lurker",
+      "side": "T",
+      "displayName": "自由人",
+      "attrWeights": {
+        "aim": 0.22,
+        "sense": 0.3,
+        "clutch": 0.24,
+        "utility": 0.08,
+        "comms": 0.08,
+        "mentality": 0.08
+      },
+      "ratingBias": 1.04,
+      "teamImpactWeight": 1.02,
+      "cs2Penalty": 0.03,
+      "decayStartAge": 29
+    },
+    {
+      "id": "AWPer",
+      "side": "T",
+      "displayName": "进攻主狙",
+      "attrWeights": {
+        "aim": 0.32,
+        "sense": 0.2,
+        "clutch": 0.18,
+        "utility": 0.06,
+        "comms": 0.08,
+        "mentality": 0.16
+      },
+      "ratingBias": 1.08,
+      "teamImpactWeight": 1.06,
+      "cs2Penalty": 0.08,
+      "decayStartAge": 28
+    },
+    {
+      "id": "Support",
+      "side": "T",
+      "displayName": "进攻道具辅助",
+      "attrWeights": {
+        "aim": 0.12,
+        "sense": 0.2,
+        "clutch": 0.1,
+        "utility": 0.28,
+        "comms": 0.18,
+        "mentality": 0.12
+      },
+      "ratingBias": 0.91,
+      "teamImpactWeight": 1.05,
+      "cs2Penalty": 0.02,
+      "decayStartAge": 30
+    }
+  ],
+  "ctRoles": [
+    {
+      "id": "Anchor",
+      "side": "CT",
+      "displayName": "主防锚点",
+      "attrWeights": {
+        "aim": 0.22,
+        "sense": 0.24,
+        "clutch": 0.18,
+        "utility": 0.16,
+        "comms": 0.08,
+        "mentality": 0.12
+      },
+      "ratingBias": 0.95,
+      "teamImpactWeight": 1.05,
+      "cs2Penalty": 0.04,
+      "decayStartAge": 29
+    },
+    {
+      "id": "Rotator",
+      "side": "CT",
+      "displayName": "明星协防位",
+      "attrWeights": {
+        "aim": 0.28,
+        "sense": 0.24,
+        "clutch": 0.14,
+        "utility": 0.12,
+        "comms": 0.12,
+        "mentality": 0.1
+      },
+      "ratingBias": 1.05,
+      "teamImpactWeight": 1.04,
+      "cs2Penalty": 0.02,
+      "decayStartAge": 27
+    },
+    {
+      "id": "AWPer",
+      "side": "CT",
+      "displayName": "防守主狙",
+      "attrWeights": {
+        "aim": 0.32,
+        "sense": 0.22,
+        "clutch": 0.16,
+        "utility": 0.06,
+        "comms": 0.08,
+        "mentality": 0.16
+      },
+      "ratingBias": 1.08,
+      "teamImpactWeight": 1.06,
+      "cs2Penalty": 0.08,
+      "decayStartAge": 28
+    },
+    {
+      "id": "Support",
+      "side": "CT",
+      "displayName": "补防辅助",
+      "attrWeights": {
+        "aim": 0.12,
+        "sense": 0.2,
+        "clutch": 0.1,
+        "utility": 0.28,
+        "comms": 0.18,
+        "mentality": 0.12
+      },
+      "ratingBias": 0.91,
+      "teamImpactWeight": 1.05,
+      "cs2Penalty": 0.02,
+      "decayStartAge": 30
+    }
+  ],
+  "iglModifier": {
+    "ratingDebuffRange": [-0.15, -0.1],
+    "teamCeilingBonusFactor": 0.14,
+    "finalReadBonusProb": 0.28,
+    "retirementGraceYears": 4
+  }
+}

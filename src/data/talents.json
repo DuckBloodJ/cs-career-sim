@@ -1,0 +1,276 @@
+{
+  "talents": [
+    {
+      "id": "lan_stage_beast",
+      "name": "大场馆战神",
+      "rarity": "SSR",
+      "desc": "Major 与大型线下淘汰赛舞台愈战愈勇，大幅提高爆种概率并降低软脚风险。",
+      "exclusiveWith": ["online_warrior", "final_choker"],
+      "hooks": {
+        "majorPlayoffMultiplier": 0.08,
+        "lifeGameProbDelta": 0.03,
+        "softFootProbDelta": -0.025
+      }
+    },
+    {
+      "id": "generational_prodigy",
+      "name": "天选少年",
+      "rarity": "SSR",
+      "desc": "出道早期成长速度远超同龄人，基础瞄准与潜力上限双双拉高。",
+      "exclusiveWith": ["late_bloomer"],
+      "hooks": {
+        "earlyGrowthBonus": 0.25,
+        "aimBonus": 6,
+        "potentialBonus": 12
+      }
+    },
+    {
+      "id": "clutch_minister",
+      "name": "残局部长",
+      "rarity": "SSR",
+      "desc": "1vX 残局与加时赛冷静如机器，绝境翻盘概率显著提升。",
+      "exclusiveWith": ["eco_farmer"],
+      "hooks": {
+        "clutchBonus": 8,
+        "overtimeBonus": 0.08,
+        "lifeGameProbDelta": 0.025
+      }
+    },
+    {
+      "id": "igl_mastermind",
+      "name": "战术大师",
+      "rarity": "SR",
+      "desc": "兼任指挥时团队上限更高，总决赛读懂对手战术的触发概率大增。",
+      "exclusiveWith": ["mute_fragger"],
+      "hooks": {
+        "iglTeamBonus": 0.05,
+        "finalReadProbDelta": 0.12,
+        "senseBonus": 5
+      }
+    },
+    {
+      "id": "cs2_native",
+      "name": "亚秒级直觉",
+      "rarity": "SR",
+      "desc": "2023 年换代 CS2 后快速吃透版本机制，大幅削弱换代适应阻力。",
+      "exclusiveWith": ["csgo_relic"],
+      "hooks": {
+        "cs2MetaBonus": 20,
+        "cs2PenaltyReduction": 0.5
+      }
+    },
+    {
+      "id": "fan_favorite_aura",
+      "name": "电竞顶流",
+      "rarity": "SR",
+      "desc": "极具商业价值与观众缘，豪门报价意愿提升，失利后舆论宽容度更高。",
+      "exclusiveWith": ["forum_magnet"],
+      "hooks": {
+        "auraBonus": 22,
+        "offerWeightBonus": 0.18
+      }
+    },
+    {
+      "id": "iron_mental",
+      "name": "大心脏",
+      "rarity": "SR",
+      "desc": "大比分落后或赛点压力下极难变形，软脚犯罪权重压至极低。",
+      "exclusiveWith": ["tilt_prone"],
+      "hooks": {
+        "mentalityBonus": 8,
+        "softFootProbDelta": -0.02
+      }
+    },
+    {
+      "id": "polyglot_comms",
+      "name": "多语种通才",
+      "rarity": "SR",
+      "desc": "留洋加盟国际纵队直接跨过语言关，团队沟通成长效率更高。",
+      "exclusiveWith": ["homesick_anchor"],
+      "hooks": {
+        "languageBarrierReduction": 1,
+        "commsBonus": 6
+      }
+    },
+    {
+      "id": "late_bloomer",
+      "name": "大器晚成",
+      "rarity": "R",
+      "desc": "职业中后期迎来巅峰爆发，瞄准属性开始衰减的年龄推迟 2 岁。",
+      "exclusiveWith": ["generational_prodigy"],
+      "hooks": {
+        "decayAgeDelta": 2,
+        "midCareerGrowthBonus": 0.15
+      }
+    },
+    {
+      "id": "utility_nerd",
+      "name": "跑图狂魔",
+      "rarity": "R",
+      "desc": "沉迷研究道具与细节，道具与思路显著提升，强图胜率稳步上涨。",
+      "exclusiveWith": ["all_aim_no_brain"],
+      "hooks": {
+        "utilityBonus": 7,
+        "senseBonus": 3,
+        "strongMapBonus": 0.03
+      }
+    },
+    {
+      "id": "workaholic_grind",
+      "name": "万小时苦练",
+      "rarity": "R",
+      "desc": "保持高强度训练自律，职业态度极佳，每赛季额外收获稳健成长。",
+      "exclusiveWith": ["salary_stealer"],
+      "hooks": {
+        "attitudeBonus": 18,
+        "annualGrowthBonus": 0.1
+      }
+    },
+    {
+      "id": "pistol_specialist",
+      "name": "手枪局先生",
+      "rarity": "R",
+      "desc": "攻防转换手枪局枪感火热，经常为队伍抢下前期经济优势。",
+      "exclusiveWith": [],
+      "hooks": {
+        "pistolRoundBonus": 0.06,
+        "aimBonus": 3
+      }
+    },
+    {
+      "id": "eco_farmer",
+      "name": "数据刷子",
+      "rarity": "R",
+      "desc": "优势局与经济局收割效率极高，个人面板亮眼但硬仗残局偏软。",
+      "exclusiveWith": ["clutch_minister"],
+      "hooks": {
+        "ratingFlatBonus": 0.03,
+        "clutchBonus": -4
+      }
+    },
+    {
+      "id": "online_warrior",
+      "name": "线上战神",
+      "rarity": "R",
+      "desc": "预选赛与常规线上赛火力恐怖，但踏上大型线下舞台略有折扣。",
+      "exclusiveWith": ["lan_stage_beast"],
+      "hooks": {
+        "qualifierBonus": 0.12,
+        "majorPlayoffMultiplier": -0.04
+      }
+    },
+    {
+      "id": "all_aim_no_brain",
+      "name": "纯枪男",
+      "rarity": "N",
+      "desc": "正面架枪与拉枪极具压迫感，但道具和宏观思路明显短板。",
+      "exclusiveWith": ["utility_nerd"],
+      "hooks": {
+        "aimBonus": 6,
+        "utilityBonus": -5,
+        "senseBonus": -3
+      }
+    },
+    {
+      "id": "mute_fragger",
+      "name": "沉默杀手",
+      "rarity": "N",
+      "desc": "极度专注个人对枪，但队内语音交流偏少，不适合承担指挥职责。",
+      "exclusiveWith": ["igl_mastermind"],
+      "hooks": {
+        "aimBonus": 4,
+        "commsBonus": -6
+      }
+    },
+    {
+      "id": "tilt_prone",
+      "name": "红温体质",
+      "rarity": "N",
+      "desc": "顺风局容易打出惊天爆种，逆风局则更容易情绪上头触发软脚。",
+      "exclusiveWith": ["iron_mental"],
+      "hooks": {
+        "lifeGameProbDelta": 0.02,
+        "softFootProbDelta": 0.025,
+        "mentalityBonus": -5
+      }
+    },
+    {
+      "id": "final_choker",
+      "name": "决赛心魔",
+      "rarity": "N",
+      "desc": "小组赛与常规赛发挥稳健，但一进顶级决赛便容易紧张手软。",
+      "exclusiveWith": ["lan_stage_beast"],
+      "hooks": {
+        "regularRatingBonus": 0.02,
+        "softFootFinalDelta": 0.05
+      }
+    },
+    {
+      "id": "salary_stealer",
+      "name": "合同年战神",
+      "rarity": "N",
+      "desc": "签下大合同后容易进入摆烂状态，但极其擅长在职业圈多混一年。",
+      "exclusiveWith": ["workaholic_grind"],
+      "hooks": {
+        "attitudeBonus": -16,
+        "retirementGraceDelta": 1
+      }
+    },
+    {
+      "id": "forum_magnet",
+      "name": "自带节奏",
+      "rarity": "N",
+      "desc": "每场比赛都会引爆社区讨论，赢球封神、输球必遭重点清算。",
+      "exclusiveWith": ["fan_favorite_aura"],
+      "hooks": {
+        "auraBonus": -10,
+        "quoteFrequencyBonus": 0.3
+      }
+    },
+    {
+      "id": "homesick_anchor",
+      "name": "恋家体质",
+      "rarity": "N",
+      "desc": "在本土母语战队状态稳定，远赴海外国际纵队时适应阻力加倍。",
+      "exclusiveWith": ["polyglot_comms"],
+      "hooks": {
+        "domesticBonus": 0.04,
+        "languageBarrierPenalty": 0.06
+      }
+    },
+    {
+      "id": "csgo_relic",
+      "name": "CSGO 遗老",
+      "rarity": "N",
+      "desc": "在 CSGO 版本如鱼得水，但进入 CS2 时代后明显不适应新节奏。",
+      "exclusiveWith": ["cs2_native"],
+      "hooks": {
+        "csgoRatingBonus": 0.03,
+        "cs2MetaBonus": -18
+      }
+    }
+  ],
+  "hiddenTraitThresholds": {
+    "potential": [
+      { "id": "potential_capped", "label": "上限已锁", "min": 0, "max": 34 },
+      { "id": "potential_regular", "label": "普通职业", "min": 35, "max": 69 },
+      { "id": "potential_high_top", "label": "高位 TOP 潜力", "min": 70, "max": 89 },
+      { "id": "potential_prodigy", "label": "天选奇才", "min": 90, "max": 100, "isRare": true }
+    ],
+    "attitude": [
+      { "id": "attitude_slacker", "label": "纯纯摆烂", "min": 0, "max": 29 },
+      { "id": "attitude_normal", "label": "常规打卡", "min": 30, "max": 74 },
+      { "id": "attitude_diligent", "label": "天道酬勤", "min": 75, "max": 100, "isRare": true }
+    ],
+    "aura": [
+      { "id": "aura_meme", "label": "抽象长相", "min": 0, "max": 29 },
+      { "id": "aura_average", "label": "路人长相", "min": 30, "max": 74 },
+      { "id": "aura_star", "label": "女粉杀手", "min": 75, "max": 100, "isRare": true }
+    ],
+    "metaFit": [
+      { "id": "metafit_victim", "label": "CS2 受害者", "min": 0, "max": 29 },
+      { "id": "metafit_smooth", "label": "平稳过渡", "min": 30, "max": 74 },
+      { "id": "metafit_chosen", "label": "CS2 天选", "min": 75, "max": 100, "isRare": true }
+    ]
+  }
+}

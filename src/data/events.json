@@ -1,0 +1,574 @@
+[
+  {
+    "id": "lore_deagle_whiff",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "baseWeight": 12
+    },
+    "textTemplate": "在 {map} 的关键强起局中，{id} 掏出沙漠之鹰面对背身敌人连开三枪全部描边，被 {opp} 回头秒杀，镜头忠实记录了全场倒吸凉气的瞬间。",
+    "effects": {
+      "mentality": -2,
+      "aura": 3
+    },
+    "communityQuotes": [
+      "这三枪沙鹰把屏幕前的我看得血压飙升，建议 {id} 立刻去练枪图坐牢。",
+      "经典的 {map} 沙鹰名场面，{opp} 甚至给了两次机会。"
+    ]
+  },
+  {
+    "id": "lore_map_boost_discovery",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 4,
+    "trigger": {
+      "baseWeight": 9
+    },
+    "textTemplate": "{id} 与 {teammate} 在 {map} 亮出赛前藏匿许久的双人非常规架枪位，连续打穿 {opp} 防线，赛后各路解说连夜复盘这套战术。",
+    "effects": {
+      "sense": 2,
+      "utility": 2
+    },
+    "communityQuotes": [
+      "{team} 教练组今天加鸡腿，这波 {map} 非常规站位直接把 {opp} 干懵了。",
+      "建议 Valve 明天就给 {map} 这个点位放个空气墙。"
+    ]
+  },
+  {
+    "id": "lore_no_defuse_kit",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "baseWeight": 10
+    },
+    "textTemplate": "{id} 在 {map} 顶着巨大压力完成精彩 1v3 残局，刚摸上包点却发现身上没买拆弹器，眼睁睁看着 C4 倒计时归零炸飞全场。",
+    "effects": {
+      "clutch": 1,
+      "mentality": -2
+    },
+    "communityQuotes": [
+      "花 400 块买钳子能省下多少速效救心丸，{id} 这波属于喜剧拉满。",
+      "打完 1v3 结果没钳子，{team} 队内语音估计已经静音三秒钟了。"
+    ]
+  },
+  {
+    "id": "lore_team_flash_accident",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "REPEATABLE",
+    "trigger": {
+      "baseWeight": 11
+    },
+    "textTemplate": "进攻 {map} 包点前夕，{id} 的一颗高抛瞬爆闪砸中门框反弹，精准全白正在拉枪的 {teammate}，{team} 整波提速当场化作白给。",
+    "effects": {
+      "utility": -1,
+      "comms": -1
+    },
+    "communityQuotes": [
+      "{teammate} 屏幕白了整整三秒，回头一看原来是 {id} 亲手送的礼物。",
+      "年度最佳第六人颁发给 {id}，{opp} 赛后应该发个致谢短信。"
+    ]
+  },
+  {
+    "id": "lore_awp_drop_showboat",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 4,
+    "trigger": {
+      "tRoles": ["AWPer"],
+      "baseWeight": 10
+    },
+    "textTemplate": "{id} 在 {map} 残局试图用扔狙诱骗 {opp} 露头，结果枪丢出去后反而被对手直接强拆，赛后遭到教练严厉复盘。",
+    "effects": {
+      "aura": 4,
+      "mentality": -1
+    },
+    "communityQuotes": [
+      "想复刻传奇扔狙名场面结果演砸了，{id} 这波节目效果直接满分。",
+      "大狙都扔给 {opp} 了，下次记得把密码也顺手报一下。"
+    ]
+  },
+  {
+    "id": "lore_cologne_cathedral",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 2,
+    "trigger": {
+      "teamTiers": ["S", "A"],
+      "baseWeight": 11
+    },
+    "textTemplate": "随 {team} 步入科隆兰克塞斯体育馆，震耳欲聋的助威声回荡在 CS 圣殿上空，{id} 在热身阶段手感火热，状态明显被大舞台点燃。",
+    "effects": {
+      "mentality": 3,
+      "aim": 1
+    },
+    "communityQuotes": [
+      "科隆大教堂的氛围永远独一档，{id} 看起来完全享受这种压力。"
+    ]
+  },
+  {
+    "id": "lore_niko_cologne_obsession",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "ONCE_PER_CAREER",
+    "trigger": {
+      "minYear": 2025,
+      "maxYear": 2027,
+      "teamTiers": ["S", "A"],
+      "baseWeight": 10
+    },
+    "textTemplate": "备战科隆前夜，{team} 更衣室反复播放历届大教堂决赛录像，队伍对这座桂冠的执念几乎凝成实质，{id} 深知今年绝不能再留遗憾。",
+    "effects": {
+      "mentality": 3,
+      "sense": 2
+    },
+    "communityQuotes": [
+      "今年科隆的故事线已经写好了，就看 {team} 和 {id} 能不能亲自把奖杯捧回家。"
+    ]
+  },
+  {
+    "id": "lore_roster_power_struggle",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "ONCE_PER_CAREER",
+    "trigger": {
+      "minYear": 2024,
+      "maxYear": 2027,
+      "teamTiers": ["S", "A"],
+      "baseWeight": 9
+    },
+    "textTemplate": "{team} 内部围绕休赛期阵容调整爆发激烈分歧，管理层私下征询 {id} 对核心阵容去留的意见，社区早已开始押注这场风波会引发怎样的连锁反应。",
+    "choices": [
+      {
+        "id": "push_rebuild",
+        "label": "支持激进变阵，亲自掌握战术话语权",
+        "autoWeight": 45,
+        "effects": {
+          "worldlineFlag": "roster_coup_triggered",
+          "comms": 2,
+          "aura": -4
+        },
+        "outcomeText": "{id} 力主推进换血方案，阵容随之震荡，社区立刻炸锅并开始疯狂玩梗，但新体系的战术话语权也彻底向你倾斜。"
+      },
+      {
+        "id": "keep_core_unity",
+        "label": "力保现有队友，优先稳定更衣室氛围",
+        "autoWeight": 55,
+        "effects": {
+          "comms": 3,
+          "mentality": 2
+        },
+        "outcomeText": "{id} 公开表态支持 {teammate} 与现有班底，成功平息了更衣室暗流，{team} 的团队凝聚力随之回暖。"
+      }
+    ],
+    "communityQuotes": [
+      "这波转会期宫斗剧情怎么越看越眼熟，某些解说今天怕是要松一口气了。"
+    ]
+  },
+  {
+    "id": "lore_smoke_criminal",
+    "category": "cs_lore",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "baseWeight": 11
+    },
+    "textTemplate": "在 {map} 的关键防守回合中，{id} 两次凭直觉隔烟精准穿杀 {opp} 突破手，对手选手席当场摊手，裁判默默走过来核对回放。",
+    "effects": {
+      "sense": 2,
+      "aim": 1
+    },
+    "communityQuotes": [
+      "查电脑，立刻查 {id} 的电脑，这两枪隔烟透视感拉满了。",
+      "这就是纯纯的意识阅读，{opp} 每次都在同一个时间点进烟。"
+    ]
+  },
+  {
+    "id": "meme_awkward_handshake",
+    "category": "esports_meme",
+    "source": "core",
+    "cooldownPolicy": "REPEATABLE",
+    "trigger": {
+      "maxRating": 0.95,
+      "baseWeight": 12
+    },
+    "textTemplate": "输给 {opp} 后，{team} 全员面无表情走过赛后碰拳环节，导播把特写长镜头稳稳停在 {id} 脸上，低气压几乎穿透屏幕。",
+    "effects": {
+      "mentality": -2
+    },
+    "communityQuotes": [
+      "这碰拳气氛比零下二十度还冷，{team} 回去大巴上估计没人敢说话。",
+      "{id} 今天只有 {rating}，导播给特写属实是杀人诛心。"
+    ]
+  },
+  {
+    "id": "meme_empty_frag_discourse",
+    "category": "esports_meme",
+    "source": "core",
+    "cooldownPolicy": "REPEATABLE",
+    "trigger": {
+      "minRating": 1.15,
+      "baseWeight": 12
+    },
+    "textTemplate": "尽管 {id} 近期频频打出 {rating} 级别的亮眼数据，但 {team} 依然在关键战折戟，论坛迅速围绕“究极孤胆英雄还是无害刷子”展开千楼骂战。",
+    "effects": {
+      "aura": 3
+    },
+    "communityQuotes": [
+      "带四个队友打成这样还要被喷，{id} 的腰间盘迟早得突出。",
+      "别只看 {rating}，保枪局活到最后谁不会刷数据。"
+    ]
+  },
+  {
+    "id": "meme_bootcamp_haircut",
+    "category": "esports_meme",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 4,
+    "trigger": {
+      "baseWeight": 8
+    },
+    "textTemplate": "大赛前夕集训间隙，{id} 心血来潮剪了个极短的新发型，{teammate} 当场提醒电竞圈大赛前理发往往会触发神秘魔咒。",
+    "effects": {
+      "aura": 2,
+      "mentality": 1
+    },
+    "communityQuotes": [
+      "新发型看着确实精神，就是不知道 {id} 的枪法有没有跟着一起被剪掉。"
+    ]
+  },
+  {
+    "id": "meme_tactical_pause_reset",
+    "category": "esports_meme",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 2,
+    "trigger": {
+      "baseWeight": 11
+    },
+    "textTemplate": "被 {opp} 连续追分之际，{team} 紧急叫出战术暂停，教练只说了一句别想太多直接干拉，回来后 {id} 果然率队连拿关键分止血。",
+    "effects": {
+      "mentality": 2,
+      "comms": 1
+    },
+    "communityQuotes": [
+      "暂停回来什么战术都没打，纯靠 {id} 个人能力把局势救回来了。"
+    ]
+  },
+  {
+    "id": "meme_hltv_bench_rumor",
+    "category": "esports_meme",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "maxRating": 0.98,
+      "baseWeight": 10
+    },
+    "textTemplate": "社区爆料账号突然发文称 {team} 正在接触青训新星准备替代 {id}，虽然俱乐部紧急辟谣，但你深知接下来的每场比赛都是饭碗保卫战。",
+    "effects": {
+      "attitude": 6,
+      "mentality": -1
+    },
+    "communityQuotes": [
+      "无风不起浪，{id} 接下来再打不出表现怕是真的要去板凳席看饮水机了。"
+    ]
+  },
+  {
+    "id": "regional_apac_late_night_support",
+    "category": "regional",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 2,
+    "trigger": {
+      "regions": ["APAC"],
+      "baseWeight": 14
+    },
+    "textTemplate": "顶着欧洲赛场的时差与外界质疑，{id} 随 {team} 在国际赛事硬刚强敌，凌晨三点的中文直播间依旧有数万观众守在屏幕前刷屏助威。",
+    "effects": {
+      "mentality": 2,
+      "aura": 4
+    },
+    "communityQuotes": [
+      "凌晨三点半还在看 {team} 打比赛，{id} 哪怕赢下一张图都值回票价了。",
+      "亚太赛区能打出来太不容易了，希望 {id} 稳住别手软。"
+    ]
+  },
+  {
+    "id": "regional_cis_faceit_marathon",
+    "category": "regional",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "regions": ["CIS"],
+      "baseWeight": 14
+    },
+    "textTemplate": "休赛期别人都在海岛度假，{id} 却留在家里连续两周狂打高强度平台天梯，日均十余场高分局让你的首杀反应明显提速。",
+    "effects": {
+      "aim": 3,
+      "attitude": 5
+    },
+    "communityQuotes": [
+      "独联体选手的训练量是真的恐怖，{id} 这架势恨不得直接住进服务器里。"
+    ]
+  },
+  {
+    "id": "regional_eu_structured_bootcamp",
+    "category": "regional",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "regions": ["EU"],
+      "baseWeight": 14
+    },
+    "textTemplate": "{team} 在北欧开展为期两周的高标准体系化集训，从默认控图到道具协同全部拆解重练，{id} 对细节的把控显著精进。",
+    "effects": {
+      "utility": 2,
+      "sense": 2,
+      "comms": 1
+    },
+    "communityQuotes": [
+      "欧洲强队的工业化训练体系确实扎实，{team} 集训完道具配合明显丝滑了不少。"
+    ]
+  },
+  {
+    "id": "regional_am_transatlantic_grind",
+    "category": "regional",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "regions": ["AM"],
+      "baseWeight": 14
+    },
+    "textTemplate": "为了常年参加欧洲 S 级赛事，{id} 随 {team} 在跨大西洋航班与酒店之间来回奔波，长期远离家乡的漂泊感开始考验你的职业韧性。",
+    "effects": {
+      "mentality": -1,
+      "clutch": 2
+    },
+    "communityQuotes": [
+      "美洲战队常年飞欧洲打集训真的太苦了，{id} 还能稳住状态已经很敬业。"
+    ]
+  },
+  {
+    "id": "net_viral_highlight_edit",
+    "category": "internet",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 4,
+    "trigger": {
+      "baseWeight": 9
+    },
+    "textTemplate": "{id} 在 {map} 上的一段极其抽象的操作录像被网友配乐二次创作，短短两天播放破百万，连不看比赛的圈外人都刷到了你的名场面。",
+    "effects": {
+      "aura": 5
+    },
+    "communityQuotes": [
+      "这切片我一天刷了十遍，{id} 就算退役去当主播都不愁流量了。"
+    ]
+  },
+  {
+    "id": "net_postmatch_viral_quote",
+    "category": "internet",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
+    "trigger": {
+      "baseWeight": 9
+    },
+    "textTemplate": "战胜 {opp} 后接受舞台采访时，{id} 随口说出一句极富攻击性的金句，迅速被截图做成表情包传遍各大论坛。",
+    "effects": {
+      "aura": 4,
+      "mentality": 1
+    },
+    "communityQuotes": [
+      "赢了比赛怎么放狠话都帅，就怕 {id} 下次再碰到 {opp} 被人翻出回旋镖。"
+    ]
+  },
+  {
+    "id": "turn_giant_poach",
+    "category": "career_turn",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 2,
+    "trigger": {
+      "teamTiers": ["A", "B", "C"],
+      "minRating": 1.04,
+      "baseWeight": 18
+    },
+    "textTemplate": "凭借近期的持续高光，一线豪门俱乐部向 {id} 正式递来转会报价，开出更高舞台与顶薪合同，而 {team} 也希望留住你作为建队核心。",
+    "choices": [
+      {
+        "id": "accept_giant_offer",
+        "label": "接受豪门邀约，冲击顶级大赛冠军",
+        "autoWeight": 68,
+        "effects": {
+          "transferTierUp": true,
+          "mentality": 2
+        },
+        "outcomeText": "{id} 告别 {team} 踏上更高平台，迎接顶级赛场的聚光灯与更残酷的成绩审视。"
+      },
+      {
+        "id": "stay_loyal_core",
+        "label": "婉拒挖角，留在原队继续带队拼搏",
+        "autoWeight": 32,
+        "effects": {
+          "aura": 5,
+          "comms": 2
+        },
+        "outcomeText": "{id} 选择与 {team} 并肩作战，这份忠诚赢得了本土粉丝与老队友的一致敬意。"
+      }
+    ]
+  },
+  {
+    "id": "turn_cs2_transition",
+    "category": "career_turn",
+    "source": "core",
+    "cooldownPolicy": "ONCE_PER_CAREER",
+    "trigger": {
+      "minYear": 2023,
+      "maxYear": 2024,
+      "baseWeight": 30
+    },
+    "textTemplate": "Valve 正式将职业赛场切换至 CS2 与 MR12 赛制，烟雾交互、子帧机制与拉枪节奏全面重构，{id} 必须决定自己的版本转型方向。",
+    "choices": [
+      {
+        "id": "embrace_cs2_aggression",
+        "label": "彻底重构打法，拥抱 CS2 主动对枪节奏",
+        "autoWeight": 60,
+        "effects": {
+          "metaFitDelta": 15,
+          "aim": 2,
+          "utility": 1
+        },
+        "outcomeText": "{id} 放下旧版本肌肉记忆，迅速适应了 CS2 的拉枪节奏与动态烟雾博弈。"
+      },
+      {
+        "id": "keep_classic_fundamentals",
+        "label": "坚持传统控图纪律，稳步微调细节",
+        "autoWeight": 40,
+        "effects": {
+          "metaFitDelta": 5,
+          "sense": 2,
+          "clutch": 1
+        },
+        "outcomeText": "{id} 以扎实的基本功平滑过渡新版本，虽然爆发期稍慢，但下限依然牢靠。"
+      }
+    ]
+  },
+  {
+    "id": "turn_star_to_igl",
+    "category": "career_turn",
+    "source": "core",
+    "cooldownPolicy": "ONCE_PER_CAREER",
+    "trigger": {
+      "minAge": 26,
+      "isIGL": false,
+      "baseWeight": 16
+    },
+    "textTemplate": "随着年龄增长与比赛阅历积累，{team} 管理层询问 {id} 是否愿意接过队内指挥（IGL）重任。转型指挥会拖累个人数据，但能极大延长你的职业寿命。",
+    "choices": [
+      {
+        "id": "become_igl",
+        "label": "接过指挥重任，转型队内大脑",
+        "autoWeight": 42,
+        "effects": {
+          "setIGL": true,
+          "sense": 5,
+          "comms": 5
+        },
+        "outcomeText": "{id} 正式挂帅 {team} 指挥位，虽然面板数据难免牺牲，但你对赛场节奏的掌控力迈上全新台阶。"
+      },
+      {
+        "id": "stay_pure_player",
+        "label": "专注个人火力，暂不兼任指挥",
+        "autoWeight": 58,
+        "effects": {
+          "aim": 2,
+          "clutch": 1
+        },
+        "outcomeText": "{id} 拒绝分心指挥事务，继续把全部精力倾注在枪法与关键局执行上。"
+      }
+    ]
+  },
+  {
+    "id": "turn_graceful_retirement",
+    "category": "career_turn",
+    "source": "core",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 1,
+    "trigger": {
+      "minAge": 32,
+      "baseWeight": 25
+    },
+    "textTemplate": "步入职业生涯后半程的 {id} 面临去留抉择：是趁口碑尚佳体面挂鼠，还是继续留在赛场燃烧余热（即便可能面临替补或降薪风险）？",
+    "choices": [
+      {
+        "id": "retire_now",
+        "label": "体面退役，定格职业生涯高光",
+        "autoWeight": 45,
+        "effects": {
+          "retireGracefully": true
+        },
+        "outcomeText": "{id} 正式发布长文告别职业赛场，无数老对手与观众送来致敬，你的故事圆满落幕。"
+      },
+      {
+        "id": "keep_grinding",
+        "label": "拒绝挂鼠，只要还有队伍要就继续打",
+        "autoWeight": 55,
+        "effects": {
+          "mentality": 1,
+          "aura": -2
+        },
+        "outcomeText": "{id} 毫不犹豫地选择继续征战，即便外界调侃你在领 CS 养老金，你依然想亲手打完最后一张图。"
+      }
+    ],
+    "communityQuotes": [
+      "老兵不死，只是慢慢去二线队领养老金了，祝 {id} 还能打出第二春。"
+    ]
+  },
+  {
+    "id": "turn_international_language_barrier",
+    "category": "career_turn",
+    "source": "core",
+    "cooldownPolicy": "ONCE_PER_CAREER",
+    "trigger": {
+      "teamTiers": ["S", "A", "B"],
+      "baseWeight": 15
+    },
+    "textTemplate": "加盟国际纵队 {team} 后，高强度的全英文残局报点让 {id} 倍感吃力，你决定如何度过这段留洋适应期？",
+    "choices": [
+      {
+        "id": "intensive_english_study",
+        "label": "课余苦练战术英文与高频报点",
+        "autoWeight": 65,
+        "effects": {
+          "comms": 5,
+          "attitude": 4,
+          "clearLanguageBarrier": true
+        },
+        "outcomeText": "{id} 每天训练后坚持复盘英文语音录像，很快彻底打通沟通壁垒，赢得 {teammate} 与教练的高度认可。"
+      },
+      {
+        "id": "rely_on_aim_basics",
+        "label": "只记核心报点词，靠个人枪法说话",
+        "autoWeight": 35,
+        "effects": {
+          "aim": 2,
+          "comms": -2
+        },
+        "outcomeText": "{id} 依然在复杂中期转点沟通中偶有延迟，好在干脆利落的正面枪法暂时掩盖了默契短板。"
+      }
+    ]
+  }
+]

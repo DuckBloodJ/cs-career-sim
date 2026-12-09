@@ -1,0 +1,707 @@
+[
+  {
+    "id": "vitality",
+    "name": "Team Vitality",
+    "shortName": "VIT",
+    "region": "EU",
+    "countryCode": "FR",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2018, 2021],
+        "tier": "S",
+        "basePower": 86,
+        "permaban": "Ancient",
+        "strongMaps": ["Inferno", "Dust2", "Mirage"],
+        "coreRoster": ["ZywOo", "apEX", "shox", "misutaaa", "RpK"],
+        "tags": ["大黄蜂", "薯薯带队"]
+      },
+      {
+        "years": [2022, 2027],
+        "tier": "S",
+        "basePower": 93,
+        "permaban": "Ancient",
+        "strongMaps": ["Inferno", "Nuke", "Dust2", "Mirage"],
+        "coreRoster": ["ZywOo", "apEX", "flameZ", "mezii", "ropz"],
+        "tags": ["国际纵队", "S级霸主"]
+      }
+    ]
+  },
+  {
+    "id": "faze",
+    "name": "FaZe Clan",
+    "shortName": "FAZE",
+    "region": "EU",
+    "countryCode": "EU",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2016, 2021],
+        "tier": "A",
+        "basePower": 83,
+        "permaban": "Vertigo",
+        "strongMaps": ["Mirage", "Inferno", "Overpass"],
+        "coreRoster": ["karrigan", "rain", "NiKo", "olofmeister", "GuardiaN"],
+        "tags": ["银河战舰", "速效救心丸"]
+      },
+      {
+        "years": [2022, 2027],
+        "tier": "S",
+        "basePower": 89,
+        "permaban": "Vertigo",
+        "strongMaps": ["Nuke", "Ancient", "Mirage", "Inferno"],
+        "coreRoster": ["karrigan", "rain", "broky", "frozen", "EliGE"],
+        "tags": ["速效救心丸", "翻盘大队", "大满贯"]
+      }
+    ]
+  },
+  {
+    "id": "g2",
+    "name": "G2 Esports",
+    "shortName": "G2",
+    "region": "EU",
+    "countryCode": "EU",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2016, 2020],
+        "tier": "A",
+        "basePower": 80,
+        "permaban": "Overpass",
+        "strongMaps": ["Dust2", "Inferno", "Mirage"],
+        "coreRoster": ["kennyS", "shox", "huNter-", "nexa", "JaCkz"],
+        "tags": ["法式整活", "喜剧人"]
+      },
+      {
+        "years": [2021, 2027],
+        "tier": "S",
+        "basePower": 88,
+        "permaban": "Vertigo",
+        "strongMaps": ["Inferno", "Mirage", "Ancient", "Dust2"],
+        "coreRoster": ["NiKo", "huNter-", "m0NESY", "malbsMd", "Snax"],
+        "tags": ["武士军团", "喜剧豪门"]
+      }
+    ]
+  },
+  {
+    "id": "navi",
+    "name": "Natus Vincere",
+    "shortName": "NAVI",
+    "region": "EU",
+    "countryCode": "UA",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2014, 2020],
+        "tier": "S",
+        "basePower": 85,
+        "permaban": "Vertigo",
+        "strongMaps": ["Mirage", "Train", "Nuke", "Overpass"],
+        "coreRoster": ["s1mple", "electronic", "Zeus", "flamie", "Edward"],
+        "tags": ["天生赢家", "森破时代"]
+      },
+      {
+        "years": [2021, 2022],
+        "tier": "S",
+        "basePower": 94,
+        "permaban": "Vertigo",
+        "strongMaps": ["Nuke", "Mirage", "Inferno", "Dust2"],
+        "coreRoster": ["s1mple", "electronic", "b1t", "Boombl4", "Perfecto"],
+        "tags": ["大满贯", "零败 Major"]
+      },
+      {
+        "years": [2023, 2027],
+        "tier": "S",
+        "basePower": 90,
+        "permaban": "Vertigo",
+        "strongMaps": ["Mirage", "Ancient", "Nuke", "Dust2"],
+        "coreRoster": ["Aleksib", "b1t", "jL", "iM", "w0nderful"],
+        "tags": ["体系铁军", "国际纵队"]
+      }
+    ]
+  },
+  {
+    "id": "astralis",
+    "name": "Astralis",
+    "shortName": "AST",
+    "region": "EU",
+    "countryCode": "DK",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2016, 2020],
+        "tier": "S",
+        "basePower": 95,
+        "permaban": "Mirage",
+        "strongMaps": ["Nuke", "Inferno", "Overpass", "Train"],
+        "coreRoster": ["device", "gla1ve", "dupreeh", "Xyp9x", "Magisk"],
+        "tags": ["丹麦王朝", "道具教科书"]
+      },
+      {
+        "years": [2021, 2027],
+        "tier": "A",
+        "basePower": 78,
+        "permaban": "Anubis",
+        "strongMaps": ["Ancient", "Nuke", "Inferno"],
+        "coreRoster": ["device", "stavn", "jabbi", "cadiaN", "Staehr"],
+        "tags": ["丹麦传统豪门"]
+      }
+    ]
+  },
+  {
+    "id": "fnatic",
+    "name": "Fnatic",
+    "shortName": "FNC",
+    "region": "EU",
+    "countryCode": "SE",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2016],
+        "tier": "S",
+        "basePower": 92,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Cobblestone", "Mirage", "Overpass"],
+        "coreRoster": ["olofmeister", "JW", "flusha", "KRIMZ", "pronax"],
+        "tags": ["宇宙队", "瑞典黄金时代"]
+      },
+      {
+        "years": [2017, 2027],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Mirage", "Ancient"],
+        "coreRoster": ["KRIMZ", "blameF", "MATYS", "nawwk", "bodyy"],
+        "tags": ["老牌劲旅"]
+      }
+    ]
+  },
+  {
+    "id": "nip",
+    "name": "Ninjas in Pyjamas",
+    "shortName": "NIP",
+    "region": "EU",
+    "countryCode": "SE",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2016],
+        "tier": "S",
+        "basePower": 86,
+        "permaban": "Mirage",
+        "strongMaps": ["Cobblestone", "Cache", "Inferno", "Train"],
+        "coreRoster": ["GeT_RiGhT", "f0rest", "friberg", "Xizt", "pyth"],
+        "tags": ["睡衣忍者", "八十七连胜余晖"]
+      },
+      {
+        "years": [2017, 2027],
+        "tier": "B",
+        "basePower": 72,
+        "permaban": "Dust2",
+        "strongMaps": ["Ancient", "Nuke", "Inferno"],
+        "coreRoster": ["REZ", "r1nkle", "isak", "MisteM", "jocab"],
+        "tags": ["瑞典老牌"]
+      }
+    ]
+  },
+  {
+    "id": "mouz",
+    "name": "MOUZ",
+    "shortName": "MOUZ",
+    "region": "EU",
+    "countryCode": "EU",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2014, 2022],
+        "tier": "A",
+        "basePower": 79,
+        "permaban": "Overpass",
+        "strongMaps": ["Mirage", "Nuke", "Inferno"],
+        "coreRoster": ["ropz", "karrigan", "chrisJ", "frozen", "woxic"],
+        "tags": ["兵工厂", "青训天花板"]
+      },
+      {
+        "years": [2023, 2027],
+        "tier": "S",
+        "basePower": 89,
+        "permaban": "Anubis",
+        "strongMaps": ["Nuke", "Mirage", "Ancient", "Inferno"],
+        "coreRoster": ["siuhy", "torzsi", "Jimpphat", "xertioN", "Brollan"],
+        "tags": ["青年近卫军", "兵工厂"]
+      }
+    ]
+  },
+  {
+    "id": "falcons",
+    "name": "Team Falcons",
+    "shortName": "FLC",
+    "region": "EU",
+    "countryCode": "EU",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2024, 2027],
+        "tier": "S",
+        "basePower": 87,
+        "permaban": "Anubis",
+        "strongMaps": ["Dust2", "Mirage", "Ancient", "Nuke"],
+        "coreRoster": ["NiKo", "m0NESY", "Magisk", "kyxsan", "TeSeS"],
+        "tags": ["金元银河战舰", "流量中心"]
+      }
+    ]
+  },
+  {
+    "id": "heroic",
+    "name": "HEROIC",
+    "shortName": "HERO",
+    "region": "EU",
+    "countryCode": "DK",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2020, 2027],
+        "tier": "A",
+        "basePower": 82,
+        "permaban": "Inferno",
+        "strongMaps": ["Nuke", "Mirage", "Ancient"],
+        "coreRoster": ["cadiaN", "stavn", "TeSeS", "sjuush", "jabbi"],
+        "tags": ["高压体系", "硬骨头"]
+      }
+    ]
+  },
+  {
+    "id": "mouz_nxt",
+    "name": "MOUZ NXT",
+    "shortName": "MNXT",
+    "region": "EU",
+    "countryCode": "EU",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2021, 2027],
+        "tier": "C",
+        "basePower": 64,
+        "permaban": "Anubis",
+        "strongMaps": ["Mirage", "Vertigo", "Nuke"],
+        "coreRoster": ["PR", "xelex", "Burmylov", "Neityu", "sirah"],
+        "tags": ["青训摇篮"]
+      }
+    ]
+  },
+  {
+    "id": "eu_open_mix",
+    "name": "EU Open Mix",
+    "shortName": "EUMX",
+    "region": "EU",
+    "countryCode": "DE",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2014, 2027],
+        "tier": "C",
+        "basePower": 58,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno"],
+        "coreRoster": ["k1to", "syrsoN", "faveN", "tabseN", "tiziaN"],
+        "tags": ["欧洲公开赛草根"]
+      }
+    ]
+  },
+  {
+    "id": "spirit",
+    "name": "Team Spirit",
+    "shortName": "TS",
+    "region": "CIS",
+    "countryCode": "RU",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2018, 2023],
+        "tier": "A",
+        "basePower": 79,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Dust2", "Nuke"],
+        "coreRoster": ["chopper", "magixx", "degster", "sdy", "Patsi"],
+        "tags": ["绿龙潜伏期"]
+      },
+      {
+        "years": [2024, 2027],
+        "tier": "S",
+        "basePower": 93,
+        "permaban": "Inferno",
+        "strongMaps": ["Dust2", "Mirage", "Nuke", "Anubis"],
+        "coreRoster": ["donk", "sh1ro", "chopper", "magixx", "zont1x"],
+        "tags": ["绿龙王朝", "天才降临"]
+      }
+    ]
+  },
+  {
+    "id": "virtus_pro",
+    "name": "Virtus.pro",
+    "shortName": "VP",
+    "region": "CIS",
+    "countryCode": "RU",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2020, 2027],
+        "tier": "A",
+        "basePower": 83,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Dust2", "Mirage", "Ancient"],
+        "coreRoster": ["Jame", "FL1T", "fame", "electroNic", "n0rb3r7"],
+        "tags": ["保枪哲学", "大熊慢打"]
+      }
+    ]
+  },
+  {
+    "id": "gambit",
+    "name": "Gambit Esports",
+    "shortName": "GMB",
+    "region": "CIS",
+    "countryCode": "RU",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2016, 2018],
+        "tier": "A",
+        "basePower": 82,
+        "permaban": "Nuke",
+        "strongMaps": ["Train", "Overpass", "Cobblestone"],
+        "coreRoster": ["Zeus", "HObbit", "AdreN", "Dosia", "mou"],
+        "tags": ["克拉科夫奇迹"]
+      },
+      {
+        "years": [2020, 2022],
+        "tier": "S",
+        "basePower": 89,
+        "permaban": "Nuke",
+        "strongMaps": ["Vertigo", "Overpass", "Mirage", "Ancient"],
+        "coreRoster": ["sh1ro", "Ax1Le", "HObbit", "nafany", "interz"],
+        "tags": ["线上红星", "独联体青年军"]
+      }
+    ]
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora Gaming",
+    "shortName": "AUR",
+    "region": "CIS",
+    "countryCode": "RU",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2022, 2027],
+        "tier": "B",
+        "basePower": 72,
+        "permaban": "Vertigo",
+        "strongMaps": ["Mirage", "Anubis", "Nuke"],
+        "coreRoster": ["KENSI", "Norwi", "deko", "Lack1", "r3salt"],
+        "tags": ["独联体二线劲旅"]
+      }
+    ]
+  },
+  {
+    "id": "spirit_academy",
+    "name": "Team Spirit Academy",
+    "shortName": "TSA",
+    "region": "CIS",
+    "countryCode": "RU",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2021, 2027],
+        "tier": "C",
+        "basePower": 63,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Dust2", "Anubis"],
+        "coreRoster": ["kyousuke", "SyoN", "alkarenn", "robo", "mokuj1n"],
+        "tags": ["独联体枪男流水线"]
+      }
+    ]
+  },
+  {
+    "id": "cis_mix",
+    "name": "CIS Tier-3 Mix",
+    "shortName": "CISM",
+    "region": "CIS",
+    "countryCode": "KZ",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2027],
+        "tier": "C",
+        "basePower": 57,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Dust2"],
+        "coreRoster": ["qikert", "buster", "KrizzeN", "dimasick", "fitch"],
+        "tags": ["独联体预选赛奇兵"]
+      }
+    ]
+  },
+  {
+    "id": "the_mongolz",
+    "name": "The MongolZ",
+    "shortName": "MGLZ",
+    "region": "APAC",
+    "countryCode": "MN",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2016, 2022],
+        "tier": "B",
+        "basePower": 69,
+        "permaban": "Vertigo",
+        "strongMaps": ["Mirage", "Inferno", "Dust2"],
+        "coreRoster": ["Machinegun", "zilkenberg", "Tsogoo", "ncl", "maaRaa"],
+        "tags": ["草原铁骑"]
+      },
+      {
+        "years": [2023, 2027],
+        "tier": "S",
+        "basePower": 86,
+        "permaban": "Vertigo",
+        "strongMaps": ["Mirage", "Ancient", "Inferno", "Anubis"],
+        "coreRoster": ["bLitz", "Techno", "Senzu", "910", "mzinho"],
+        "tags": ["亚洲之光", "草原钢枪"]
+      }
+    ]
+  },
+  {
+    "id": "tyloo",
+    "name": "TYLOO",
+    "shortName": "TYL",
+    "region": "APAC",
+    "countryCode": "CN",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2020],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno", "Cache"],
+        "coreRoster": ["BnTeT", "somebody", "Summer", "captainMo", "DD"],
+        "tags": ["天禄信仰", "马尔默奇迹"]
+      },
+      {
+        "years": [2021, 2027],
+        "tier": "B",
+        "basePower": 74,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Mirage", "Ancient"],
+        "coreRoster": ["JamYoung", "Mercury", "Jee", "Moseyuh", "Attacker"],
+        "tags": ["CNCS 旗帜"]
+      }
+    ]
+  },
+  {
+    "id": "lynn_vision",
+    "name": "Lynn Vision Gaming",
+    "shortName": "LVG",
+    "region": "APAC",
+    "countryCode": "CN",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2020, 2027],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Mirage",
+        "strongMaps": ["Anubis", "Nuke", "Dust2"],
+        "coreRoster": ["Westmelon", "z4kr", "Starry", "EmiliaQAQ", "C4LLM3SU3"],
+        "tags": ["贴纸圆梦", "CNCS 新锐"]
+      }
+    ]
+  },
+  {
+    "id": "rare_atom",
+    "name": "Rare Atom",
+    "shortName": "RA",
+    "region": "APAC",
+    "countryCode": "CN",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2022, 2027],
+        "tier": "B",
+        "basePower": 70,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Ancient", "Mirage"],
+        "coreRoster": ["somebody", "Summer", "kaze", "ChildKing", "L1haNg"],
+        "tags": ["亚洲区常客"]
+      }
+    ]
+  },
+  {
+    "id": "flyquest",
+    "name": "FlyQuest",
+    "shortName": "FQ",
+    "region": "APAC",
+    "countryCode": "AU",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2018, 2027],
+        "tier": "B",
+        "basePower": 72,
+        "permaban": "Mirage",
+        "strongMaps": ["Inferno", "Ancient", "Vertigo"],
+        "coreRoster": ["dexter", "INS", "Liazz", "aliStair", "Vexite"],
+        "tags": ["澳洲袋鼠", "YTB"]
+      }
+    ]
+  },
+  {
+    "id": "cn_youth",
+    "name": "CN 城市青训营",
+    "shortName": "CNY",
+    "region": "APAC",
+    "countryCode": "CN",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2027],
+        "tier": "C",
+        "basePower": 56,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno"],
+        "coreRoster": ["B1NGO", "xiaosaGe", "AE", "advent", "aristo"],
+        "tags": ["网吧联赛起步", "亚洲新秀"]
+      }
+    ]
+  },
+  {
+    "id": "liquid",
+    "name": "Team Liquid",
+    "shortName": "TL",
+    "region": "AM",
+    "countryCode": "US",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2016, 2020],
+        "tier": "S",
+        "basePower": 90,
+        "permaban": "Train",
+        "strongMaps": ["Mirage", "Inferno", "Overpass", "Dust2"],
+        "coreRoster": ["EliGE", "Twistzz", "NAF", "Stewie2K", "nitr0"],
+        "tags": ["北美大满贯", "63天传奇"]
+      },
+      {
+        "years": [2021, 2027],
+        "tier": "A",
+        "basePower": 82,
+        "permaban": "Vertigo",
+        "strongMaps": ["Anubis", "Ancient", "Mirage"],
+        "coreRoster": ["Twistzz", "NAF", "YEKINDAR", "ultimate", "jks"],
+        "tags": ["液体豪门", "国际混编"]
+      }
+    ]
+  },
+  {
+    "id": "furia",
+    "name": "FURIA Esports",
+    "shortName": "FUR",
+    "region": "AM",
+    "countryCode": "BR",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2019, 2027],
+        "tier": "A",
+        "basePower": 81,
+        "permaban": "Anubis",
+        "strongMaps": ["Nuke", "Inferno", "Mirage", "Vertigo"],
+        "coreRoster": ["KSCERATO", "yuurih", "FalleN", "chelo", "skullz"],
+        "tags": ["巴西黑豹", "狂野前压"]
+      }
+    ]
+  },
+  {
+    "id": "cloud9",
+    "name": "Cloud9",
+    "shortName": "C9",
+    "region": "AM",
+    "countryCode": "US",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2018],
+        "tier": "S",
+        "basePower": 84,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno", "Overpass"],
+        "coreRoster": ["Stewie2K", "autimatic", "Skadoodle", "tarik", "RUSH"],
+        "tags": ["波士顿奇迹", "北美之光"]
+      },
+      {
+        "years": [2019, 2025],
+        "tier": "A",
+        "basePower": 77,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Ancient", "Anubis"],
+        "coreRoster": ["Boombl4", "Ax1Le", "HeavyGod", "ICY", "interz"],
+        "tags": ["北美老牌"]
+      }
+    ]
+  },
+  {
+    "id": "sk_mibr",
+    "name": "SK Gaming",
+    "shortName": "SK",
+    "region": "AM",
+    "countryCode": "BR",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2015, 2018],
+        "tier": "S",
+        "basePower": 92,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Train", "Overpass", "Cobblestone"],
+        "coreRoster": ["FalleN", "coldzera", "fer", "TACO", "fnx"],
+        "tags": ["巴西王朝", "冷神跳狙"]
+      }
+    ]
+  },
+  {
+    "id": "complexity",
+    "name": "Complexity Gaming",
+    "shortName": "COL",
+    "region": "AM",
+    "countryCode": "US",
+    "isInternational": true,
+    "snapshots": [
+      {
+        "years": [2018, 2027],
+        "tier": "A",
+        "basePower": 77,
+        "permaban": "Mirage",
+        "strongMaps": ["Anubis", "Vertigo", "Overpass"],
+        "coreRoster": ["JT", "EliGE", "Grim", "floppy", "hallzerk"],
+        "tags": ["北美常青树"]
+      }
+    ]
+  },
+  {
+    "id": "am_challengers",
+    "name": "Americas Challenger Mix",
+    "shortName": "AMCH",
+    "region": "AM",
+    "countryCode": "BR",
+    "isInternational": false,
+    "snapshots": [
+      {
+        "years": [2014, 2027],
+        "tier": "C",
+        "basePower": 57,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno"],
+        "coreRoster": ["insani", "brnz4n", "exit", "drop", "saffee"],
+        "tags": ["美洲次级联赛"]
+      }
+    ]
+  }
+]
