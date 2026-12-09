@@ -6,6 +6,7 @@ import {
   EVENTS,
   HIDDEN_TRAIT_THRESHOLDS,
   IGL_MODIFIER,
+  NARRATIVE_TEMPLATES,
   REGIONS,
   ROLES_DATA,
   TALENTS,
@@ -98,6 +99,7 @@ describe('L2 global uniqueness and zero-emoji guardrails', () => {
       achievements: ACHIEVEMENTS,
       teams: TEAMS,
       events: EVENTS,
+      narrative: NARRATIVE_TEMPLATES,
     });
 
     const offending = allStrings.filter((text) => EMOJI_PATTERN.test(text));
@@ -379,5 +381,17 @@ describe('events.json validation', () => {
     expect((categoryCounts.regional ?? 0) / memeTotal).toBeCloseTo(0.2, 2);
     expect((categoryCounts.internet ?? 0) / memeTotal).toBeCloseTo(0.1, 2);
     expect(categoryCounts.career_turn ?? 0).toBeGreaterThanOrEqual(4);
+
+    // Validate all narrative.json templates only use whitelisted placeholders
+    for (const text of collectStrings(NARRATIVE_TEMPLATES)) {
+      const matches = text.matchAll(/\{([^}]+)\}/g);
+      for (const match of matches) {
+        const token = match[1]!;
+        expect(
+          ALLOWED_PLACEHOLDERS.has(token),
+          `Disallowed placeholder "{${token}}" in narrative.json`,
+        ).toBe(true);
+      }
+    }
   });
 });

@@ -189,3 +189,4 @@ export interface AchievementConfig {
 }
 
 export * from './engine';
+export * from './narrative';

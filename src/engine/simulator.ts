@@ -54,6 +54,7 @@ import {
   simulateLOD3Prelims,
   stepFinalMatch,
 } from './matchEngine';
+import { computeEventEffectiveWeight, isEventBlockedByCooldown } from './narrative';
 import { type Rng, createStatefulRng, weightedPick } from './prng';
 import {
   RATING_MAX,
@@ -577,14 +578,14 @@ function isEventEligible(
     }
   }
 
-  if (event.cooldownPolicy === 'ONCE_PER_CAREER' && state.triggeredEventIds.includes(event.id)) {
+  if (
+    isEventBlockedByCooldown(event, {
+      currentYear: state.currentDate.year,
+      triggeredEventIds: state.triggeredEventIds,
+      eventLastTriggeredYear: state.eventLastTriggeredYear,
+    })
+  ) {
     return false;
-  }
-  if (event.cooldownPolicy === 'COOLDOWN_YEARS' && event.cooldownYears) {
-    const lastYear = state.eventLastTriggeredYear[event.id];
-    if (lastYear !== undefined && state.currentDate.year - lastYear < event.cooldownYears) {
-      return false;
-    }
   }
 
   if (event.choices && event.choices.length > 0 && state.careerDecisionsCount >= MAX_CAREER_EVENT_DECISIONS) {
@@ -744,6 +745,7 @@ function rollGapEventsForJump(
   era: EraYearConfig,
   targetDate: SimDate,
   tournamentParticipants: readonly string[],
+  localHistoryCounts: Readonly<Record<string, number>> | undefined,
   rng: Rng,
 ): { state: CareerState; gapEvents: GapEventLog[]; pausedDecision: PendingCareerDecision | null } {
   const desiredCount = weightedPick(
@@ -767,7 +769,10 @@ function rollGapEventsForJump(
     if (eligible.length === 0) break;
 
     const picked = weightedPick(
-      eligible.map((ev) => ({ item: ev, weight: ev.trigger.baseWeight })),
+      eligible.map((ev) => ({
+        item: ev,
+        weight: computeEventEffectiveWeight(ev, localHistoryCounts),
+      })),
       rng,
     );
 
@@ -1540,7 +1545,14 @@ export function stepCareer(
   );
   const gapRoll = alreadyRolledForTarget
     ? { state: inputState, gapEvents: [] as GapEventLog[], pausedDecision: null }
-    : rollGapEventsForJump(inputState, currentEra, targetDate, tournament.participants, rng);
+    : rollGapEventsForJump(
+        inputState,
+        currentEra,
+        targetDate,
+        tournament.participants,
+        stepInput.localHistoryCounts,
+        rng,
+      );
   let resolvedGapEvents = gapRoll.gapEvents;
   let workingState: CareerState = { ...gapRoll.state };
 

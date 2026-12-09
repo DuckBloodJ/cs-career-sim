@@ -57,7 +57,15 @@ function runFullDestinyCareer(seed: number, overrides: Partial<Parameters<typeof
 
 describe('engine architectural redlines', () => {
   it('contains zero React, DOM, localStorage, or Math.random usage in src/engine modules', () => {
-    const engineFiles = ['prng.ts', 'ratingEngine.ts', 'matchEngine.ts', 'simulator.ts', 'index.ts'];
+    const engineFiles = [
+      'prng.ts',
+      'ratingEngine.ts',
+      'matchEngine.ts',
+      'simulator.ts',
+      'narrative.ts',
+      'hltvEngine.ts',
+      'index.ts',
+    ];
     const forbidden = [
       /from\s+['"]react['"]/,
       /\bwindow\b/,
