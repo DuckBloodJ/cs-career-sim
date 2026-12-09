@@ -34,6 +34,10 @@
   /* Strict sharp geometry */
   --radius-sharp: 0px;
   --radius-sm: 2px;
+
+  /* Custom easing curves (emil-design-eng) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme {
@@ -52,6 +56,12 @@
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 56px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html,
   body {
     background-color: var(--bg-base);
@@ -60,10 +70,53 @@
       'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
     font-size: var(--text-base);
     line-height: 1.5;
+    overflow-x: clip;
   }
 
   * {
     border-color: var(--border-subtle);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  label:has(input:not(:disabled)),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+
+  select {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }
 
