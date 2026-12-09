@@ -187,3 +187,5 @@ export interface AchievementConfig {
   scope: AchievementScope;
   exclusiveGroup?: string;
 }
+
+export * from './engine';
