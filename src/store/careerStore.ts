@@ -182,6 +182,53 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
       const newLogs: CareerLogEntry[] = [];
       const touchedYears: number[] = [result.state.currentDate.year];
 
+      if (result.resolvedDecision?.kind === 'transfer') {
+        const nextTeam = getTeamById(result.state.currentTeamId);
+        const stayed = result.state.currentTeamId === current.career.currentTeamId;
+        const newlyBenched = result.state.benched && !current.career.benched;
+        touchedYears.push(result.state.currentDate.year);
+        newLogs.push({
+          id: nextId(),
+          year: result.state.currentDate.year,
+          date: result.state.currentDate,
+          kind: 'gap_event',
+          severity: newlyBenched ? 'negative' : 'event',
+          title: newlyBenched
+            ? `阵容变动 - ${nextTeam.name} 下放替补`
+            : stayed
+              ? `休赛期续约 - ${nextTeam.name}`
+              : `休赛期转会 - 加盟 ${nextTeam.name}`,
+          body: newlyBenched
+            ? `${result.state.player.id} 留队后因近期状态起伏被暂时移出主力阵容，进入替补席等待机会。`
+            : stayed
+              ? `${result.state.player.id} 与 ${nextTeam.name} 完成续约，继续以核心身份出战新赛季。`
+              : `${result.state.player.id} 正式完成转会，身披 ${nextTeam.name} 战袍开启全新赛季。`,
+          quotes: [],
+        });
+      } else if (
+        result.resolvedDecision?.kind === 'retirement' &&
+        result.resolvedDecision.choiceId === 'keep_grinding'
+      ) {
+        const nextTeam = getTeamById(result.state.currentTeamId);
+        const transferred = result.state.currentTeamId !== current.career.currentTeamId;
+        const newlyBenched = result.state.benched && !current.career.benched;
+        touchedYears.push(result.state.currentDate.year);
+        newLogs.push({
+          id: nextId(),
+          year: result.state.currentDate.year,
+          date: result.state.currentDate,
+          kind: 'gap_event',
+          severity: newlyBenched ? 'negative' : 'event',
+          title: newlyBenched ? '老兵坚守 - 进入替补席' : '老兵坚守 - 继续征战',
+          body: transferred
+            ? `${result.state.player.id} 拒绝挂鼠退役，休赛期转投 ${nextTeam.name} 继续燃烧职业余热。`
+            : newlyBenched
+              ? `${result.state.player.id} 坚持不退役，但在 ${nextTeam.name} 已被下放至替补席。`
+              : `${result.state.player.id} 拒绝体面退役，选择继续留在赛场征战 ${result.state.currentDate.year} 赛季。`,
+          quotes: [],
+        });
+      }
+
       for (const gap of result.gapEvents) {
         const rendered = renderGapEventNarrative(
           gap,
@@ -262,6 +309,28 @@ export function createCareerStore(metaStore: MetaStore = useMetaStore) {
             rating: annual.avgT1Rating,
             quotes: [],
           });
+        }
+
+        if (result.state.status === 'active') {
+          const teamChanged = result.state.currentTeamId !== current.career.currentTeamId;
+          const newlyBenched = result.state.benched && !current.career.benched;
+          if (teamChanged || newlyBenched) {
+            const nextTeam = getTeamById(result.state.currentTeamId);
+            newLogs.push({
+              id: nextId(),
+              year: annual.year,
+              date: { year: annual.year, month: 12, period: 'late' },
+              kind: 'gap_event',
+              severity: newlyBenched ? 'negative' : 'event',
+              title: newlyBenched
+                ? `休赛期变动 - ${nextTeam.name} 下放替补`
+                : `休赛期转会 - 加盟 ${nextTeam.name}`,
+              body: newlyBenched
+                ? `${result.state.player.id} 在休赛期评估后被 ${nextTeam.name} 移出首发阵容，暂时转入替补席。`
+                : `${result.state.player.id} 离开 ${team.name}，休赛期正式签约加盟 ${nextTeam.name} 备战 ${result.state.currentDate.year} 赛季。`,
+              quotes: [],
+            });
+          }
         }
       }
 
