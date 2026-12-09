@@ -98,6 +98,9 @@ describe('FinalMatchView: BO3 / BO5 Broadcast HUD & skewed parallelogram series 
       <BroadcastHud session={bo3.session} skipAnimations={false} />,
     );
     expect(bo3InitialHtml).toContain('skewX(-20deg)');
+    expect(bo3InitialHtml).toContain(`data-team-logo="${bo3.session.teamAId}"`);
+    expect(bo3InitialHtml).toContain(`data-team-logo="${bo3.session.teamBId}"`);
+    expect(bo3InitialHtml).toContain('data-country-flag="');
     expect(countPips(bo3InitialHtml, 'teamA')).toEqual({ total: 2, lit: 0 });
     expect(countPips(bo3InitialHtml, 'teamB')).toEqual({ total: 2, lit: 0 });
 
@@ -270,6 +273,10 @@ describe('FinalMatchView: 5+5 10-player scoreboard & All maps / per-map tab swit
     const allTeamBRows = extractRowsForTeam(allHtml, 'teamB');
     expect(allTeamARows).toHaveLength(5);
     expect(allTeamBRows).toHaveLength(5);
+    expect(allHtml).toContain(`data-team-logo="${completed.teamAId}"`);
+    expect(allHtml).toContain(`data-team-logo="${completed.teamBId}"`);
+    expect(allTeamARows.every((row) => row.includes('data-country-flag="'))).toBe(true);
+    expect(allTeamBRows.every((row) => row.includes('data-country-flag="'))).toBe(true);
 
     const playerRowAll = allTeamARows.find((row) => row.includes('data-is-player="true"'));
     expect(playerRowAll).toBeDefined();

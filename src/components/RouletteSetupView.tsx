@@ -4,7 +4,9 @@ import { CT_ROLES, T_ROLES } from '../data';
 import { useCareerStore } from '../store';
 import type { TalentConfig } from '../types';
 import { playLaunchConfirm, playMechanicalTick, playReelLock } from '../utils/sound';
+import { CountryFlag } from './CountryFlag';
 import { MechanicalReelTrack, type ReelPhase } from './MechanicalReel';
+import { TeamLogo } from './TeamLogo';
 import {
   ATTRIBUTE_META,
   GAME_VERSION_LABELS,
@@ -261,12 +263,7 @@ export function RouletteSetupView({
             {/* Player Summary Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--accent-gold)] bg-[var(--bg-panel)] px-4 py-3">
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                <span
-                  translate="no"
-                  className="font-num border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]"
-                >
-                  {preview.player.countryCode}
-                </span>
+                <CountryFlag code={preview.player.countryCode} size="md" label={preview.countryName} />
                 <span className="text-[20px] font-bold text-[var(--text-primary)]">
                   {preview.player.id}
                 </span>
@@ -279,8 +276,14 @@ export function RouletteSetupView({
                 <span className="font-num border border-[var(--accent-gold)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-gold)]">
                   {preview.player.debutYear} {GAME_VERSION_LABELS[preview.gameVersion]}
                 </span>
-                <span className="border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[12px] font-semibold text-[var(--text-primary)]">
-                  {preview.teamName}
+                <span className="inline-flex items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[12px] font-semibold text-[var(--text-primary)]">
+                  <TeamLogo
+                    teamId={preview.teamId}
+                    shortName={preview.teamShortName}
+                    teamName={preview.teamName}
+                    size="xs"
+                  />
+                  <span>{preview.teamName}</span>
                 </span>
                 <span className="border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
                   {INVITE_RULE_LABELS[preview.inviteRule]}

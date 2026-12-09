@@ -66,18 +66,22 @@ afterEach(() => {
 });
 
 describe('Top20PosterModal: black-gold editorial poster completeness', () => {
-  it('renders player ID, [CC], MVP/EVP awards, 1ST/2ND/3RD podiums, all 7 personal stats with AVERAGE line, notable stats, and #RANK with zero portrait img', () => {
+  it('renders player ID, SVG CountryFlag, gold PlayerSilhouette, TeamLogo, MVP/EVP awards, 1ST/2ND/3RD podiums, all 7 personal stats with AVERAGE line, notable stats, and #RANK with zero img tags', () => {
     const html = renderToStaticMarkup(
       <Top20PosterModal poster={SAMPLE_POSTER} onDismiss={() => {}} />,
     );
 
-    // No portrait image tag in the black-gold no-photo poster
+    // No <img> tag in the black-gold vector poster (keeps PNG export synchronous & photo-free)
     expect(html).not.toContain('<img');
 
-    // Header masthead & watermark
+    // Header masthead, vector flag, team logo, editorial silhouette & watermark
     expect(html).toContain('HLTV TOP 20 PLAYERS OF 2026');
     expect(html).toContain('donkClone');
-    expect(html).toContain('[RU]');
+    expect(html).toContain('data-country-flag="RU"');
+    expect(html).not.toContain('[RU]');
+    expect(html).toContain('data-team-logo="spirit"');
+    expect(html).toContain('data-testid="poster-player-silhouette"');
+    expect(html).toContain('data-silhouette-variant="gold"');
     expect(html).toContain('Danil Test');
     expect(html).toContain('Team Spirit');
     expect(html).toContain('TS');

@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import type { FinalMatchSession } from '../../types';
 import { getRatingColorClass } from '../CareerView/careerHelpers';
+import { CountryFlag } from '../CountryFlag';
+import { TeamLogo } from '../TeamLogo';
 import {
   type ScoreboardDisplayRow,
   type ScoreboardTabKey,
@@ -20,6 +22,8 @@ interface ScoreboardTableProps {
 
 interface TeamTableBlockProps {
   side: 'teamA' | 'teamB';
+  teamId: string;
+  teamShortName: string;
   teamName: string;
   countryCode: string;
   scoreLabel: string;
@@ -32,6 +36,8 @@ interface TeamTableBlockProps {
 
 function TeamTableBlock({
   side,
+  teamId,
+  teamShortName,
   teamName,
   countryCode,
   scoreLabel,
@@ -48,12 +54,8 @@ function TeamTableBlock({
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span
-            translate="no"
-            className="font-num shrink-0 border border-[var(--border-strong)] bg-[var(--bg-base)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--text-primary)]"
-          >
-            {countryCode}
-          </span>
+          <TeamLogo teamId={teamId} shortName={teamShortName} teamName={teamName} size="sm" />
+          <CountryFlag code={countryCode} size="xs" />
           <h3 className={`truncate text-[13px] font-semibold ${accentHeaderClass}`}>{teamName}</h3>
         </div>
         <span className="font-num shrink-0 text-[13px] font-bold text-[var(--text-primary)]">
@@ -108,12 +110,7 @@ function TeamTableBlock({
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        translate="no"
-                        className="font-num shrink-0 border border-[var(--border-strong)] bg-[var(--bg-panel)] px-1 py-0.5 text-[11px] leading-none text-[var(--text-secondary)]"
-                      >
-                        {row.countryCode}
-                      </span>
+                      <CountryFlag code={row.countryCode} size="xs" />
                       <span
                         className={`truncate font-medium ${
                           row.isPlayer ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-primary)]'
@@ -295,6 +292,8 @@ export function ScoreboardTable({
       >
         <TeamTableBlock
           side="teamA"
+          teamId={session.teamAId}
+          teamShortName={teamAMeta.shortName}
           teamName={session.teamAName}
           countryCode={teamAMeta.countryCode}
           scoreLabel={dataset.scoreLabelA}
@@ -307,6 +306,8 @@ export function ScoreboardTable({
 
         <TeamTableBlock
           side="teamB"
+          teamId={session.teamBId}
+          teamShortName={teamBMeta.shortName}
           teamName={session.teamBName}
           countryCode={teamBMeta.countryCode}
           scoreLabel={dataset.scoreLabelB}

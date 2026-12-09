@@ -126,7 +126,11 @@ describe('SummaryView: conventional retirement vs 2027 timeline-cap ending state
     expect(html).toContain('data-ending-type="graceful_retirement"');
     expect(html).toContain('体面挂鼠退役');
     expect(html).toContain('vetLegend');
-    expect(html).toContain('[UA]');
+    expect(html).toContain('data-country-flag="UA"');
+    expect(html).not.toContain('[UA]');
+    expect(html).toContain('data-team-logo="navi"');
+    expect(html).toContain('data-team-logo="vitality"');
+    expect(html).not.toContain('<img');
     expect(html).toContain('data-testid="summary-career-seal"');
     expect(html).toContain(careerStore.getState().summary!.seal);
     expect(html).toContain('data-testid="summary-team-timeline"');

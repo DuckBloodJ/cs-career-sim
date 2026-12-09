@@ -1,5 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { FinalMatchSession } from '../../types';
+import { CountryFlag } from '../CountryFlag';
+import { TeamLogo } from '../TeamLogo';
 import {
   buildBroadcastDisplay,
   getSeriesPipCount,
@@ -138,12 +140,13 @@ export function BroadcastHud({ session, skipAnimations }: BroadcastHudProps) {
         {/* Left Team (Player Side) */}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span
-              translate="no"
-              className="font-num shrink-0 border border-[var(--border-strong)] bg-[var(--bg-base)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--text-primary)]"
-            >
-              {teamAMeta.countryCode}
-            </span>
+            <TeamLogo
+              teamId={session.teamAId}
+              shortName={teamAMeta.shortName}
+              teamName={session.teamAName}
+              size="lg"
+            />
+            <CountryFlag code={teamAMeta.countryCode} size="sm" />
             <span
               className={`truncate text-[20px] font-semibold leading-tight ${
                 teamAWonSeries ? 'text-[var(--accent-gold)]' : 'text-[var(--text-primary)]'
@@ -233,12 +236,13 @@ export function BroadcastHud({ session, skipAnimations }: BroadcastHudProps) {
             >
               {session.teamBName}
             </span>
-            <span
-              translate="no"
-              className="font-num shrink-0 border border-[var(--border-strong)] bg-[var(--bg-base)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--text-primary)]"
-            >
-              {teamBMeta.countryCode}
-            </span>
+            <CountryFlag code={teamBMeta.countryCode} size="sm" />
+            <TeamLogo
+              teamId={session.teamBId}
+              shortName={teamBMeta.shortName}
+              teamName={session.teamBName}
+              size="lg"
+            />
           </div>
 
           <SeriesPips

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { getTeamById } from '../../engine';
 import type { CareerState, HltvAnnualResult } from '../../types';
+import { CountryFlag } from '../CountryFlag';
+import { PlayerSilhouette } from '../PlayerSilhouette';
 import { RadarChart } from '../RadarChart';
+import { TeamLogo } from '../TeamLogo';
 import {
   computeSidebarMetrics,
   getRatingColorClass,
@@ -29,24 +32,22 @@ export function PlayerSidebar({ career, hltvHistory }: PlayerSidebarProps) {
     >
       {/* Identity Header */}
       <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span
-                translate="no"
-                className="font-num shrink-0 border border-[var(--border-strong)] bg-[var(--bg-base)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--text-primary)]"
-              >
-                {player.countryCode}
-              </span>
-              <h1 className="truncate text-[20px] font-semibold leading-tight text-[var(--text-primary)] [text-wrap:balance]">
-                {player.id}
-              </h1>
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <PlayerSilhouette variant="slate" size={52} />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <CountryFlag code={player.countryCode} size="sm" />
+                <h1 className="truncate text-[20px] font-semibold leading-tight text-[var(--text-primary)] [text-wrap:balance]">
+                  {player.id}
+                </h1>
+              </div>
+              {player.realName ? (
+                <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
+                  {player.realName}
+                </p>
+              ) : null}
             </div>
-            {player.realName ? (
-              <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
-                {player.realName}
-              </p>
-            ) : null}
           </div>
 
           <button
@@ -61,8 +62,16 @@ export function PlayerSidebar({ career, hltvHistory }: PlayerSidebarProps) {
         </div>
 
         {/* Sub-row: Team / T+CT Role + IGL / Age */}
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[var(--text-secondary)]">
-          <span className="truncate font-semibold text-[var(--text-primary)]">{team.name}</span>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[var(--text-secondary)]">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <TeamLogo
+              teamId={team.id}
+              shortName={team.shortName}
+              teamName={team.name}
+              size="xs"
+            />
+            <span className="truncate font-semibold text-[var(--text-primary)]">{team.name}</span>
+          </span>
           {career.benched ? (
             <span className="border border-[var(--accent-red)] px-1 py-0.5 text-[11px] leading-none text-[#e07070]">
               替补
