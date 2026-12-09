@@ -29,6 +29,10 @@ const ATTRIBUTE_KEYS: readonly AttributeKey[] = [
 
 const ENGLISH_NATIVE_COUNTRIES = new Set(['GB', 'US', 'CA', 'AU', 'NZ']);
 
+export function isEnglishNativeCountry(countryCode: string): boolean {
+  return ENGLISH_NATIVE_COUNTRIES.has(countryCode);
+}
+
 const T_ROLE_MAP: ReadonlyMap<TRole, RoleConfig> = new Map(
   T_ROLES.map((role) => [role.id as TRole, role]),
 );
@@ -230,7 +234,6 @@ export function calculateLanguageMultiplier(
 
 export interface FormSampleOptions {
   isFinal?: boolean;
-  isMajorPlayoff?: boolean;
 }
 
 /**

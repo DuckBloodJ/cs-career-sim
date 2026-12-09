@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ERA_END_YEAR, getEraByYear } from '../../data';
+import { ERA_END_YEAR, EVENTS, getEraByYear } from '../../data';
 import type { CareerState, CareerStepInput } from '../../types';
 import { getTeamById, getTeamSnapshotForYear, simulateLOD3Prelims } from '../matchEngine';
 import { createRng } from '../prng';
@@ -209,6 +209,100 @@ describe('simulator: setup helpers and deterministic replay', () => {
       }
     }
     expect(sawCareerEventLog).toBe(true);
+  });
+
+  it('captures departing team context before transferTierUp and re-evaluates eligibility on mid-jump transfers', () => {
+    const poachEvent = EVENTS.find((ev) => ev.id === 'turn_giant_poach')!;
+    const base = createCareer({
+      mode: 'steer',
+      seed: 6101,
+      debutYear: 2024,
+      debutAge: 19,
+      region: 'APAC',
+      countryCode: 'CN',
+      initialTeamId: 'tyloo',
+    });
+
+    // Steer mode: resolving accept_giant_offer must record departing team ("tyloo") in context.teamId
+    const pendingPoachState: CareerState = {
+      ...base,
+      currentDate: { year: 2024, month: 2, period: 'early' },
+      recentRatings: [1.18, 1.2],
+      pendingDecision: {
+        id: 'event_turn_giant_poach_2024_5',
+        kind: 'career_event',
+        date: { year: 2024, month: 5, period: 'mid' },
+        title: poachEvent.textTemplate,
+        eventId: poachEvent.id,
+        event: poachEvent,
+        options: poachEvent.choices!.map((c) => ({
+          id: c.id,
+          label: c.label,
+          autoWeight: c.autoWeight,
+        })),
+      },
+    };
+    const resolved = stepCareer(pendingPoachState, { decisionChoiceId: 'accept_giant_offer' });
+    expect(resolved.state.currentTeamId).not.toBe('tyloo');
+    expect(resolved.gapEvents).toHaveLength(1);
+    expect(resolved.gapEvents[0]!.context.teamId).toBe('tyloo');
+    expect(resolved.gapEvents[0]!.context.teamId).not.toBe(resolved.state.currentTeamId);
+
+    // Destiny mode: mid-jump transferTierUp must preserve old team in log and never enter an ineligible tournament
+    let sawDestinyPoach = false;
+    for (let seed = 1; seed <= 80 && !sawDestinyPoach; seed += 1) {
+      let state = createCareer({
+        mode: 'destiny',
+        seed,
+        debutYear: 2024,
+        debutAge: 19,
+        region: 'APAC',
+        countryCode: 'CN',
+        initialTeamId: 'tyloo',
+      });
+      state = { ...state, recentRatings: [1.22, 1.24, 1.2] };
+      for (let step = 0; step < 30 && state.status !== 'finished'; step += 1) {
+        const prevTeam = state.currentTeamId;
+        const res = stepCareer(state);
+        const poachLog = res.gapEvents.find(
+          (ev) => ev.eventId === 'turn_giant_poach' && ev.choiceId === 'accept_giant_offer',
+        );
+        if (poachLog && res.state.currentTeamId !== prevTeam) {
+          sawDestinyPoach = true;
+          expect(poachLog.context.teamId).toBe(prevTeam);
+          if (res.tournament) {
+            const era = getEraByYear(res.tournament.year)!;
+            const sched = era.schedule.find((t) => t.id === res.tournament!.tournamentId)!;
+            const newTeam = getTeamById(res.state.currentTeamId);
+            const newSnap = getTeamSnapshotForYear(res.state.currentTeamId, era.year);
+            expect(
+              evaluateTournamentEligibility(newTeam, newSnap, era, sched, 1.2),
+            ).not.toBe('ineligible');
+          }
+          break;
+        }
+        state = res.state;
+      }
+    }
+    expect(sawDestinyPoach).toBe(true);
+  });
+
+  it('does not trigger international English language barrier event for English-native players', () => {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      let state = createCareer({
+        mode: 'destiny',
+        seed,
+        debutYear: 2024,
+        debutAge: 20,
+        region: 'EU',
+        countryCode: 'GB',
+        initialTeamId: 'faze',
+      });
+      for (let step = 0; step < 40 && state.status !== 'finished'; step += 1) {
+        state = stepCareer(state).state;
+      }
+      expect(state.triggeredEventIds).not.toContain('turn_international_language_barrier');
+    }
   });
 });
 

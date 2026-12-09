@@ -567,7 +567,7 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
   }
 
   // Phase 2: Playoffs weighted outcome roll
-  const playoffForm = sampleFormMultiplier(player, rng, { isMajorPlayoff: true });
+  const playoffForm = sampleFormMultiplier(player, rng);
   const playoffPool = others.filter((id) => id !== groupOppId);
   const playoffOppId =
     playoffPool.length > 0
@@ -741,7 +741,7 @@ export function simulateLOD3Prelims(ctx: TournamentSimContext, rng: Rng): LOD3Pr
 
     facedOpponents.add(opponentTeamId);
     const oppPower = getTeamSnapshotForYear(opponentTeamId, era.year).basePower;
-    const form = sampleFormMultiplier(player, rng, { isMajorPlayoff: isPlayoffStage });
+    const form = sampleFormMultiplier(player, rng);
     const stageBonus = isPlayoffStage ? sumTalentHook(player.talentIds, 'majorPlayoffMultiplier') * 20 : 0;
     const teamPower = calculateTeamPower(
       teamSnap.basePower,
@@ -1297,7 +1297,7 @@ export function stepFinalMatch(
       throw new Error(`Missing veto map at index ${session.currentMapIndex}`);
     }
 
-    const playerForm = sampleFormMultiplier(player, rng, { isFinal: true, isMajorPlayoff: true });
+    const playerForm = sampleFormMultiplier(player, rng, { isFinal: true });
     const playerRatingBase = calculatePlayerRating(player, playerForm, {
       gameVersion: session.gameVersion,
       team: teamA,

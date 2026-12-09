@@ -65,6 +65,7 @@ import {
   getCTRoleConfig,
   getEffectiveDecayStartAge,
   getTRoleConfig,
+  isEnglishNativeCountry,
   rollCs2MetaFit,
   round1,
   round2,
@@ -567,7 +568,13 @@ function isEventEligible(
   // Retirement prompt is driven by dedicated high-tolerance retirement flow.
   if (event.choices?.some((c) => c.effects.retireGracefully === true)) return false;
   if (event.choices?.some((c) => c.effects.clearLanguageBarrier === true)) {
-    if (!team.isInternational || state.player.languageBarrierCleared) return false;
+    if (
+      !team.isInternational ||
+      state.player.languageBarrierCleared ||
+      isEnglishNativeCountry(state.player.countryCode)
+    ) {
+      return false;
+    }
   }
 
   if (event.cooldownPolicy === 'ONCE_PER_CAREER' && state.triggeredEventIds.includes(event.id)) {
@@ -800,6 +807,7 @@ function rollGapEventsForJump(
         picked.choices.map((choice) => ({ item: choice, weight: choice.autoWeight })),
         rng,
       );
+      const eventContext = pickGapEventContext(nextState, era, rng, tournamentParticipants);
       nextState = applyEffectsToState(nextState, chosen.effects, rng);
       nextState = { ...nextState, careerDecisionsCount: nextState.careerDecisionsCount + 1 };
       generated.push({
@@ -807,15 +815,16 @@ function rollGapEventsForJump(
         eventId: picked.id,
         choiceId: chosen.id,
         effectsApplied: { ...chosen.effects },
-        context: pickGapEventContext(nextState, era, rng, tournamentParticipants),
+        context: eventContext,
       });
     } else {
+      const eventContext = pickGapEventContext(nextState, era, rng, tournamentParticipants);
       nextState = applyEffectsToState(nextState, picked.effects, rng);
       generated.push({
         date: targetDate,
         eventId: picked.id,
         effectsApplied: { ...(picked.effects ?? {}) },
-        context: pickGapEventContext(nextState, era, rng, tournamentParticipants),
+        context: eventContext,
       });
     }
   }
@@ -1158,19 +1167,36 @@ export function stepCareer(
       const choice = pending.event.choices.find((c) => c.id === choiceId);
       const resolvedGapLogs: GapEventLog[] = [];
       if (choice) {
-        nextState = applyEffectsToState(nextState, choice.effects, rng);
         const era = getEraByYear(pending.date.year) ?? getEraByYear(nextState.currentDate.year);
+        const eventContext = era
+          ? pickGapEventContext(nextState, era, rng)
+          : {
+              teamId: nextState.currentTeamId,
+              rating: round2(getRecentAvgRating(nextState.recentRatings)),
+            };
+        nextState = applyEffectsToState(nextState, choice.effects, rng);
+
+        let logDate = pending.date;
+        if (nextState.currentTeamId !== inputState.currentTeamId && era) {
+          const relocated = findNextPlayableTournament(nextState, era);
+          if (relocated) {
+            const relocatedDate: SimDate = {
+              year: era.year,
+              month: relocated.tournament.month,
+              period: relocated.tournament.period,
+            };
+            if (compareSimDate(relocatedDate, pending.date) < 0) {
+              logDate = inputState.currentDate;
+            }
+          }
+        }
+
         const logEntry: GapEventLog = {
-          date: pending.date,
+          date: logDate,
           eventId: pending.event.id,
           choiceId: choice.id,
           effectsApplied: { ...choice.effects },
-          context: era
-            ? pickGapEventContext(nextState, era, rng)
-            : {
-                teamId: nextState.currentTeamId,
-                rating: round2(getRecentAvgRating(nextState.recentRatings)),
-              },
+          context: eventContext,
         };
         resolvedGapLogs.push(logEntry);
         nextState = { ...nextState, gapEvents: [...nextState.gapEvents, logEntry] };
@@ -1502,8 +1528,8 @@ export function stepCareer(
   }
 
   // 5. Jump directly to next playable tournament date and roll 0~2 gap events
-  const { tournament, entryMode } = nextCandidate;
-  const targetDate: SimDate = {
+  let { tournament, entryMode } = nextCandidate;
+  let targetDate: SimDate = {
     year: currentEra.year,
     month: tournament.month,
     period: tournament.period,
@@ -1515,20 +1541,66 @@ export function stepCareer(
   const gapRoll = alreadyRolledForTarget
     ? { state: inputState, gapEvents: [] as GapEventLog[], pausedDecision: null }
     : rollGapEventsForJump(inputState, currentEra, targetDate, tournament.participants, rng);
-  let workingState: CareerState = {
-    ...gapRoll.state,
-    gapEvents: [...gapRoll.state.gapEvents, ...gapRoll.gapEvents],
-  };
+  let resolvedGapEvents = gapRoll.gapEvents;
+  let workingState: CareerState = { ...gapRoll.state };
 
   // If a gap event paused for a steer-mode career decision, stop just before the tournament
   if (gapRoll.pausedDecision) {
-    workingState = { ...workingState, pendingDecision: gapRoll.pausedDecision };
+    workingState = {
+      ...workingState,
+      gapEvents: [...workingState.gapEvents, ...resolvedGapEvents],
+      pendingDecision: gapRoll.pausedDecision,
+    };
     return {
       state: commit(workingState),
       kind: 'decision_required',
-      gapEvents: gapRoll.gapEvents,
+      gapEvents: resolvedGapEvents,
     };
   }
+
+  // If a gap event transferred the player mid-jump (e.g. destiny mode giant poach),
+  // re-evaluate tournament eligibility and target date for the new club.
+  if (workingState.currentTeamId !== inputState.currentTeamId) {
+    const newTeam = getTeamById(workingState.currentTeamId);
+    const newSnap = getTeamSnapshotForYear(workingState.currentTeamId, currentEra.year);
+    const updatedEligibility = evaluateTournamentEligibility(
+      newTeam,
+      newSnap,
+      currentEra,
+      tournament,
+      getRecentAvgRating(workingState.recentRatings),
+    );
+    if (updatedEligibility === 'ineligible') {
+      const relocated = findNextPlayableTournament(workingState, currentEra);
+      if (!relocated) {
+        resolvedGapEvents = resolvedGapEvents.map((ev) => ({ ...ev, date: inputState.currentDate }));
+        workingState = {
+          ...workingState,
+          gapEvents: [...workingState.gapEvents, ...resolvedGapEvents],
+        };
+        return {
+          state: commit(workingState),
+          kind: 'decision_resolved',
+          gapEvents: resolvedGapEvents,
+        };
+      }
+      tournament = relocated.tournament;
+      entryMode = relocated.entryMode;
+      targetDate = {
+        year: currentEra.year,
+        month: tournament.month,
+        period: tournament.period,
+      };
+      resolvedGapEvents = resolvedGapEvents.map((ev) => ({ ...ev, date: targetDate }));
+    } else {
+      entryMode = updatedEligibility;
+    }
+  }
+
+  workingState = {
+    ...workingState,
+    gapEvents: [...workingState.gapEvents, ...resolvedGapEvents],
+  };
 
   // Rare abrupt ending check (VAC / switch game / matchfix)
   const abruptReason = maybeRollAbruptEnding(workingState, rng);
@@ -1542,7 +1614,7 @@ export function stepCareer(
     return {
       state: commit(workingState),
       kind: 'career_finished',
-      gapEvents: gapRoll.gapEvents,
+      gapEvents: resolvedGapEvents,
     };
   }
 
@@ -1617,7 +1689,7 @@ export function stepCareer(
       return {
         state: commit(workingState),
         kind: 'qualifier_failed',
-        gapEvents: gapRoll.gapEvents,
+        gapEvents: resolvedGapEvents,
         tournament: failedRecord,
       };
     }
@@ -1644,7 +1716,7 @@ export function stepCareer(
     return {
       state: commit(workingState),
       kind: 'tournament_completed',
-      gapEvents: gapRoll.gapEvents,
+      gapEvents: resolvedGapEvents,
       tournament: record,
     };
   }
@@ -1659,7 +1731,7 @@ export function stepCareer(
     return {
       state: commit(workingState),
       kind: 'tournament_completed',
-      gapEvents: gapRoll.gapEvents,
+      gapEvents: resolvedGapEvents,
       tournament: record,
     };
   }
@@ -1678,7 +1750,7 @@ export function stepCareer(
     return {
       state: commit(workingState),
       kind: 'tournament_completed',
-      gapEvents: gapRoll.gapEvents,
+      gapEvents: resolvedGapEvents,
       tournament: prelimOutcome.record,
     };
   }
@@ -1710,6 +1782,6 @@ export function stepCareer(
   return {
     state: commit(workingState),
     kind: 'final_started',
-    gapEvents: gapRoll.gapEvents,
+    gapEvents: resolvedGapEvents,
   };
 }
