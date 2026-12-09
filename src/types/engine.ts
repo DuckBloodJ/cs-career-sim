@@ -351,6 +351,7 @@ export interface CareerState {
 export interface CareerStepInput {
   decisionChoiceId?: string;
   tacticalChoiceId?: FinalTacticalOption['id'];
+  localHistoryCounts?: Readonly<Record<string, number>>;
 }
 
 export type CareerStepKind =
