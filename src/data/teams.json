@@ -110,9 +110,18 @@
     "isInternational": true,
     "snapshots": [
       {
-        "years": [2014, 2015],
+        "years": [2014, 2014],
         "tier": "S",
-        "basePower": 84,
+        "basePower": 83,
+        "permaban": "Cache",
+        "strongMaps": ["Mirage", "Dust2", "Inferno", "Overpass"],
+        "coreRoster": ["GuardiaN", "Edward", "Zeus", "seized", "starix"],
+        "tags": ["天生赢家", "瓜皇坐镇"]
+      },
+      {
+        "years": [2015, 2015],
+        "tier": "S",
+        "basePower": 85,
         "permaban": "Cache",
         "strongMaps": ["Mirage", "Train", "Overpass", "Cobblestone"],
         "coreRoster": ["GuardiaN", "Edward", "Zeus", "seized", "flamie"],
@@ -221,7 +230,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2016],
+        "years": [2014, 2014],
+        "tier": "S",
+        "basePower": 89,
+        "permaban": "Mirage",
+        "strongMaps": ["Cobblestone", "Inferno", "Dust2", "Nuke"],
+        "coreRoster": ["GeT_RiGhT", "f0rest", "friberg", "Xizt", "Fifflaren"],
+        "tags": ["睡衣忍者", "科隆圆梦"]
+      },
+      {
+        "years": [2015, 2016],
         "tier": "S",
         "basePower": 86,
         "permaban": "Mirage",
@@ -249,7 +267,16 @@
     "isInternational": true,
     "snapshots": [
       {
-        "years": [2014, 2022],
+        "years": [2014, 2014],
+        "tier": "B",
+        "basePower": 74,
+        "permaban": "Cobblestone",
+        "strongMaps": ["Dust2", "Mirage", "Cache"],
+        "coreRoster": ["chrisJ", "tabseN", "LEGIJA", "tiziaN", "cadiaN"],
+        "tags": ["德国老鼠", "狙神坐镇"]
+      },
+      {
+        "years": [2015, 2022],
         "tier": "A",
         "basePower": 79,
         "permaban": "Overpass",
@@ -653,7 +680,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2018],
+        "years": [2014, 2014],
+        "tier": "B",
+        "basePower": 72,
+        "permaban": "Dust2",
+        "strongMaps": ["Cobblestone", "Overpass", "Mirage", "Cache"],
+        "coreRoster": ["B1ad3", "WorldEdit", "bondik", "ub1que", "flamie"],
+        "tags": ["dAT前身", "刀哥体系"]
+      },
+      {
+        "years": [2015, 2018],
         "tier": "B",
         "basePower": 73,
         "permaban": "Dust2",
@@ -757,7 +793,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2020],
+        "years": [2014, 2014],
+        "tier": "B",
+        "basePower": 70,
+        "permaban": "Overpass",
+        "strongMaps": ["Inferno", "Dust2", "Mirage"],
+        "coreRoster": ["captainMo", "DD", "qz", "Savage", "Rita"],
+        "tags": ["天禄初代", "CNCS拓荒"]
+      },
+      {
+        "years": [2015, 2020],
         "tier": "B",
         "basePower": 73,
         "permaban": "Nuke",
@@ -861,7 +906,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2017],
+        "years": [2014, 2014],
+        "tier": "B",
+        "basePower": 71,
+        "permaban": "Overpass",
+        "strongMaps": ["Inferno", "Dust2", "Mirage"],
+        "coreRoster": ["SPUNJ", "AZR", "Havoc", "topguN", "jks"],
+        "tags": ["Vox前身", "澳洲开拓者"]
+      },
+      {
+        "years": [2015, 2017],
         "tier": "B",
         "basePower": 72,
         "permaban": "Overpass",
@@ -973,7 +1027,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2018],
+        "years": [2014, 2014],
+        "tier": "A",
+        "basePower": 80,
+        "permaban": "Overpass",
+        "strongMaps": ["Inferno", "Mirage", "Nuke", "Dust2"],
+        "coreRoster": ["Hiko", "n0thing", "seang@res", "SEMPHIS", "shroud"],
+        "tags": ["科隆八强", "北美初代"]
+      },
+      {
+        "years": [2015, 2018],
         "tier": "S",
         "basePower": 84,
         "permaban": "Nuke",
@@ -1067,7 +1130,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2017],
+        "years": [2014, 2014],
+        "tier": "B",
+        "basePower": 71,
+        "permaban": "Overpass",
+        "strongMaps": ["Dust2", "Mirage", "Inferno"],
+        "coreRoster": ["tarik", "ptr", "reltuC", "hazed", "FNS"],
+        "tags": ["mouseSpaz前身", "北美新锐"]
+      },
+      {
+        "years": [2015, 2017],
         "tier": "B",
         "basePower": 73,
         "permaban": "Inferno",
