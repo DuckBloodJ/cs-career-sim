@@ -19,6 +19,7 @@
       "month": 2,
       "period": "early",
       "tier": "T2",
+      "format": "single_elim",
       "lodLevel": 1,
       "regionScope": "EU",
       "crossRegionInvite": false,
@@ -35,6 +36,7 @@
       "month": 3,
       "period": "mid",
       "tier": "MAJOR",
+      "format": "gsl_groups",
       "lodLevel": 3,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
@@ -62,6 +64,7 @@
       "month": 4,
       "period": "mid",
       "tier": "T2",
+      "format": "double_elim",
       "lodLevel": 1,
       "regionScope": "CIS",
       "crossRegionInvite": false,
@@ -78,6 +81,7 @@
       "month": 6,
       "period": "mid",
       "tier": "T1",
+      "format": "gsl_groups",
       "lodLevel": 2,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
@@ -91,8 +95,7 @@
         "vp_pl",
         "ldlc_envy",
         "hellraisers",
-        "flipsid3",
-        "cloud9"
+        "flipsid3"
       ],
       "realFinalists": ["nip", "navi"],
       "realWinner": "nip"
@@ -103,6 +106,7 @@
       "month": 7,
       "period": "early",
       "tier": "T2",
+      "format": "single_elim",
       "lodLevel": 1,
       "regionScope": "APAC",
       "crossRegionInvite": false,
@@ -119,6 +123,7 @@
       "month": 8,
       "period": "mid",
       "tier": "MAJOR",
+      "format": "gsl_groups",
       "lodLevel": 3,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
@@ -134,8 +139,8 @@
         "cloud9",
         "ibuypower",
         "hellraisers",
-        "renegades",
-        "clg"
+        "flipsid3",
+        "renegades"
       ],
       "realFinalists": ["nip", "fnatic"],
       "realWinner": "nip"
@@ -146,6 +151,7 @@
       "month": 9,
       "period": "late",
       "tier": "T2",
+      "format": "double_elim",
       "lodLevel": 1,
       "regionScope": "AM",
       "crossRegionInvite": false,
@@ -162,6 +168,7 @@
       "month": 10,
       "period": "late",
       "tier": "T1",
+      "format": "round_robin",
       "lodLevel": 2,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
@@ -176,7 +183,8 @@
         "nip",
         "ibuypower",
         "cloud9",
-        "tyloo"
+        "hellraisers",
+        "mouz"
       ],
       "realFinalists": ["fnatic", "ldlc_envy"],
       "realWinner": "fnatic"
@@ -187,6 +195,7 @@
       "month": 11,
       "period": "late",
       "tier": "MAJOR",
+      "format": "gsl_groups",
       "lodLevel": 3,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
@@ -202,8 +211,7 @@
         "hellraisers",
         "cloud9",
         "ibuypower",
-        "flipsid3",
-        "mouz"
+        "flipsid3"
       ],
       "realFinalists": ["ldlc_envy", "nip"],
       "realWinner": "ldlc_envy"
