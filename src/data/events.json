@@ -60,9 +60,10 @@
     "id": "lore_team_flash_accident",
     "category": "cs_lore",
     "source": "core",
-    "cooldownPolicy": "REPEATABLE",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 3,
     "trigger": {
-      "baseWeight": 11
+      "baseWeight": 10
     },
     "textTemplate": "进攻 {map} 包点前夕，{id} 的一颗高抛瞬爆闪砸中门框反弹，精准全白正在拉枪的 {teammate}，{team} 整波提速当场化作白给。",
     "effects": {
@@ -400,11 +401,11 @@
     "category": "career_turn",
     "source": "core",
     "cooldownPolicy": "COOLDOWN_YEARS",
-    "cooldownYears": 2,
+    "cooldownYears": 3,
     "trigger": {
       "teamTiers": ["A", "B", "C"],
       "minRating": 1.04,
-      "baseWeight": 18
+      "baseWeight": 11
     },
     "textTemplate": "凭借近期的持续高光，一线豪门俱乐部向 {id} 正式递来转会报价，开出更高舞台与顶薪合同，而 {team} 也希望留住你作为建队核心。",
     "choices": [
@@ -472,16 +473,16 @@
     "source": "core",
     "cooldownPolicy": "ONCE_PER_CAREER",
     "trigger": {
-      "minAge": 26,
+      "minAge": 27,
       "isIGL": false,
-      "baseWeight": 16
+      "baseWeight": 6
     },
     "textTemplate": "随着年龄增长与比赛阅历积累，{team} 管理层询问 {id} 是否愿意接过队内指挥（IGL）重任。转型指挥会拖累个人数据，但能极大延长你的职业寿命。",
     "choices": [
       {
         "id": "become_igl",
         "label": "接过指挥重任，转型队内大脑",
-        "autoWeight": 42,
+        "autoWeight": 25,
         "effects": {
           "setIGL": true,
           "sense": 5,
@@ -492,7 +493,7 @@
       {
         "id": "stay_pure_player",
         "label": "专注个人火力，暂不兼任指挥",
-        "autoWeight": 58,
+        "autoWeight": 75,
         "effects": {
           "aim": 2,
           "clutch": 1

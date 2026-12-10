@@ -152,7 +152,7 @@ export function calculateIglCommsBonus(
   const iglCore =
     (player.attributes.sense + player.attributes.comms + player.attributes.mentality) / 3;
   const factor = IGL_MODIFIER.teamCeilingBonusFactor + sumTalentHook(player.talentIds, 'iglTeamBonus');
-  return baselineComms + iglCore * Math.max(0.05, factor) * 3.5;
+  return baselineComms + iglCore * Math.max(0.05, factor) * 1.55;
 }
 
 /**
@@ -248,7 +248,7 @@ export function sampleFormMultiplier(
   options: FormSampleOptions = {},
 ): FormSample {
   const mentalityShift = ((player.attributes.mentality - 50) / 50) * 0.02;
-  const clutchShift = ((player.attributes.clutch - 50) / 50) * 0.015;
+  const clutchShift = ((player.attributes.clutch - 50) / 50) * 0.012;
 
   const softFootTalentDelta =
     sumTalentHook(player.talentIds, 'softFootProbDelta') +
@@ -256,11 +256,11 @@ export function sampleFormMultiplier(
   const lifeGameTalentDelta = sumTalentHook(player.talentIds, 'lifeGameProbDelta');
 
   const softFootProb = clamp(
-    0.042 - mentalityShift + softFootTalentDelta,
+    0.045 - mentalityShift + softFootTalentDelta,
     SOFT_FOOT_MIN_PROB,
     0.14,
   );
-  const lifeGameProb = clamp(0.032 + clutchShift + lifeGameTalentDelta, 0.015, 0.12);
+  const lifeGameProb = clamp(0.025 + clutchShift + lifeGameTalentDelta, 0.015, 0.12);
 
   const roll = rng();
   if (roll < softFootProb) {
@@ -273,7 +273,7 @@ export function sampleFormMultiplier(
     return { multiplier, branch: 'life_game', tier: 'S' };
   }
 
-  const multiplier = clamp(1 + sampleStandardNormal(rng) * 0.09, 0.82, 1.18);
+  const multiplier = clamp(1 + sampleStandardNormal(rng) * 0.082, 0.82, 1.18);
   return {
     multiplier,
     branch: 'normal',
@@ -316,8 +316,9 @@ export function calculatePlayerRating(
     sumTalentHook(player.talentIds, 'ratingFlatBonus') +
     (!options.isFinal ? sumTalentHook(player.talentIds, 'regularRatingBonus') : 0);
 
-  const baseRating = 0.65 + (pBase / 100) * 0.62 * rBias;
-  const rawRating = baseRating * formSample.multiplier * mMeta + flatBonus;
+  const baseRating = 0.62 + (pBase / 100) * 0.62 * rBias;
+  const iglTacticalLoad = player.isIGL ? -0.026 : 0;
+  const rawRating = baseRating * formSample.multiplier * mMeta + flatBonus + iglTacticalLoad;
   return round2(clamp(rawRating, RATING_MIN, RATING_MAX));
 }
 
@@ -399,7 +400,7 @@ export function applyAnnualAgeProgression(
   const potential = player.hidden.potential;
   const attitude = player.hidden.attitude;
 
-  const ceiling = clamp(62 + potential * 0.37, 62, 99);
+  const ceiling = clamp(58 + potential * 0.38, 58, 96);
   const attitudeFactor = 0.65 + (attitude / 100) * 0.7;
   const annualBonus = 1 + sumTalentHook(player.talentIds, 'annualGrowthBonus');
   const stageBonus =
@@ -421,22 +422,22 @@ export function applyAnnualAgeProgression(
 
     if (nextAge < decayStartAge) {
       const headroom = Math.max(0, ceiling - nextAttrs[key]);
-      const baseGain = (0.8 + roleWeight * 6.5) * attitudeFactor * annualBonus * stageBonus;
-      const noise = (rng() - 0.35) * 1.6;
-      delta = Math.min(headroom, Math.max(-0.5, baseGain * (headroom / 35 + 0.25) + noise));
+      const baseGain = (0.65 + roleWeight * 5.2) * attitudeFactor * annualBonus * stageBonus;
+      const noise = (rng() - 0.38) * 1.5;
+      delta = Math.min(headroom, Math.max(-0.5, baseGain * (headroom / 36 + 0.22) + noise));
     } else {
       const yearsPast = nextAge - decayStartAge + 1;
       const workEthicOffset = (attitude - 50) / 100;
       if (key === 'aim') {
-        delta = -(1.1 + yearsPast * 0.55) + workEthicOffset * 0.8 + (rng() - 0.5) * 1.0;
+        delta = -(1.25 + yearsPast * 0.55) + workEthicOffset * 0.8 + (rng() - 0.5) * 1.0;
       } else if (key === 'clutch') {
-        delta = -(0.35 + yearsPast * 0.22) + workEthicOffset * 0.5 + (rng() - 0.5) * 0.8;
+        delta = -(0.45 + yearsPast * 0.24) + workEthicOffset * 0.5 + (rng() - 0.5) * 0.8;
       } else if (key === 'sense' || key === 'comms') {
         // Veteran mental game holds or slightly improves, especially for IGLs.
-        const iglBoost = player.isIGL ? 0.8 : 0.25;
-        delta = yearsPast <= 4 ? iglBoost + (rng() - 0.4) * 0.8 : -0.4 * (yearsPast - 4) * 0.3;
+        const iglBoost = player.isIGL ? 0.7 : 0.2;
+        delta = yearsPast <= 4 ? iglBoost + (rng() - 0.4) * 0.8 : -0.45 * (yearsPast - 4) * 0.35;
       } else {
-        delta = -0.2 * yearsPast + workEthicOffset * 0.4 + (rng() - 0.5) * 0.7;
+        delta = -0.25 * yearsPast + workEthicOffset * 0.4 + (rng() - 0.5) * 0.7;
       }
     }
 

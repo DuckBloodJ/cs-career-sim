@@ -15,9 +15,9 @@ import { selectCareerEpitaph } from './narrative';
 import { type Rng, weightedPick } from './prng';
 import { clamp, round1, round2 } from './ratingEngine';
 
-const SCORE_FOR_TOP1 = 108;
-const SCORE_FOR_TOP20 = 38;
-const UNRANKED_CUTOFF_SCORE = 32;
+const SCORE_FOR_TOP1 = 78;
+const SCORE_FOR_TOP20 = 31;
+const UNRANKED_CUTOFF_SCORE = 27;
 const RANK_WINDOW_SIGMA = 0.85;
 const RANK_WINDOW_RADIUS = 2;
 const MIN_T1_EVENTS_FOR_TOP20 = 2;
@@ -394,18 +394,19 @@ export function evaluateHltvTop20(
     };
   }
 
+  const minAllowedRank = breakdown.avgT1Rating < 1.0 ? 11 : 1;
   const continuousRank = clamp(
     1 + ((SCORE_FOR_TOP1 - annualScore) / (SCORE_FOR_TOP1 - SCORE_FOR_TOP20)) * 19,
-    0.5,
+    minAllowedRank === 1 ? 0.5 : minAllowedRank,
     22,
   );
   const center = Math.round(continuousRank);
-  const expectedRank = center <= 20 ? clamp(center, 1, 20) : null;
+  const expectedRank = center <= 20 ? clamp(center, minAllowedRank, 20) : null;
 
   const rankWeights = new Map<number | null, number>();
   for (let delta = -RANK_WINDOW_RADIUS; delta <= RANK_WINDOW_RADIUS; delta += 1) {
     const candidate = center + delta;
-    if (candidate < 1) continue;
+    if (candidate < minAllowedRank) continue;
     const weight = Math.exp(-0.5 * Math.pow((candidate - continuousRank) / RANK_WINDOW_SIGMA, 2));
     const bucket: number | null = candidate <= 20 ? candidate : null;
     rankWeights.set(bucket, (rankWeights.get(bucket) ?? 0) + weight);
@@ -521,9 +522,19 @@ export function evaluateCareerAchievements(
     rawUnlocked.push('hltv_top1_crowned');
   }
 
-  // 7. igl_major_mastermind
+  // 7. igl_major_mastermind (must have been IGL at the time of the Major title)
   if (state.player.isIGL && majorWins.length > 0) {
-    rawUnlocked.push('igl_major_mastermind');
+    const iglConvertEvent = state.gapEvents.find((ev) => ev.effectsApplied.setIGL === true);
+    const wonMajorAsIgl = !iglConvertEvent
+      ? true
+      : majorWins.some(
+          (t) =>
+            t.year > iglConvertEvent.date.year ||
+            (t.year === iglConvertEvent.date.year && t.month >= iglConvertEvent.date.month),
+        );
+    if (wonMajorAsIgl) {
+      rawUnlocked.push('igl_major_mastermind');
+    }
   }
 
   // 8. bo5_budapest_champion

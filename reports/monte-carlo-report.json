@@ -1,0 +1,741 @@
+{
+  "meta": {
+    "runs": 5000,
+    "seed": 20260501,
+    "durationMs": 3894,
+    "errorsCount": 0,
+    "debutYears": {
+      "2014": 417,
+      "2015": 417,
+      "2016": 417,
+      "2017": 417,
+      "2018": 417,
+      "2019": 417,
+      "2020": 417,
+      "2021": 417,
+      "2022": 416,
+      "2023": 416,
+      "2024": 416,
+      "2025": 416
+    },
+    "modes": {
+      "steer": 2500,
+      "destiny": 2500
+    },
+    "iglRatioPct": 18.5,
+    "regions": {
+      "EU": 2324,
+      "CIS": 683,
+      "APAC": 1004,
+      "AM": 989
+    }
+  },
+  "ratings": {
+    "careerAvg": {
+      "count": 5000,
+      "mean": 1.025,
+      "p10": 0.94,
+      "p50": 1.03,
+      "p90": 1.1,
+      "p95": 1.12,
+      "p99": 1.15
+    },
+    "tournamentAll": {
+      "count": 156382,
+      "mean": 1.036,
+      "p10": 0.89,
+      "p50": 1.04,
+      "p90": 1.19,
+      "p95": 1.24,
+      "p99": 1.42
+    },
+    "t1Events": {
+      "count": 117710,
+      "mean": 1.037,
+      "p10": 0.89,
+      "p50": 1.04,
+      "p90": 1.19,
+      "p95": 1.24,
+      "p99": 1.4
+    },
+    "playoffStages": {
+      "count": 44024,
+      "mean": 1.038,
+      "p10": 0.87,
+      "p50": 1.04,
+      "p90": 1.21,
+      "p95": 1.28,
+      "p99": 1.48
+    },
+    "byTRole": {
+      "Entry": 1.035,
+      "Trader": 1.043,
+      "Lurker": 1.043,
+      "AWPer": 1.046,
+      "Support": 1.011
+    },
+    "byCTRole": {
+      "Anchor": 1.025,
+      "Rotator": 1.049,
+      "AWPer": 1.054,
+      "Support": 1.015
+    },
+    "iglMean": 0.994,
+    "nonIglMean": 1.055,
+    "starRoleNonIglMean": 1.06,
+    "starMinusIglDiff": 0.066
+  },
+  "hltv": {
+    "totalSeasons": 38532,
+    "activeT1Seasons": 28302,
+    "anyT1Seasons": 34995,
+    "top20Count": 4116,
+    "top10Count": 1133,
+    "top1Count": 260,
+    "top20RateActiveT1Pct": 14.54,
+    "top10RateActiveT1Pct": 4,
+    "top1RateActiveT1Pct": 0.92,
+    "top20RateAnyT1Pct": 11.76,
+    "top1RateAnyT1Pct": 0.74,
+    "careersWithTop20Pct": 36.96,
+    "careersWithTop1Pct": 3.94,
+    "sub100ActiveT1Seasons": 9126,
+    "sub100Top20Count": 10,
+    "sub100Top10Count": 0,
+    "sub100Top20RateOfSub100Pct": 0.11,
+    "sub100ShareOfTop20Pct": 0.24
+  },
+  "tournaments": {
+    "totalPlayed": 156382,
+    "qualifierAttempts": 150059,
+    "qualifierPasses": 49463,
+    "qualifierPassRatePct": 32.96,
+    "qualifierByTier": {
+      "MAJOR": {
+        "attempts": 47574,
+        "passes": 14877,
+        "passRatePct": 31.27
+      },
+      "T1": {
+        "attempts": 102485,
+        "passes": 34586,
+        "passRatePct": 33.75
+      },
+      "T2": {
+        "attempts": 0,
+        "passes": 0,
+        "passRatePct": 0
+      }
+    },
+    "careersWithMajorTitlePct": 13.92,
+    "careersWithMultiMajorPct": 4.28,
+    "careersWithGrandSlamPct": 7.34,
+    "lod3FinalsTotal": 3427,
+    "careersWithLod3FinalPct": 32.5,
+    "lod3FinalWinRatePct": 55.59
+  },
+  "longevity": {
+    "avgCareerSeasons": 7.71,
+    "avgTeamsPerCareer": 3.52,
+    "avgRetirementAgeAll": 28.06,
+    "non2027SampleCount": 1239,
+    "avgRetirementAgeNon2027": 31.72,
+    "avgAgeByReason": {
+      "timeline_cap_2027": 26.86,
+      "unemployed": 32.42,
+      "graceful_retirement": 32.27,
+      "abrupt_switch_game": 25.25,
+      "abrupt_vac": 24.84,
+      "abrupt_matchfix": 24.7
+    },
+    "retirementReasonCounts": {
+      "graceful_retirement": 1040,
+      "unemployed": 103,
+      "timeline_cap_2027": 3761,
+      "abrupt_switch_game": 61,
+      "abrupt_vac": 25,
+      "abrupt_matchfix": 10
+    },
+    "retirementReasonPct": {
+      "graceful_retirement": 20.8,
+      "unemployed": 2.06,
+      "timeline_cap_2027": 75.22,
+      "abrupt_switch_game": 1.22,
+      "abrupt_vac": 0.5,
+      "abrupt_matchfix": 0.2
+    },
+    "abruptEndingTotalPct": 1.92,
+    "ageCurve": [
+      {
+        "bracket": "17-20",
+        "seasons": 5206,
+        "avgAim": 67.15,
+        "avgBasePower": 63.22,
+        "avgRating": 0.999
+      },
+      {
+        "bracket": "21-24",
+        "seasons": 12963,
+        "avgAim": 70.37,
+        "avgBasePower": 66.48,
+        "avgRating": 1.021
+      },
+      {
+        "bracket": "25-27",
+        "seasons": 10608,
+        "avgAim": 73.41,
+        "avgBasePower": 69.63,
+        "avgRating": 1.039
+      },
+      {
+        "bracket": "28-30",
+        "seasons": 7363,
+        "avgAim": 74.67,
+        "avgBasePower": 72.41,
+        "avgRating": 1.047
+      },
+      {
+        "bracket": "31-33",
+        "seasons": 2375,
+        "avgAim": 69.73,
+        "avgBasePower": 71.58,
+        "avgRating": 1.044
+      },
+      {
+        "bracket": "34+",
+        "seasons": 17,
+        "avgAim": 58.53,
+        "avgBasePower": 69.96,
+        "avgRating": 1.005
+      }
+    ]
+  },
+  "events": {
+    "regularEventMedianTriggers": 8749.5,
+    "maxRegularToMedianRatio": 2.03,
+    "deadRegularEventIds": [],
+    "overrepresentedRegularEventIds": [],
+    "items": [
+      {
+        "id": "meme_tactical_pause_reset",
+        "category": "esports_meme",
+        "baseWeight": 11,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 17772,
+        "careersTriggered": 4989,
+        "careerTriggerRatePct": 99.78,
+        "ratioToRegularMedian": 2.03
+      },
+      {
+        "id": "lore_deagle_whiff",
+        "category": "cs_lore",
+        "baseWeight": 12,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 12944,
+        "careersTriggered": 4987,
+        "careerTriggerRatePct": 99.74,
+        "ratioToRegularMedian": 1.48
+      },
+      {
+        "id": "lore_smoke_criminal",
+        "category": "cs_lore",
+        "baseWeight": 11,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 12834,
+        "careersTriggered": 4994,
+        "careerTriggerRatePct": 99.88,
+        "ratioToRegularMedian": 1.47
+      },
+      {
+        "id": "lore_no_defuse_kit",
+        "category": "cs_lore",
+        "baseWeight": 10,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 12641,
+        "careersTriggered": 4984,
+        "careerTriggerRatePct": 99.68,
+        "ratioToRegularMedian": 1.44
+      },
+      {
+        "id": "lore_team_flash_accident",
+        "category": "cs_lore",
+        "baseWeight": 10,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 12639,
+        "careersTriggered": 4976,
+        "careerTriggerRatePct": 99.52,
+        "ratioToRegularMedian": 1.44
+      },
+      {
+        "id": "net_postmatch_viral_quote",
+        "category": "internet",
+        "baseWeight": 9,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 12508,
+        "careersTriggered": 4970,
+        "careerTriggerRatePct": 99.4,
+        "ratioToRegularMedian": 1.43
+      },
+      {
+        "id": "meme_awkward_handshake",
+        "category": "esports_meme",
+        "baseWeight": 12,
+        "cooldownPolicy": "REPEATABLE",
+        "totalTriggers": 12090,
+        "careersTriggered": 2324,
+        "careerTriggerRatePct": 46.48,
+        "ratioToRegularMedian": 1.38
+      },
+      {
+        "id": "lore_map_boost_discovery",
+        "category": "cs_lore",
+        "baseWeight": 9,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 10091,
+        "careersTriggered": 4983,
+        "careerTriggerRatePct": 99.66,
+        "ratioToRegularMedian": 1.15
+      },
+      {
+        "id": "net_viral_highlight_edit",
+        "category": "internet",
+        "baseWeight": 9,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 10031,
+        "careersTriggered": 4971,
+        "careerTriggerRatePct": 99.42,
+        "ratioToRegularMedian": 1.15
+      },
+      {
+        "id": "meme_bootcamp_haircut",
+        "category": "esports_meme",
+        "baseWeight": 8,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 9967,
+        "careersTriggered": 4973,
+        "careerTriggerRatePct": 99.46,
+        "ratioToRegularMedian": 1.14
+      },
+      {
+        "id": "lore_cologne_cathedral",
+        "category": "cs_lore",
+        "baseWeight": 11,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 7532,
+        "careersTriggered": 3339,
+        "careerTriggerRatePct": 66.78,
+        "ratioToRegularMedian": 0.86
+      },
+      {
+        "id": "regional_eu_structured_bootcamp",
+        "category": "regional",
+        "baseWeight": 14,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 6046,
+        "careersTriggered": 2318,
+        "careerTriggerRatePct": 46.36,
+        "ratioToRegularMedian": 0.69
+      },
+      {
+        "id": "turn_giant_poach",
+        "category": "career_turn",
+        "baseWeight": 11,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 5677,
+        "careersTriggered": 3541,
+        "careerTriggerRatePct": 70.82,
+        "ratioToRegularMedian": null
+      },
+      {
+        "id": "meme_hltv_bench_rumor",
+        "category": "esports_meme",
+        "baseWeight": 10,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 4828,
+        "careersTriggered": 3235,
+        "careerTriggerRatePct": 64.7,
+        "ratioToRegularMedian": 0.55
+      },
+      {
+        "id": "turn_cs2_transition",
+        "category": "career_turn",
+        "baseWeight": 30,
+        "cooldownPolicy": "ONCE_PER_CAREER",
+        "totalTriggers": 4124,
+        "careersTriggered": 4124,
+        "careerTriggerRatePct": 82.48,
+        "ratioToRegularMedian": null
+      },
+      {
+        "id": "meme_empty_frag_discourse",
+        "category": "esports_meme",
+        "baseWeight": 12,
+        "cooldownPolicy": "REPEATABLE",
+        "totalTriggers": 3986,
+        "careersTriggered": 1071,
+        "careerTriggerRatePct": 21.42,
+        "ratioToRegularMedian": 0.46
+      },
+      {
+        "id": "regional_apac_late_night_support",
+        "category": "regional",
+        "baseWeight": 14,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 3804,
+        "careersTriggered": 1004,
+        "careerTriggerRatePct": 20.08,
+        "ratioToRegularMedian": 0.43
+      },
+      {
+        "id": "regional_am_transatlantic_grind",
+        "category": "regional",
+        "baseWeight": 14,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 2562,
+        "careersTriggered": 989,
+        "careerTriggerRatePct": 19.78,
+        "ratioToRegularMedian": 0.29
+      },
+      {
+        "id": "turn_star_to_igl",
+        "category": "career_turn",
+        "baseWeight": 6,
+        "cooldownPolicy": "ONCE_PER_CAREER",
+        "totalTriggers": 2308,
+        "careersTriggered": 2308,
+        "careerTriggerRatePct": 46.16,
+        "ratioToRegularMedian": null
+      },
+      {
+        "id": "turn_international_language_barrier",
+        "category": "career_turn",
+        "baseWeight": 15,
+        "cooldownPolicy": "ONCE_PER_CAREER",
+        "totalTriggers": 2239,
+        "careersTriggered": 2239,
+        "careerTriggerRatePct": 44.78,
+        "ratioToRegularMedian": null
+      },
+      {
+        "id": "lore_niko_cologne_obsession",
+        "category": "cs_lore",
+        "baseWeight": 10,
+        "cooldownPolicy": "ONCE_PER_CAREER",
+        "totalTriggers": 2096,
+        "careersTriggered": 2096,
+        "careerTriggerRatePct": 41.92,
+        "ratioToRegularMedian": 0.24
+      },
+      {
+        "id": "lore_roster_power_struggle",
+        "category": "cs_lore",
+        "baseWeight": 9,
+        "cooldownPolicy": "ONCE_PER_CAREER",
+        "totalTriggers": 2087,
+        "careersTriggered": 2087,
+        "careerTriggerRatePct": 41.74,
+        "ratioToRegularMedian": 0.24
+      },
+      {
+        "id": "lore_awp_drop_showboat",
+        "category": "cs_lore",
+        "baseWeight": 10,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 2050,
+        "careersTriggered": 1004,
+        "careerTriggerRatePct": 20.08,
+        "ratioToRegularMedian": 0.23
+      },
+      {
+        "id": "regional_cis_faceit_marathon",
+        "category": "regional",
+        "baseWeight": 14,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 1778,
+        "careersTriggered": 683,
+        "careerTriggerRatePct": 13.66,
+        "ratioToRegularMedian": 0.2
+      },
+      {
+        "id": "turn_graceful_retirement",
+        "category": "career_turn",
+        "baseWeight": 25,
+        "cooldownPolicy": "COOLDOWN_YEARS",
+        "totalTriggers": 0,
+        "careersTriggered": 0,
+        "careerTriggerRatePct": 0,
+        "ratioToRegularMedian": null,
+        "note": "dedicated_retirement_flow"
+      }
+    ]
+  },
+  "achievements": {
+    "deadAchievementIds": [],
+    "outOfBandStandardIds": [],
+    "outOfBandEpicIds": [],
+    "items": [
+      {
+        "id": "global_mercenary",
+        "name": "五湖四海雇佣兵",
+        "scope": "worldline",
+        "tier": "standard",
+        "unlockCount": 1319,
+        "unlockRatePct": 26.38
+      },
+      {
+        "id": "life_game_hero",
+        "name": "生涯之战",
+        "scope": "local",
+        "tier": "standard",
+        "unlockCount": 1219,
+        "unlockRatePct": 24.38
+      },
+      {
+        "id": "active_legend_2027",
+        "name": "未完待续：现役封神",
+        "scope": "worldline",
+        "tier": "standard",
+        "unlockCount": 1174,
+        "unlockRatePct": 23.48
+      },
+      {
+        "id": "dark_horse_qualifier",
+        "name": "预选赛黑马",
+        "scope": "local",
+        "tier": "standard",
+        "unlockCount": 1143,
+        "unlockRatePct": 22.86
+      },
+      {
+        "id": "graceful_exit",
+        "name": "急流勇退",
+        "scope": "local",
+        "tier": "standard",
+        "unlockCount": 937,
+        "unlockRatePct": 18.74
+      },
+      {
+        "id": "one_club_man",
+        "name": "一人一城",
+        "scope": "worldline",
+        "tier": "standard",
+        "unlockCount": 556,
+        "unlockRatePct": 11.12
+      },
+      {
+        "id": "cs2_era_survivor",
+        "name": "双版本常青树",
+        "scope": "worldline",
+        "tier": "standard",
+        "unlockCount": 446,
+        "unlockRatePct": 8.92
+      },
+      {
+        "id": "language_barrier_cleared",
+        "name": "留洋破壁",
+        "scope": "local",
+        "tier": "standard",
+        "unlockCount": 421,
+        "unlockRatePct": 8.42
+      },
+      {
+        "id": "grand_slam_dynasty",
+        "name": "王朝时代",
+        "scope": "worldline",
+        "tier": "standard",
+        "unlockCount": 367,
+        "unlockRatePct": 7.34
+      },
+      {
+        "id": "bo5_budapest_champion",
+        "name": "BO5 铁血 Major 王",
+        "scope": "worldline",
+        "tier": "standard",
+        "unlockCount": 328,
+        "unlockRatePct": 6.56
+      },
+      {
+        "id": "stage_choker_050",
+        "name": "大舞台犯罪现场",
+        "scope": "local",
+        "tier": "standard",
+        "unlockCount": 270,
+        "unlockRatePct": 5.4
+      },
+      {
+        "id": "igl_major_mastermind",
+        "name": "冠军指挥官",
+        "scope": "worldline",
+        "tier": "epic_hidden",
+        "unlockCount": 199,
+        "unlockRatePct": 3.98
+      },
+      {
+        "id": "cs_pension_collector",
+        "name": "CS 养老金领取者",
+        "scope": "local",
+        "tier": "epic_hidden",
+        "unlockCount": 198,
+        "unlockRatePct": 3.96
+      },
+      {
+        "id": "hltv_top1_crowned",
+        "name": "年度世界第一",
+        "scope": "worldline",
+        "tier": "epic_hidden",
+        "unlockCount": 197,
+        "unlockRatePct": 3.94
+      },
+      {
+        "id": "empty_frag_king",
+        "name": "顶级空砍王",
+        "scope": "local",
+        "tier": "epic_hidden",
+        "unlockCount": 171,
+        "unlockRatePct": 3.42
+      },
+      {
+        "id": "major_mvp_award",
+        "name": "殿堂级 MVP",
+        "scope": "local",
+        "tier": "epic_hidden",
+        "unlockCount": 102,
+        "unlockRatePct": 2.04
+      },
+      {
+        "id": "retired_abstract_ending",
+        "name": "抽象挂鼠结局",
+        "scope": "local",
+        "tier": "epic_hidden",
+        "unlockCount": 96,
+        "unlockRatePct": 1.92
+      },
+      {
+        "id": "bench_twistzz_no_mountain",
+        "name": "守护玩机器膝盖",
+        "scope": "worldline",
+        "tier": "epic_hidden",
+        "unlockCount": 73,
+        "unlockRatePct": 1.46
+      },
+      {
+        "id": "cncs_major_champion",
+        "name": "CNCS 夺得 Major",
+        "scope": "worldline",
+        "tier": "epic_hidden",
+        "unlockCount": 47,
+        "unlockRatePct": 0.94
+      },
+      {
+        "id": "apac_major_champion",
+        "name": "亚太奇迹",
+        "scope": "worldline",
+        "tier": "epic_hidden",
+        "unlockCount": 25,
+        "unlockRatePct": 0.5
+      },
+      {
+        "id": "fix_niko_cologne_2026",
+        "name": "修正科隆世界线",
+        "scope": "worldline",
+        "tier": "epic_hidden",
+        "unlockCount": 17,
+        "unlockRatePct": 0.34
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "zero_errors",
+      "label": "零异常抛错",
+      "actual": "0",
+      "target": "0",
+      "pass": true
+    },
+    {
+      "id": "rating_mean",
+      "label": "全生涯 Rating 均值",
+      "actual": "1.025",
+      "target": "1.010–1.050",
+      "pass": true
+    },
+    {
+      "id": "rating_p95",
+      "label": "赛事 Rating P95",
+      "actual": "1.240",
+      "target": "1.200–1.260",
+      "pass": true
+    },
+    {
+      "id": "igl_role_gap",
+      "label": "明星位(非IGL) - 纯IGL 均分差",
+      "actual": "0.066",
+      "target": "0.050–0.080",
+      "pass": true
+    },
+    {
+      "id": "hltv_top20_rate",
+      "label": "活跃 T1 赛季 TOP20 入选率",
+      "actual": "14.54%",
+      "target": "12.00%–18.00%",
+      "pass": true
+    },
+    {
+      "id": "hltv_top1_rate",
+      "label": "活跃 T1 赛季 TOP1 入选率",
+      "actual": "0.92%",
+      "target": "0.50%–1.50%",
+      "pass": true
+    },
+    {
+      "id": "hltv_sub100_rate",
+      "label": "Rating < 1.00 进 TOP20 概率",
+      "actual": "0.11% (10/9126, Top10=0)",
+      "target": "< 0.50%",
+      "pass": true
+    },
+    {
+      "id": "major_champ_career_rate",
+      "label": "生涯至少 1 座 Major 冠军占比",
+      "actual": "13.92%",
+      "target": "8.00%–18.00%",
+      "pass": true
+    },
+    {
+      "id": "non2027_retire_age",
+      "label": "非 2027 截断样本平均退役年龄",
+      "actual": "31.72 岁 (n=1239)",
+      "target": "29.00–33.00 岁",
+      "pass": true
+    },
+    {
+      "id": "abrupt_ending_rate",
+      "label": "抽象结局合计占比",
+      "actual": "1.92%",
+      "target": "1.00%–3.00%",
+      "pass": true
+    },
+    {
+      "id": "regular_event_balance",
+      "label": "普通事件最大/中位数比 & 零死事件",
+      "actual": "max=2.03x, dead=0",
+      "target": "<= 3.00x & dead = 0",
+      "pass": true
+    },
+    {
+      "id": "achievement_dead_zero",
+      "label": "零死成就 (0% 达成)",
+      "actual": "0",
+      "target": "0",
+      "pass": true
+    },
+    {
+      "id": "achievement_band",
+      "label": "成就达成率区间 (常规 2-35% / 史诗 0.3-5%)",
+      "actual": "outStd=0, outEpic=0",
+      "target": "outStd=0, outEpic=0",
+      "pass": true
+    }
+  ],
+  "allChecksPassed": true
+}

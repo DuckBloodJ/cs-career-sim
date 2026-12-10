@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "vite build"
+    "build": "vite build",
+    "sim:balance": "vite-node --script scripts/monte-carlo.ts"
   },
   "dependencies": {
     "framer-motion": "^11.15.0",
