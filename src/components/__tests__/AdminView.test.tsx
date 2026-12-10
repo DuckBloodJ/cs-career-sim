@@ -19,6 +19,12 @@ import {
 } from '../../data';
 import { EMOJI_PATTERN } from '../../engine';
 import { AdminView } from '../AdminView';
+import {
+  nextUniqueId,
+  parseEffectValue,
+  splitCommaList,
+  splitLineList,
+} from '../AdminView/adminApi';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -150,5 +156,30 @@ describe('AdminView: local dev /admin data workbench UI and DESIGN.md compliance
       expect(content.includes('transition-all'), `transition-all found in ${file}`).toBe(false);
       expect(content).not.toMatch(/rounded-(md|lg|xl|full)/);
     }
+  });
+
+  it('generates collision-free IDs after deletion and parses list/effect values cleanly', () => {
+    expect(nextUniqueId('hist_2020', ['hist_2020_2', 'hist_2020_3'])).toBe('hist_2020_4');
+    expect(splitCommaList('Mirage, Inferno， Nuke, ')).toEqual(['Mirage', 'Inferno', 'Nuke']);
+    expect(splitLineList('line 1\n\n line 2 \n')).toEqual(['line 1', 'line 2']);
+    expect(parseEffectValue('1.05')).toBe(1.05);
+    expect(parseEffectValue('-0.5')).toBe(-0.5);
+    expect(parseEffectValue('true')).toBe(true);
+    expect(parseEffectValue('false')).toBe(false);
+    expect(parseEffectValue('custom_tag')).toBe('custom_tag');
+  });
+
+  it('surfaces out-of-sync finalist/winner options explicitly instead of masking stale state', () => {
+    const dataset = buildFixtureDataset();
+    const era2026 = structuredClone(dataset.scheduleTeams.eras['2026']!);
+    era2026.schedule[0]!.realFinalists = ['removed_team_a', era2026.schedule[0]!.participants[0]!];
+    era2026.schedule[0]!.realWinner = 'stale_winner';
+    dataset.scheduleTeams.eras['2026'] = era2026;
+
+    const html = renderToStaticMarkup(
+      <AdminView initialData={dataset} initialTab="schedule-teams" />,
+    );
+    expect(html).toContain('removed_team_a (未参赛)');
+    expect(html).toContain('stale_winner (非决赛队)');
   });
 });

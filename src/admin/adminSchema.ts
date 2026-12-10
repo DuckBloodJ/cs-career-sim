@@ -227,6 +227,7 @@ export function isAdminCategory(value: string): value is AdminCategory {
 export function validateTeamsData(
   teams: unknown,
   allEras?: Record<string, EraYearConfig>,
+  historicalEvents?: readonly HistoricalEraEvent[],
 ): AdminValidationResult {
   const errors: string[] = [];
   if (!Array.isArray(teams) || teams.length === 0) {
@@ -339,20 +340,32 @@ export function validateTeamsData(
     validTeams.push(raw as unknown as TeamConfig);
   }
 
-  if (allEras && errors.length === 0) {
+  if ((allEras || historicalEvents) && errors.length === 0) {
     const teamById = new Map(validTeams.map((t) => [t.id, t]));
-    for (const era of Object.values(allEras)) {
-      if (!era || !Array.isArray(era.schedule)) continue;
-      for (const item of era.schedule) {
-        if (!item || !Array.isArray(item.participants)) continue;
-        for (const teamId of item.participants) {
-          const team = teamById.get(teamId);
-          if (!team) {
-            errors.push(`eras.${era.year}.${item.id}: 参赛队伍 "${teamId}" 在 teams.json 中不存在`);
-          } else if (
-            !team.snapshots.some((s) => s.years[0] <= era.year && era.year <= s.years[1])
-          ) {
-            errors.push(`eras.${era.year}.${item.id}: 战队 "${teamId}" 缺少覆盖 ${era.year} 年的快照`);
+    if (allEras) {
+      for (const era of Object.values(allEras)) {
+        if (!era || !Array.isArray(era.schedule)) continue;
+        for (const item of era.schedule) {
+          if (!item || !Array.isArray(item.participants)) continue;
+          for (const teamId of item.participants) {
+            const team = teamById.get(teamId);
+            if (!team) {
+              errors.push(`eras.${era.year}.${item.id}: 参赛队伍 "${teamId}" 在 teams.json 中不存在`);
+            } else if (
+              !team.snapshots.some((s) => s.years[0] <= era.year && era.year <= s.years[1])
+            ) {
+              errors.push(`eras.${era.year}.${item.id}: 战队 "${teamId}" 缺少覆盖 ${era.year} 年的快照`);
+            }
+          }
+        }
+      }
+    }
+    if (historicalEvents) {
+      for (const hist of historicalEvents) {
+        if (hist.scope !== 'team_specific' || !Array.isArray(hist.targetTeamIds)) continue;
+        for (const teamId of hist.targetTeamIds) {
+          if (!teamById.has(teamId)) {
+            errors.push(`historicalEvents.${hist.id}: 涉事战队 "${teamId}" 在 teams.json 中不存在`);
           }
         }
       }
@@ -623,6 +636,55 @@ export function validateEventsData(
       if (typeof tr.baseWeight !== 'number' || !Number.isFinite(tr.baseWeight) || tr.baseWeight <= 0) {
         errors.push(`${p}.trigger.baseWeight: 必须为大于 0 的数字`);
       }
+      if (
+        tr.minYear !== undefined &&
+        (typeof tr.minYear !== 'number' || !Number.isInteger(tr.minYear) || !VALID_YEAR_SET.has(tr.minYear))
+      ) {
+        errors.push(`${p}.trigger.minYear: 必须为 2014–2027 整数`);
+      }
+      if (
+        tr.maxYear !== undefined &&
+        (typeof tr.maxYear !== 'number' || !Number.isInteger(tr.maxYear) || !VALID_YEAR_SET.has(tr.maxYear))
+      ) {
+        errors.push(`${p}.trigger.maxYear: 必须为 2014–2027 整数`);
+      }
+      if (typeof tr.minYear === 'number' && typeof tr.maxYear === 'number' && tr.minYear > tr.maxYear) {
+        errors.push(`${p}.trigger: minYear 不能大于 maxYear`);
+      }
+      if (
+        tr.minAge !== undefined &&
+        (typeof tr.minAge !== 'number' || !Number.isInteger(tr.minAge) || tr.minAge < 15 || tr.minAge > 60)
+      ) {
+        errors.push(`${p}.trigger.minAge: 必须为 15–60 整数`);
+      }
+      if (
+        tr.maxAge !== undefined &&
+        (typeof tr.maxAge !== 'number' || !Number.isInteger(tr.maxAge) || tr.maxAge < 15 || tr.maxAge > 60)
+      ) {
+        errors.push(`${p}.trigger.maxAge: 必须为 15–60 整数`);
+      }
+      if (typeof tr.minAge === 'number' && typeof tr.maxAge === 'number' && tr.minAge > tr.maxAge) {
+        errors.push(`${p}.trigger: minAge 不能大于 maxAge`);
+      }
+      if (
+        tr.minRating !== undefined &&
+        (typeof tr.minRating !== 'number' || !Number.isFinite(tr.minRating) || tr.minRating < 0)
+      ) {
+        errors.push(`${p}.trigger.minRating: 必须为非负有限数字`);
+      }
+      if (
+        tr.maxRating !== undefined &&
+        (typeof tr.maxRating !== 'number' || !Number.isFinite(tr.maxRating) || tr.maxRating < 0)
+      ) {
+        errors.push(`${p}.trigger.maxRating: 必须为非负有限数字`);
+      }
+      if (
+        typeof tr.minRating === 'number' &&
+        typeof tr.maxRating === 'number' &&
+        tr.minRating > tr.maxRating
+      ) {
+        errors.push(`${p}.trigger: minRating 不能大于 maxRating`);
+      }
       if (tr.regions !== undefined) {
         if (!Array.isArray(tr.regions) || !tr.regions.every((r) => typeof r === 'string' && VALID_REGION_SET.has(r))) {
           errors.push(`${p}.trigger.regions: 包含无效赛区`);
@@ -845,8 +907,16 @@ export function validateHistoricalEventsData(
     }
 
     if (!isNonEmptyString(entry.title)) errors.push(`${p}.title: 不能为空`);
-    if (!isNonEmptyString(entry.involvedPrompt)) errors.push(`${p}.involvedPrompt: 不能为空`);
-    if (!isNonEmptyString(entry.observerNewsText)) errors.push(`${p}.observerNewsText: 不能为空`);
+    if (!isNonEmptyString(entry.involvedPrompt)) {
+      errors.push(`${p}.involvedPrompt: 不能为空`);
+    } else {
+      validatePlaceholders(entry.involvedPrompt, `${p}.involvedPrompt`, errors);
+    }
+    if (!isNonEmptyString(entry.observerNewsText)) {
+      errors.push(`${p}.observerNewsText: 不能为空`);
+    } else {
+      validatePlaceholders(entry.observerNewsText, `${p}.observerNewsText`, errors);
+    }
 
     if (entry.sourceUrl !== undefined) {
       if (typeof entry.sourceUrl !== 'string' || !/^https?:\/\//.test(entry.sourceUrl)) {
@@ -872,8 +942,16 @@ export function validateHistoricalEventsData(
         } else {
           choiceIds.add(choice.id);
         }
-        if (!isNonEmptyString(choice.label)) errors.push(`${cp}.label: 不能为空`);
-        if (!isNonEmptyString(choice.resultText)) errors.push(`${cp}.resultText: 不能为空`);
+        if (!isNonEmptyString(choice.label)) {
+          errors.push(`${cp}.label: 不能为空`);
+        } else {
+          validatePlaceholders(choice.label, `${cp}.label`, errors);
+        }
+        if (!isNonEmptyString(choice.resultText)) {
+          errors.push(`${cp}.resultText: 不能为空`);
+        } else {
+          validatePlaceholders(choice.resultText, `${cp}.resultText`, errors);
+        }
         if (
           typeof choice.autoWeight !== 'number' ||
           !Number.isFinite(choice.autoWeight) ||

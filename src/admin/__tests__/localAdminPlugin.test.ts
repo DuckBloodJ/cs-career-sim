@@ -252,5 +252,96 @@ describe('localAdminPlugin: Vite dev-only REST middleware & schema validation', 
     expect(badHistBody.errors.some((e) => e.includes('未知战队 ID'))).toBe(true);
     expect(badHistBody.errors.some((e) => e.includes('sourceUrl'))).toBe(true);
     expect(await readFile(join(tempDataDir, 'historicalEvents.json'), 'utf8')).toBe(originalHist);
+
+    // D. Invalid numeric trigger bounds in events.json
+    const badEvents = structuredClone(dataset.memesAchievements.events);
+    badEvents[0]!.trigger.minYear = 2026;
+    badEvents[0]!.trigger.maxYear = 2020;
+    badEvents[0]!.trigger.minRating = 1.5;
+    badEvents[0]!.trigger.maxRating = 0.8;
+    const badEventsRes = await invokeHandler(handler, 'PUT', '/api/admin/data/memes-achievements', {
+      events: badEvents,
+    });
+    expect(badEventsRes.statusCode).toBe(400);
+    const badEventsBody = badEventsRes.json() as { errors: string[] };
+    expect(badEventsBody.errors.some((e) => e.includes('minYear 不能大于 maxYear'))).toBe(true);
+    expect(badEventsBody.errors.some((e) => e.includes('minRating 不能大于 maxRating'))).toBe(true);
+
+    // E. Disallowed placeholder in historicalEvents.json + dangling team deletion check
+    const badHistPlaceholder = await invokeHandler(
+      handler,
+      'PUT',
+      '/api/admin/data/historical-events',
+      {
+        historicalEvents: [
+          {
+            id: 'hist_placeholder_err',
+            year: 2020,
+            month: 8,
+            period: 'late',
+            scope: 'era_global',
+            title: '非法占位符测试',
+            involvedPrompt: '包含非法占位符 {not_allowed}',
+            involvedChoices: [
+              { id: 'a', label: 'A', autoWeight: 50, resultText: 'resA', effects: {} },
+              { id: 'b', label: 'B', autoWeight: 50, resultText: 'resB', effects: {} },
+            ],
+            observerNewsText: 'news',
+          },
+        ],
+      },
+    );
+    expect(badHistPlaceholder.statusCode).toBe(400);
+    expect(
+      (badHistPlaceholder.json() as { errors: string[] }).errors.some((e) =>
+        e.includes('{not_allowed}'),
+      ),
+    ).toBe(true);
+
+    // Save a valid team_specific historical event referencing a team unused in eras, then try deleting it
+    const unusedTeam = structuredClone(dataset.scheduleTeams.teams[0]!);
+    unusedTeam.id = 'temp_hist_club';
+    unusedTeam.name = 'Temp Hist Club';
+    unusedTeam.shortName = 'THC';
+    const addTeamRes = await invokeHandler(handler, 'PUT', '/api/admin/data/schedule-teams', {
+      teams: [...dataset.scheduleTeams.teams, unusedTeam],
+    });
+    expect(addTeamRes.statusCode).toBe(200);
+
+    const addHistRes = await invokeHandler(handler, 'PUT', '/api/admin/data/historical-events', {
+      historicalEvents: [
+        {
+          id: 'temp_hist_event_2020',
+          year: 2020,
+          month: 8,
+          period: 'late',
+          scope: 'team_specific',
+          targetTeamIds: ['temp_hist_club'],
+          title: '临时涉事事件',
+          involvedPrompt: '{team} 触发临时事件。',
+          involvedChoices: [
+            { id: 'a', label: 'A', autoWeight: 50, resultText: '{id} 选择 A', effects: {} },
+            { id: 'b', label: 'B', autoWeight: 50, resultText: '{id} 选择 B', effects: {} },
+          ],
+          observerNewsText: '旁观新闻。',
+        },
+      ],
+    });
+    expect(addHistRes.statusCode).toBe(200);
+
+    const delReferencedTeamRes = await invokeHandler(
+      handler,
+      'PUT',
+      '/api/admin/data/schedule-teams',
+      {
+        teams: dataset.scheduleTeams.teams,
+      },
+    );
+    expect(delReferencedTeamRes.statusCode).toBe(400);
+    expect(
+      (delReferencedTeamRes.json() as { errors: string[] }).errors.some((e) =>
+        e.includes('temp_hist_club'),
+      ),
+    ).toBe(true);
   });
 });

@@ -264,7 +264,10 @@ export function createAdminApiHandler(dataDir: string) {
 
         let effectiveTeams = diskTeams;
         if (hasTeams) {
-          const teamCheck = validateTeamsData(body.teams, nextEras);
+          const diskHist = await readJsonFile<HistoricalEraEvent[]>(
+            join(dataDir, 'historicalEvents.json'),
+          );
+          const teamCheck = validateTeamsData(body.teams, nextEras, diskHist);
           errors.push(...teamCheck.errors);
           if (teamCheck.ok) {
             effectiveTeams = body.teams as TeamConfig[];

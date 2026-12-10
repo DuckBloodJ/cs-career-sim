@@ -26,7 +26,7 @@ import type {
 } from '../../types';
 import { CountryFlag } from '../CountryFlag';
 import { TeamLogo } from '../TeamLogo';
-import { ConfirmDeleteButton } from './AdminPrimitives';
+import { ConfirmDeleteButton, TokenListInput } from './AdminPrimitives';
 import {
   BTN_PRIMARY_CLS,
   BTN_SECONDARY_CLS,
@@ -35,8 +35,8 @@ import {
   LABEL_CLS,
   PERIOD_LABELS,
   SELECT_CLS,
+  nextUniqueId,
   sortScheduleChronologically,
-  splitCommaList,
 } from './adminApi';
 
 interface ScheduleTeamsTabProps {
@@ -67,12 +67,12 @@ export function ScheduleTeamsTab({
   const [subView, setSubView] = useState<SubView>('eras');
   const [selectedYear, setSelectedYear] = useState<string>('2026');
   const [eraQuery, setEraQuery] = useState('');
-  const [selectedTournamentId, setSelectedTournamentId] = useState<string | null>(null);
+  const [selectedTournamentIdx, setSelectedTournamentIdx] = useState<number | null>(null);
 
   const [teamQuery, setTeamQuery] = useState('');
   const [teamRegionFilter, setTeamRegionFilter] = useState<'ALL' | Region>('ALL');
   const [teamYearFilter, setTeamYearFilter] = useState<string>('ALL');
-  const [selectedTeamId, setSelectedTeamId] = useState<string | null>(teams[0]?.id ?? null);
+  const [selectedTeamIdx, setSelectedTeamIdx] = useState<number | null>(teams.length > 0 ? 0 : null);
 
   const activeEra = eras[selectedYear] ?? eras['2026'] ?? Object.values(eras)[0];
 
@@ -84,66 +84,79 @@ export function ScheduleTeamsTab({
   const filteredSchedule = useMemo(() => {
     if (!activeEra) return [];
     const q = eraQuery.trim().toLowerCase();
-    if (!q) return activeEra.schedule;
-    return activeEra.schedule.filter(
-      (item) =>
-        item.name.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q) ||
-        item.tier.toLowerCase().includes(q) ||
-        (item.format ?? '').toLowerCase().includes(q),
-    );
+    return activeEra.schedule
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (!q) return true;
+        return (
+          item.name.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q) ||
+          item.tier.toLowerCase().includes(q) ||
+          (item.format ?? '').toLowerCase().includes(q)
+        );
+      });
   }, [activeEra, eraQuery]);
 
-  const activeTournament = useMemo(() => {
-    if (!activeEra) return null;
-    if (selectedTournamentId) {
-      const found = activeEra.schedule.find((t) => t.id === selectedTournamentId);
-      if (found) return found;
+  const activeTournamentIdx = useMemo(() => {
+    if (!activeEra || activeEra.schedule.length === 0) return -1;
+    if (
+      selectedTournamentIdx !== null &&
+      selectedTournamentIdx >= 0 &&
+      selectedTournamentIdx < activeEra.schedule.length
+    ) {
+      return selectedTournamentIdx;
     }
-    return filteredSchedule[0] ?? activeEra.schedule[0] ?? null;
-  }, [activeEra, filteredSchedule, selectedTournamentId]);
+    return filteredSchedule[0]?.idx ?? 0;
+  }, [activeEra, filteredSchedule, selectedTournamentIdx]);
+
+  const activeTournament =
+    activeEra && activeTournamentIdx >= 0 ? activeEra.schedule[activeTournamentIdx] ?? null : null;
 
   const filteredTeams = useMemo(() => {
     const q = teamQuery.trim().toLowerCase();
     const yrNum = teamYearFilter === 'ALL' ? null : Number(teamYearFilter);
-    return teams.filter((team) => {
-      if (teamRegionFilter !== 'ALL' && team.region !== teamRegionFilter) return false;
-      if (yrNum !== null && !team.snapshots.some((s) => s.years[0] <= yrNum && yrNum <= s.years[1])) {
-        return false;
-      }
-      if (!q) return true;
-      const rosterHit = team.snapshots.some((s) =>
-        s.coreRoster.some((p) => p.toLowerCase().includes(q)),
-      );
-      return (
-        team.id.toLowerCase().includes(q) ||
-        team.name.toLowerCase().includes(q) ||
-        team.shortName.toLowerCase().includes(q) ||
-        rosterHit
-      );
-    });
+    return teams
+      .map((team, idx) => ({ team, idx }))
+      .filter(({ team }) => {
+        if (teamRegionFilter !== 'ALL' && team.region !== teamRegionFilter) return false;
+        if (yrNum !== null && !team.snapshots.some((s) => s.years[0] <= yrNum && yrNum <= s.years[1])) {
+          return false;
+        }
+        if (!q) return true;
+        const rosterHit = team.snapshots.some((s) =>
+          s.coreRoster.some((p) => p.toLowerCase().includes(q)),
+        );
+        return (
+          team.id.toLowerCase().includes(q) ||
+          team.name.toLowerCase().includes(q) ||
+          team.shortName.toLowerCase().includes(q) ||
+          rosterHit
+        );
+      });
   }, [teams, teamQuery, teamRegionFilter, teamYearFilter]);
 
-  const activeTeam = useMemo(() => {
-    if (selectedTeamId) {
-      const found = teams.find((t) => t.id === selectedTeamId);
-      if (found) return found;
+  const activeTeamIdx = useMemo(() => {
+    if (teams.length === 0) return -1;
+    if (selectedTeamIdx !== null && selectedTeamIdx >= 0 && selectedTeamIdx < teams.length) {
+      return selectedTeamIdx;
     }
-    return filteredTeams[0] ?? teams[0] ?? null;
-  }, [filteredTeams, selectedTeamId, teams]);
+    return filteredTeams[0]?.idx ?? 0;
+  }, [filteredTeams, selectedTeamIdx, teams]);
+
+  const activeTeam = activeTeamIdx >= 0 ? teams[activeTeamIdx] ?? null : null;
 
   const patchEra = (updater: (era: EraYearConfig) => EraYearConfig) => {
     if (!activeEra) return;
     onUpdateEra(String(activeEra.year), updater(activeEra));
   };
 
-  const patchTournament = (
-    targetId: string,
+  const patchTournamentAt = (
+    targetIdx: number,
     updater: (item: TournamentScheduleItem) => TournamentScheduleItem,
   ) => {
     patchEra((era) => ({
       ...era,
-      schedule: era.schedule.map((item) => (item.id === targetId ? updater(item) : item)),
+      schedule: era.schedule.map((item, idx) => (idx === targetIdx ? updater(item) : item)),
     }));
   };
 
@@ -153,11 +166,21 @@ export function ScheduleTeamsTab({
     const seedTeams = eligibleTeamsForYear.slice(0, 4).map((t) => t.id);
     const participants =
       seedTeams.length >= 4 ? seedTeams : teams.slice(0, 4).map((t) => t.id);
-    const newId = `custom_event_${yr}_${activeEra.schedule.length + 1}`;
+    const newId = nextUniqueId(
+      `custom_event_${yr}`,
+      activeEra.schedule.map((item) => item.id),
+    );
     const lastItem = activeEra.schedule[activeEra.schedule.length - 1];
-    const nextMonth = Math.min(12, Math.max(1, (lastItem?.month ?? 11) + (lastItem?.period === 'late' ? 1 : 0)));
-    const nextPeriod: Period =
-      lastItem?.period === 'early' ? 'mid' : lastItem?.period === 'mid' ? 'late' : 'late';
+    let nextMonth = lastItem?.month ?? 11;
+    let nextPeriod: Period = 'late';
+    if (lastItem) {
+      if (lastItem.period === 'early') nextPeriod = 'mid';
+      else if (lastItem.period === 'mid') nextPeriod = 'late';
+      else if (lastItem.month < 12) {
+        nextMonth = lastItem.month + 1;
+        nextPeriod = 'early';
+      }
+    }
 
     const created: TournamentScheduleItem = {
       id: newId,
@@ -176,32 +199,35 @@ export function ScheduleTeamsTab({
       realFinalists: [participants[0] ?? 'vitality', participants[1] ?? 'navi'],
       realWinner: participants[0] ?? 'vitality',
     };
+    const nextIdx = activeEra.schedule.length;
     patchEra((era) => ({
       ...era,
       schedule: [...era.schedule, created],
     }));
-    setSelectedTournamentId(newId);
+    setSelectedTournamentIdx(nextIdx);
   };
 
-  const handleDeleteTournament = (id: string) => {
+  const handleDeleteTournament = (targetIdx: number) => {
     if (!activeEra) return;
-    const remaining = activeEra.schedule.filter((item) => item.id !== id);
+    const remaining = activeEra.schedule.filter((_, idx) => idx !== targetIdx);
     patchEra((era) => ({ ...era, schedule: remaining }));
-    if (selectedTournamentId === id) {
-      setSelectedTournamentId(remaining[0]?.id ?? null);
-    }
+    setSelectedTournamentIdx(remaining.length > 0 ? Math.min(targetIdx, remaining.length - 1) : null);
   };
 
-  const patchTeam = (teamId: string, updater: (team: TeamConfig) => TeamConfig) => {
-    onUpdateTeams(teams.map((t) => (t.id === teamId ? updater(t) : t)));
+  const patchTeamAt = (targetIdx: number, updater: (team: TeamConfig) => TeamConfig) => {
+    onUpdateTeams(teams.map((t, idx) => (idx === targetIdx ? updater(t) : t)));
   };
 
   const handleAddTeam = () => {
-    const newId = `custom_team_${teams.length + 1}`;
+    const newId = nextUniqueId(
+      'custom_team',
+      teams.map((t) => t.id),
+    );
+    const suffix = newId.split('_').pop() ?? String(teams.length + 1);
     const created: TeamConfig = {
       id: newId,
-      name: `New Squad ${teams.length + 1}`,
-      shortName: `NS${String(teams.length + 1).slice(-2)}`,
+      name: `New Squad ${suffix}`,
+      shortName: `NS${suffix.slice(-2)}`,
       region: 'EU',
       countryCode: 'EU',
       isInternational: true,
@@ -217,16 +243,15 @@ export function ScheduleTeamsTab({
         },
       ],
     };
+    const nextIdx = teams.length;
     onUpdateTeams([...teams, created]);
-    setSelectedTeamId(newId);
+    setSelectedTeamIdx(nextIdx);
   };
 
-  const handleDeleteTeam = (teamId: string) => {
-    const remaining = teams.filter((t) => t.id !== teamId);
+  const handleDeleteTeam = (targetIdx: number) => {
+    const remaining = teams.filter((_, idx) => idx !== targetIdx);
     onUpdateTeams(remaining);
-    if (selectedTeamId === teamId) {
-      setSelectedTeamId(remaining[0]?.id ?? null);
-    }
+    setSelectedTeamIdx(remaining.length > 0 ? Math.min(targetIdx, remaining.length - 1) : null);
   };
 
   return (
@@ -284,12 +309,18 @@ export function ScheduleTeamsTab({
             />
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                const currentItem = activeTournament;
+                const sorted = sortScheduleChronologically(activeEra.schedule);
                 patchEra((era) => ({
                   ...era,
-                  schedule: sortScheduleChronologically(era.schedule),
-                }))
-              }
+                  schedule: sorted,
+                }));
+                if (currentItem) {
+                  const movedIdx = sorted.indexOf(currentItem);
+                  if (movedIdx >= 0) setSelectedTournamentIdx(movedIdx);
+                }
+              }}
               className={BTN_SECONDARY_CLS}
             >
               按时间排序
@@ -382,7 +413,7 @@ export function ScheduleTeamsTab({
                   data-era-year={yr}
                   onClick={() => {
                     setSelectedYear(key);
-                    setSelectedTournamentId(null);
+                    setSelectedTournamentIdx(null);
                   }}
                   className={`font-num relative flex h-9 flex-1 min-w-[68px] items-center justify-center gap-1 border-r border-[var(--border-subtle)] px-2 text-[12px] transition-[background-color,color] duration-150 focus-visible:relative focus-visible:z-10 ${
                     isSelected
@@ -452,16 +483,14 @@ export function ScheduleTeamsTab({
                 <label htmlFor="era-events" className={LABEL_CLS}>
                   时代事件 ID (逗号分隔)
                 </label>
-                <input
+                <TokenListInput
+                  key={`era_events_${activeEra.year}`}
                   id="era-events"
-                  type="text"
                   name="era_events"
-                  autoComplete="off"
-                  spellCheck={false}
                   placeholder="如 cs2_release_2023…"
-                  value={activeEra.eraEvents.join(', ')}
-                  onChange={(e) =>
-                    patchEra((era) => ({ ...era, eraEvents: splitCommaList(e.target.value) }))
+                  values={activeEra.eraEvents}
+                  onChange={(nextEvents) =>
+                    patchEra((era) => ({ ...era, eraEvents: nextEvents }))
                   }
                   className={`${INPUT_CLS} font-num mt-1`}
                 />
@@ -528,11 +557,11 @@ export function ScheduleTeamsTab({
                       </td>
                     </tr>
                   ) : (
-                    filteredSchedule.map((item) => {
-                      const isSelected = activeTournament?.id === item.id;
+                    filteredSchedule.map(({ item, idx }) => {
+                      const isSelected = activeTournamentIdx === idx;
                       return (
                         <tr
-                          key={item.id}
+                          key={`${activeEra.year}_${idx}`}
                           className={`transition-[background-color] duration-150 ${
                             isSelected
                               ? 'bg-[var(--bg-elevated)]'
@@ -545,7 +574,8 @@ export function ScheduleTeamsTab({
                           <td className="max-w-[260px] px-3 py-2">
                             <button
                               type="button"
-                              onClick={() => setSelectedTournamentId(item.id)}
+                              aria-current={isSelected ? 'true' : undefined}
+                              onClick={() => setSelectedTournamentIdx(idx)}
                               className="block w-full text-left"
                             >
                               <span className="block truncate font-semibold text-[var(--text-primary)]">
@@ -606,9 +636,9 @@ export function ScheduleTeamsTab({
                     </p>
                   </div>
                   <ConfirmDeleteButton
-                    key={`del_t_${activeEra.year}_${activeTournament.id}`}
+                    key={`del_t_${activeEra.year}_${activeTournamentIdx}`}
                     compact
-                    onConfirm={() => handleDeleteTournament(activeTournament.id)}
+                    onConfirm={() => handleDeleteTournament(activeTournamentIdx)}
                   />
                 </div>
 
@@ -625,10 +655,8 @@ export function ScheduleTeamsTab({
                       spellCheck={false}
                       value={activeTournament.id}
                       onChange={(e) => {
-                        const oldId = activeTournament.id;
                         const nextId = e.target.value;
-                        patchTournament(oldId, (it) => ({ ...it, id: nextId }));
-                        setSelectedTournamentId(nextId);
+                        patchTournamentAt(activeTournamentIdx, (it) => ({ ...it, id: nextId }));
                       }}
                       className={`${INPUT_CLS} font-num mt-1`}
                     />
@@ -644,7 +672,7 @@ export function ScheduleTeamsTab({
                       autoComplete="off"
                       value={activeTournament.name}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           name: e.target.value,
                         }))
@@ -661,11 +689,12 @@ export function ScheduleTeamsTab({
                       id="t-month"
                       type="number"
                       name="tournament_month"
+                      autoComplete="off"
                       min={1}
                       max={12}
                       value={activeTournament.month}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           month: Number(e.target.value) || 1,
                         }))
@@ -682,7 +711,7 @@ export function ScheduleTeamsTab({
                       name="tournament_period"
                       value={activeTournament.period}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           period: e.target.value as Period,
                         }))
@@ -707,7 +736,7 @@ export function ScheduleTeamsTab({
                       value={activeTournament.tier}
                       onChange={(e) => {
                         const nextTier = e.target.value as TournamentTier;
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           tier: nextTier,
                           lodLevel: nextTier === 'MAJOR' ? 3 : it.lodLevel,
@@ -732,7 +761,7 @@ export function ScheduleTeamsTab({
                       value={activeTournament.format ?? ''}
                       onChange={(e) => {
                         const val = e.target.value;
-                        patchTournament(activeTournament.id, (it) => {
+                        patchTournamentAt(activeTournamentIdx, (it) => {
                           if (!val) {
                             const copy = { ...it };
                             delete copy.format;
@@ -761,7 +790,7 @@ export function ScheduleTeamsTab({
                       name="tournament_lod"
                       value={String(activeTournament.lodLevel)}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           lodLevel: Number(e.target.value) as 1 | 2 | 3,
                         }))
@@ -782,7 +811,7 @@ export function ScheduleTeamsTab({
                       name="tournament_finalFormat"
                       value={activeTournament.finalFormat}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           finalFormat: e.target.value as 'BO3' | 'BO5',
                         }))
@@ -803,7 +832,7 @@ export function ScheduleTeamsTab({
                       name="tournament_regionScope"
                       value={activeTournament.regionScope}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           regionScope: e.target.value as RegionScope,
                         }))
@@ -821,17 +850,15 @@ export function ScheduleTeamsTab({
                     <label htmlFor="t-stages" className={LABEL_CLS}>
                       阶段列表 (逗号分隔)
                     </label>
-                    <input
+                    <TokenListInput
+                      key={`stages_${activeEra.year}_${activeTournamentIdx}`}
                       id="t-stages"
-                      type="text"
                       name="tournament_stages"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={activeTournament.stages.join(', ')}
-                      onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                      values={activeTournament.stages}
+                      onChange={(nextStages) =>
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
-                          stages: splitCommaList(e.target.value),
+                          stages: nextStages,
                         }))
                       }
                       className={`${INPUT_CLS} font-num mt-1`}
@@ -846,7 +873,7 @@ export function ScheduleTeamsTab({
                       name="tournament_crossRegion"
                       checked={activeTournament.crossRegionInvite}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           crossRegionInvite: e.target.checked,
                         }))
@@ -861,7 +888,7 @@ export function ScheduleTeamsTab({
                       name="tournament_hasQualifier"
                       checked={activeTournament.hasQualifier}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           hasQualifier: e.target.checked,
                         }))
@@ -882,17 +909,15 @@ export function ScheduleTeamsTab({
                       {activeEra.year} 可用队 {eligibleTeamsForYear.length}
                     </span>
                   </div>
-                  <input
+                  <TokenListInput
+                    key={`participants_${activeEra.year}_${activeTournamentIdx}`}
                     id="t-participants"
-                    type="text"
                     name="tournament_participants"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={activeTournament.participants.join(', ')}
-                    onChange={(e) =>
-                      patchTournament(activeTournament.id, (it) => ({
+                    values={activeTournament.participants}
+                    onChange={(nextParticipants) =>
+                      patchTournamentAt(activeTournamentIdx, (it) => ({
                         ...it,
-                        participants: splitCommaList(e.target.value),
+                        participants: nextParticipants,
                       }))
                     }
                     className={`${INPUT_CLS} font-num`}
@@ -906,7 +931,7 @@ export function ScheduleTeamsTab({
                           type="button"
                           aria-pressed={active}
                           onClick={() =>
-                            patchTournament(activeTournament.id, (it) => {
+                            patchTournamentAt(activeTournamentIdx, (it) => {
                               const exists = it.participants.includes(team.id);
                               return {
                                 ...it,
@@ -940,14 +965,30 @@ export function ScheduleTeamsTab({
                       id="t-fin-0"
                       name="tournament_finalist_a"
                       value={activeTournament.realFinalists[0]}
-                      onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
-                          ...it,
-                          realFinalists: [e.target.value, it.realFinalists[1]],
-                        }))
-                      }
+                      onChange={(e) => {
+                        const nextFin0 = e.target.value;
+                        patchTournamentAt(activeTournamentIdx, (it) => {
+                          const nextFinalists: [string, string] = [nextFin0, it.realFinalists[1]];
+                          const nextWinner =
+                            it.realWinner === it.realFinalists[0]
+                              ? nextFin0
+                              : nextFinalists.includes(it.realWinner)
+                                ? it.realWinner
+                                : nextFin0;
+                          return {
+                            ...it,
+                            realFinalists: nextFinalists,
+                            realWinner: nextWinner,
+                          };
+                        });
+                      }}
                       className={`${SELECT_CLS} font-num mt-1`}
                     >
+                      {!activeTournament.participants.includes(activeTournament.realFinalists[0]) ? (
+                        <option value={activeTournament.realFinalists[0]}>
+                          {activeTournament.realFinalists[0]} (未参赛)
+                        </option>
+                      ) : null}
                       {activeTournament.participants.map((tid) => (
                         <option key={tid} value={tid}>
                           {tid}
@@ -963,14 +1004,30 @@ export function ScheduleTeamsTab({
                       id="t-fin-1"
                       name="tournament_finalist_b"
                       value={activeTournament.realFinalists[1]}
-                      onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
-                          ...it,
-                          realFinalists: [it.realFinalists[0], e.target.value],
-                        }))
-                      }
+                      onChange={(e) => {
+                        const nextFin1 = e.target.value;
+                        patchTournamentAt(activeTournamentIdx, (it) => {
+                          const nextFinalists: [string, string] = [it.realFinalists[0], nextFin1];
+                          const nextWinner =
+                            it.realWinner === it.realFinalists[1]
+                              ? nextFin1
+                              : nextFinalists.includes(it.realWinner)
+                                ? it.realWinner
+                                : it.realFinalists[0];
+                          return {
+                            ...it,
+                            realFinalists: nextFinalists,
+                            realWinner: nextWinner,
+                          };
+                        });
+                      }}
                       className={`${SELECT_CLS} font-num mt-1`}
                     >
+                      {!activeTournament.participants.includes(activeTournament.realFinalists[1]) ? (
+                        <option value={activeTournament.realFinalists[1]}>
+                          {activeTournament.realFinalists[1]} (未参赛)
+                        </option>
+                      ) : null}
                       {activeTournament.participants.map((tid) => (
                         <option key={tid} value={tid}>
                           {tid}
@@ -987,14 +1044,19 @@ export function ScheduleTeamsTab({
                       name="tournament_realWinner"
                       value={activeTournament.realWinner}
                       onChange={(e) =>
-                        patchTournament(activeTournament.id, (it) => ({
+                        patchTournamentAt(activeTournamentIdx, (it) => ({
                           ...it,
                           realWinner: e.target.value,
                         }))
                       }
                       className={`${SELECT_CLS} font-num mt-1`}
                     >
-                      {activeTournament.realFinalists.map((tid) => (
+                      {!activeTournament.realFinalists.includes(activeTournament.realWinner) ? (
+                        <option value={activeTournament.realWinner}>
+                          {activeTournament.realWinner} (非决赛队)
+                        </option>
+                      ) : null}
+                      {Array.from(new Set(activeTournament.realFinalists)).map((tid) => (
                         <option key={tid} value={tid}>
                           {tid}
                         </option>
@@ -1028,13 +1090,15 @@ export function ScheduleTeamsTab({
                     </td>
                   </tr>
                 ) : (
-                  filteredTeams.map((team) => {
-                    const isSelected = activeTeam?.id === team.id;
-                    const minYear = Math.min(...team.snapshots.map((s) => s.years[0]));
-                    const maxYear = Math.max(...team.snapshots.map((s) => s.years[1]));
+                  filteredTeams.map(({ team, idx }) => {
+                    const isSelected = activeTeamIdx === idx;
+                    const rangeLabel =
+                      team.snapshots.length > 0
+                        ? `${Math.min(...team.snapshots.map((s) => s.years[0]))}-${Math.max(...team.snapshots.map((s) => s.years[1]))}`
+                        : '-';
                     return (
                       <tr
-                        key={team.id}
+                        key={`team_${idx}`}
                         className={`transition-[background-color] duration-150 ${
                           isSelected
                             ? 'bg-[var(--bg-elevated)]'
@@ -1044,7 +1108,8 @@ export function ScheduleTeamsTab({
                         <td className="px-3 py-2">
                           <button
                             type="button"
-                            onClick={() => setSelectedTeamId(team.id)}
+                            aria-current={isSelected ? 'true' : undefined}
+                            onClick={() => setSelectedTeamIdx(idx)}
                             className="flex w-full min-w-0 items-center gap-2 text-left"
                           >
                             <TeamLogo teamId={team.id} shortName={team.shortName} size="sm" />
@@ -1069,7 +1134,7 @@ export function ScheduleTeamsTab({
                           {team.region}
                         </td>
                         <td className="font-num whitespace-nowrap px-2.5 py-2 text-[var(--text-secondary)]">
-                          {minYear}-{maxYear}
+                          {rangeLabel}
                         </td>
                         <td className="font-num px-2.5 py-2 text-right text-[var(--text-primary)]">
                           {team.snapshots.length}
@@ -1100,9 +1165,9 @@ export function ScheduleTeamsTab({
                   </div>
                 </div>
                 <ConfirmDeleteButton
-                  key={`del_team_${activeTeam.id}`}
+                  key={`del_team_${activeTeamIdx}`}
                   compact
-                  onConfirm={() => handleDeleteTeam(activeTeam.id)}
+                  onConfirm={() => handleDeleteTeam(activeTeamIdx)}
                 />
               </div>
 
@@ -1120,8 +1185,7 @@ export function ScheduleTeamsTab({
                     value={activeTeam.id}
                     onChange={(e) => {
                       const nextId = e.target.value;
-                      patchTeam(activeTeam.id, (t) => ({ ...t, id: nextId }));
-                      setSelectedTeamId(nextId);
+                      patchTeamAt(activeTeamIdx, (t) => ({ ...t, id: nextId }));
                     }}
                     className={`${INPUT_CLS} font-num mt-1`}
                   />
@@ -1137,7 +1201,7 @@ export function ScheduleTeamsTab({
                     autoComplete="off"
                     value={activeTeam.name}
                     onChange={(e) =>
-                      patchTeam(activeTeam.id, (t) => ({ ...t, name: e.target.value }))
+                      patchTeamAt(activeTeamIdx, (t) => ({ ...t, name: e.target.value }))
                     }
                     className={`${INPUT_CLS} mt-1`}
                   />
@@ -1155,7 +1219,7 @@ export function ScheduleTeamsTab({
                     maxLength={4}
                     value={activeTeam.shortName}
                     onChange={(e) =>
-                      patchTeam(activeTeam.id, (t) => ({
+                      patchTeamAt(activeTeamIdx, (t) => ({
                         ...t,
                         shortName: e.target.value.toUpperCase(),
                       }))
@@ -1172,7 +1236,7 @@ export function ScheduleTeamsTab({
                     name="team_region"
                     value={activeTeam.region}
                     onChange={(e) =>
-                      patchTeam(activeTeam.id, (t) => ({ ...t, region: e.target.value as Region }))
+                      patchTeamAt(activeTeamIdx, (t) => ({ ...t, region: e.target.value as Region }))
                     }
                     className={`${SELECT_CLS} font-num mt-1`}
                   >
@@ -1196,7 +1260,7 @@ export function ScheduleTeamsTab({
                     maxLength={2}
                     value={activeTeam.countryCode}
                     onChange={(e) =>
-                      patchTeam(activeTeam.id, (t) => ({
+                      patchTeamAt(activeTeamIdx, (t) => ({
                         ...t,
                         countryCode: e.target.value.toUpperCase(),
                       }))
@@ -1211,7 +1275,7 @@ export function ScheduleTeamsTab({
                       name="team_international"
                       checked={activeTeam.isInternational}
                       onChange={(e) =>
-                        patchTeam(activeTeam.id, (t) => ({
+                        patchTeamAt(activeTeamIdx, (t) => ({
                           ...t,
                           isInternational: e.target.checked,
                         }))
@@ -1232,7 +1296,7 @@ export function ScheduleTeamsTab({
                   <button
                     type="button"
                     onClick={() =>
-                      patchTeam(activeTeam.id, (t) => {
+                      patchTeamAt(activeTeamIdx, (t) => {
                         const last = t.snapshots[t.snapshots.length - 1];
                         const start = Math.min(2027, (last?.years[1] ?? 2023) + 1);
                         const nextSnap: TeamSnapshot = {
@@ -1258,7 +1322,7 @@ export function ScheduleTeamsTab({
                 <div className="space-y-2.5">
                   {activeTeam.snapshots.map((snap, sIdx) => {
                     const patchSnap = (updater: (s: TeamSnapshot) => TeamSnapshot) => {
-                      patchTeam(activeTeam.id, (t) => ({
+                      patchTeamAt(activeTeamIdx, (t) => ({
                         ...t,
                         snapshots: t.snapshots.map((item, idx) => (idx === sIdx ? updater(item) : item)),
                       }));
@@ -1274,11 +1338,11 @@ export function ScheduleTeamsTab({
                             快照 #{sIdx + 1} · {snap.years[0]}-{snap.years[1]}
                           </span>
                           <ConfirmDeleteButton
-                            key={`del_snap_${activeTeam.id}_${sIdx}`}
+                            key={`del_snap_${activeTeamIdx}_${sIdx}`}
                             compact
                             disabled={activeTeam.snapshots.length <= 1}
                             onConfirm={() =>
-                              patchTeam(activeTeam.id, (t) => ({
+                              patchTeamAt(activeTeamIdx, (t) => ({
                                 ...t,
                                 snapshots: t.snapshots.filter((_, idx) => idx !== sIdx),
                               }))
@@ -1295,6 +1359,7 @@ export function ScheduleTeamsTab({
                               id={`s-${sIdx}-y0`}
                               type="number"
                               name={`snap_${sIdx}_y0`}
+                              autoComplete="off"
                               min={2014}
                               max={2027}
                               value={snap.years[0]}
@@ -1315,6 +1380,7 @@ export function ScheduleTeamsTab({
                               id={`s-${sIdx}-y1`}
                               type="number"
                               name={`snap_${sIdx}_y1`}
+                              autoComplete="off"
                               min={2014}
                               max={2027}
                               value={snap.years[1]}
@@ -1355,6 +1421,7 @@ export function ScheduleTeamsTab({
                               id={`s-${sIdx}-pwr`}
                               type="number"
                               name={`snap_${sIdx}_power`}
+                              autoComplete="off"
                               min={0}
                               max={100}
                               value={snap.basePower}
@@ -1391,17 +1458,15 @@ export function ScheduleTeamsTab({
                             <label htmlFor={`s-${sIdx}-strong`} className={LABEL_CLS}>
                               强图 (逗号分隔)
                             </label>
-                            <input
+                            <TokenListInput
+                              key={`strong_${activeTeamIdx}_${sIdx}`}
                               id={`s-${sIdx}-strong`}
-                              type="text"
                               name={`snap_${sIdx}_strongMaps`}
-                              autoComplete="off"
-                              spellCheck={false}
-                              value={snap.strongMaps.join(', ')}
-                              onChange={(e) =>
+                              values={snap.strongMaps}
+                              onChange={(nextMaps) =>
                                 patchSnap((s) => ({
                                   ...s,
-                                  strongMaps: splitCommaList(e.target.value),
+                                  strongMaps: nextMaps,
                                 }))
                               }
                               className={`${INPUT_CLS} font-num mt-1 h-7 px-2`}
@@ -1438,14 +1503,13 @@ export function ScheduleTeamsTab({
                           <label htmlFor={`s-${sIdx}-tags`} className={LABEL_CLS}>
                             战队标签 (逗号分隔)
                           </label>
-                          <input
+                          <TokenListInput
+                            key={`tags_${activeTeamIdx}_${sIdx}`}
                             id={`s-${sIdx}-tags`}
-                            type="text"
                             name={`snap_${sIdx}_tags`}
-                            autoComplete="off"
-                            value={snap.tags.join(', ')}
-                            onChange={(e) =>
-                              patchSnap((s) => ({ ...s, tags: splitCommaList(e.target.value) }))
+                            values={snap.tags}
+                            onChange={(nextTags) =>
+                              patchSnap((s) => ({ ...s, tags: nextTags }))
                             }
                             className={`${INPUT_CLS} mt-1 h-7 px-2`}
                           />

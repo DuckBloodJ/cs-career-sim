@@ -20,7 +20,7 @@ import type {
   TRole,
   TeamTier,
 } from '../../types';
-import { ConfirmDeleteButton, EffectsEditor } from './AdminPrimitives';
+import { ConfirmDeleteButton, EffectsEditor, TokenListInput } from './AdminPrimitives';
 import {
   BTN_PRIMARY_CLS,
   BTN_SECONDARY_CLS,
@@ -31,6 +31,7 @@ import {
   NARRATIVE_BUCKETS,
   SELECT_CLS,
   TEXTAREA_CLS,
+  nextUniqueId,
 } from './adminApi';
 
 interface MemesAchievementsTabProps {
@@ -81,12 +82,16 @@ export function MemesAchievementsTab({
   // Events state
   const [eventQuery, setEventQuery] = useState('');
   const [eventCategoryFilter, setEventCategoryFilter] = useState<'ALL' | EventCategory>('ALL');
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(events[0]?.id ?? null);
+  const [selectedEventIdx, setSelectedEventIdx] = useState<number | null>(
+    events.length > 0 ? 0 : null,
+  );
 
   // Achievements state
   const [achQuery, setAchQuery] = useState('');
   const [achScopeFilter, setAchScopeFilter] = useState<'ALL' | AchievementScope>('ALL');
-  const [selectedAchId, setSelectedAchId] = useState<string | null>(achievements[0]?.id ?? null);
+  const [selectedAchIdx, setSelectedAchIdx] = useState<number | null>(
+    achievements.length > 0 ? 0 : null,
+  );
 
   const activeBucket =
     NARRATIVE_BUCKETS.find((b) => b.id === selectedBucketId) ?? NARRATIVE_BUCKETS[0]!;
@@ -94,52 +99,63 @@ export function MemesAchievementsTab({
 
   const filteredEvents = useMemo(() => {
     const q = eventQuery.trim().toLowerCase();
-    return events.filter((ev) => {
-      if (eventCategoryFilter !== 'ALL' && ev.category !== eventCategoryFilter) return false;
-      if (!q) return true;
-      return (
-        ev.id.toLowerCase().includes(q) ||
-        ev.textTemplate.toLowerCase().includes(q) ||
-        (ev.communityQuotes ?? []).some((line) => line.toLowerCase().includes(q))
-      );
-    });
+    return events
+      .map((ev, idx) => ({ ev, idx }))
+      .filter(({ ev }) => {
+        if (eventCategoryFilter !== 'ALL' && ev.category !== eventCategoryFilter) return false;
+        if (!q) return true;
+        return (
+          ev.id.toLowerCase().includes(q) ||
+          ev.textTemplate.toLowerCase().includes(q) ||
+          (ev.communityQuotes ?? []).some((line) => line.toLowerCase().includes(q))
+        );
+      });
   }, [events, eventCategoryFilter, eventQuery]);
 
-  const activeEvent = useMemo(() => {
-    if (selectedEventId) {
-      const found = events.find((e) => e.id === selectedEventId);
-      if (found) return found;
+  const activeEventIdx = useMemo(() => {
+    if (events.length === 0) return -1;
+    if (selectedEventIdx !== null && selectedEventIdx >= 0 && selectedEventIdx < events.length) {
+      return selectedEventIdx;
     }
-    return filteredEvents[0] ?? events[0] ?? null;
-  }, [events, filteredEvents, selectedEventId]);
+    return filteredEvents[0]?.idx ?? 0;
+  }, [events, filteredEvents, selectedEventIdx]);
+
+  const activeEvent = activeEventIdx >= 0 ? events[activeEventIdx] ?? null : null;
 
   const filteredAchievements = useMemo(() => {
     const q = achQuery.trim().toLowerCase();
-    return achievements.filter((ach) => {
-      if (achScopeFilter !== 'ALL' && ach.scope !== achScopeFilter) return false;
-      if (!q) return true;
-      return (
-        ach.id.toLowerCase().includes(q) ||
-        ach.name.toLowerCase().includes(q) ||
-        ach.desc.toLowerCase().includes(q)
-      );
-    });
+    return achievements
+      .map((ach, idx) => ({ ach, idx }))
+      .filter(({ ach }) => {
+        if (achScopeFilter !== 'ALL' && ach.scope !== achScopeFilter) return false;
+        if (!q) return true;
+        return (
+          ach.id.toLowerCase().includes(q) ||
+          ach.name.toLowerCase().includes(q) ||
+          ach.desc.toLowerCase().includes(q)
+        );
+      });
   }, [achievements, achQuery, achScopeFilter]);
 
-  const activeAch = useMemo(() => {
-    if (selectedAchId) {
-      const found = achievements.find((a) => a.id === selectedAchId);
-      if (found) return found;
+  const activeAchIdx = useMemo(() => {
+    if (achievements.length === 0) return -1;
+    if (selectedAchIdx !== null && selectedAchIdx >= 0 && selectedAchIdx < achievements.length) {
+      return selectedAchIdx;
     }
-    return filteredAchievements[0] ?? achievements[0] ?? null;
-  }, [achievements, filteredAchievements, selectedAchId]);
+    return filteredAchievements[0]?.idx ?? 0;
+  }, [achievements, filteredAchievements, selectedAchIdx]);
 
-  const patchEvent = (id: string, updater: (ev: GameEventConfig) => GameEventConfig) => {
-    onUpdateEvents(events.map((ev) => (ev.id === id ? updater(ev) : ev)));
+  const activeAch = activeAchIdx >= 0 ? achievements[activeAchIdx] ?? null : null;
+
+  const patchEventAt = (targetIdx: number, updater: (ev: GameEventConfig) => GameEventConfig) => {
+    onUpdateEvents(events.map((ev, idx) => (idx === targetIdx ? updater(ev) : ev)));
   };
 
   const handleAddEvent = () => {
-    const newId = `custom_meme_${events.length + 1}`;
+    const newId = nextUniqueId(
+      'custom_meme',
+      events.map((e) => e.id),
+    );
     const created: GameEventConfig = {
       id: newId,
       category: 'esports_meme',
@@ -151,40 +167,41 @@ export function MemesAchievementsTab({
       effects: { aura: 2 },
       communityQuotes: ['{id} 这番发言直接预定年度整活榜。'],
     };
+    const nextIdx = events.length;
     onUpdateEvents([...events, created]);
-    setSelectedEventId(newId);
+    setSelectedEventIdx(nextIdx);
   };
 
-  const handleDeleteEvent = (id: string) => {
-    const remaining = events.filter((e) => e.id !== id);
+  const handleDeleteEvent = (targetIdx: number) => {
+    const remaining = events.filter((_, idx) => idx !== targetIdx);
     onUpdateEvents(remaining);
-    if (selectedEventId === id) {
-      setSelectedEventId(remaining[0]?.id ?? null);
-    }
+    setSelectedEventIdx(remaining.length > 0 ? Math.min(targetIdx, remaining.length - 1) : null);
   };
 
-  const patchAch = (id: string, updater: (a: AchievementConfig) => AchievementConfig) => {
-    onUpdateAchievements(achievements.map((a) => (a.id === id ? updater(a) : a)));
+  const patchAchAt = (targetIdx: number, updater: (a: AchievementConfig) => AchievementConfig) => {
+    onUpdateAchievements(achievements.map((a, idx) => (idx === targetIdx ? updater(a) : a)));
   };
 
   const handleAddAchievement = () => {
-    const newId = `custom_ach_${achievements.length + 1}`;
+    const newId = nextUniqueId(
+      'custom_ach',
+      achievements.map((a) => a.id),
+    );
     const created: AchievementConfig = {
       id: newId,
       name: '新成就名称',
       desc: '达成特定生涯里程碑后解锁。',
       scope: 'local',
     };
+    const nextIdx = achievements.length;
     onUpdateAchievements([...achievements, created]);
-    setSelectedAchId(newId);
+    setSelectedAchIdx(nextIdx);
   };
 
-  const handleDeleteAchievement = (id: string) => {
-    const remaining = achievements.filter((a) => a.id !== id);
+  const handleDeleteAchievement = (targetIdx: number) => {
+    const remaining = achievements.filter((_, idx) => idx !== targetIdx);
     onUpdateAchievements(remaining);
-    if (selectedAchId === id) {
-      setSelectedAchId(remaining[0]?.id ?? null);
-    }
+    setSelectedAchIdx(remaining.length > 0 ? Math.min(targetIdx, remaining.length - 1) : null);
   };
 
   return (
@@ -465,11 +482,11 @@ export function MemesAchievementsTab({
                     </td>
                   </tr>
                 ) : (
-                  filteredEvents.map((ev) => {
-                    const isSelected = activeEvent?.id === ev.id;
+                  filteredEvents.map(({ ev, idx }) => {
+                    const isSelected = activeEventIdx === idx;
                     return (
                       <tr
-                        key={ev.id}
+                        key={`ev_${idx}`}
                         className={`transition-[background-color] duration-150 ${
                           isSelected
                             ? 'bg-[var(--bg-elevated)]'
@@ -479,7 +496,8 @@ export function MemesAchievementsTab({
                         <td className="max-w-[280px] px-3 py-2">
                           <button
                             type="button"
-                            onClick={() => setSelectedEventId(ev.id)}
+                            aria-current={isSelected ? 'true' : undefined}
+                            onClick={() => setSelectedEventIdx(idx)}
                             className="block w-full text-left"
                           >
                             <span
@@ -532,9 +550,9 @@ export function MemesAchievementsTab({
                   </p>
                 </div>
                 <ConfirmDeleteButton
-                  key={`del_ev_${activeEvent.id}`}
+                  key={`del_ev_${activeEventIdx}`}
                   compact
-                  onConfirm={() => handleDeleteEvent(activeEvent.id)}
+                  onConfirm={() => handleDeleteEvent(activeEventIdx)}
                 />
               </div>
 
@@ -552,8 +570,7 @@ export function MemesAchievementsTab({
                     value={activeEvent.id}
                     onChange={(e) => {
                       const nextId = e.target.value;
-                      patchEvent(activeEvent.id, (ev) => ({ ...ev, id: nextId }));
-                      setSelectedEventId(nextId);
+                      patchEventAt(activeEventIdx, (ev) => ({ ...ev, id: nextId }));
                     }}
                     className={`${INPUT_CLS} font-num mt-1`}
                   />
@@ -567,7 +584,7 @@ export function MemesAchievementsTab({
                     name="event_category"
                     value={activeEvent.category}
                     onChange={(e) =>
-                      patchEvent(activeEvent.id, (ev) => ({
+                      patchEventAt(activeEventIdx, (ev) => ({
                         ...ev,
                         category: e.target.value as EventCategory,
                       }))
@@ -592,7 +609,7 @@ export function MemesAchievementsTab({
                     value={activeEvent.cooldownPolicy}
                     onChange={(e) => {
                       const nextPolicy = e.target.value as CooldownPolicy;
-                      patchEvent(activeEvent.id, (ev) => {
+                      patchEventAt(activeEventIdx, (ev) => {
                         const copy: GameEventConfig = { ...ev, cooldownPolicy: nextPolicy };
                         if (nextPolicy === 'COOLDOWN_YEARS') {
                           copy.cooldownYears = ev.cooldownYears ?? 3;
@@ -621,11 +638,12 @@ export function MemesAchievementsTab({
                       id="ev-weight"
                       type="number"
                       name="event_baseWeight"
+                      autoComplete="off"
                       min={1}
                       step={1}
                       value={activeEvent.trigger.baseWeight}
                       onChange={(e) =>
-                        patchEvent(activeEvent.id, (ev) => ({
+                        patchEventAt(activeEventIdx, (ev) => ({
                           ...ev,
                           trigger: { ...ev.trigger, baseWeight: Number(e.target.value) || 1 },
                         }))
@@ -642,10 +660,11 @@ export function MemesAchievementsTab({
                         id="ev-cd-yrs"
                         type="number"
                         name="event_cooldownYears"
+                        autoComplete="off"
                         min={1}
                         value={activeEvent.cooldownYears ?? 3}
                         onChange={(e) =>
-                          patchEvent(activeEvent.id, (ev) => ({
+                          patchEventAt(activeEventIdx, (ev) => ({
                             ...ev,
                             cooldownYears: Number(e.target.value) || 1,
                           }))
@@ -669,10 +688,11 @@ export function MemesAchievementsTab({
                       id="tr-min-y"
                       type="number"
                       name="tr_minYear"
+                      autoComplete="off"
                       placeholder="不限…"
                       value={activeEvent.trigger.minYear ?? ''}
                       onChange={(e) =>
-                        patchEvent(activeEvent.id, (ev) => {
+                        patchEventAt(activeEventIdx, (ev) => {
                           const next = { ...ev.trigger };
                           if (e.target.value === '') delete next.minYear;
                           else next.minYear = Number(e.target.value);
@@ -690,10 +710,11 @@ export function MemesAchievementsTab({
                       id="tr-max-y"
                       type="number"
                       name="tr_maxYear"
+                      autoComplete="off"
                       placeholder="不限…"
                       value={activeEvent.trigger.maxYear ?? ''}
                       onChange={(e) =>
-                        patchEvent(activeEvent.id, (ev) => {
+                        patchEventAt(activeEventIdx, (ev) => {
                           const next = { ...ev.trigger };
                           if (e.target.value === '') delete next.maxYear;
                           else next.maxYear = Number(e.target.value);
@@ -711,10 +732,11 @@ export function MemesAchievementsTab({
                       id="tr-min-age"
                       type="number"
                       name="tr_minAge"
+                      autoComplete="off"
                       placeholder="不限…"
                       value={activeEvent.trigger.minAge ?? ''}
                       onChange={(e) =>
-                        patchEvent(activeEvent.id, (ev) => {
+                        patchEventAt(activeEventIdx, (ev) => {
                           const next = { ...ev.trigger };
                           if (e.target.value === '') delete next.minAge;
                           else next.minAge = Number(e.target.value);
@@ -732,10 +754,11 @@ export function MemesAchievementsTab({
                       id="tr-max-age"
                       type="number"
                       name="tr_maxAge"
+                      autoComplete="off"
                       placeholder="不限…"
                       value={activeEvent.trigger.maxAge ?? ''}
                       onChange={(e) =>
-                        patchEvent(activeEvent.id, (ev) => {
+                        patchEventAt(activeEventIdx, (ev) => {
                           const next = { ...ev.trigger };
                           if (e.target.value === '') delete next.maxAge;
                           else next.maxAge = Number(e.target.value);
@@ -757,7 +780,7 @@ export function MemesAchievementsTab({
                         type="button"
                         aria-pressed={active}
                         onClick={() =>
-                          patchEvent(activeEvent.id, (ev) => {
+                          patchEventAt(activeEventIdx, (ev) => {
                             const next = { ...ev.trigger };
                             const updated = toggleArrayItem<Region>(next.regions, r);
                             if (updated) next.regions = updated;
@@ -765,10 +788,10 @@ export function MemesAchievementsTab({
                             return { ...ev, trigger: next };
                           })
                         }
-                        className={`font-num h-6 border px-1.5 text-[11px] ${
+                        className={`font-num h-6 border px-1.5 text-[11px] transition-[background-color,border-color,color] duration-150 ${
                           active
                             ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)]/20 text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {r}
@@ -784,7 +807,7 @@ export function MemesAchievementsTab({
                         type="button"
                         aria-pressed={active}
                         onClick={() =>
-                          patchEvent(activeEvent.id, (ev) => {
+                          patchEventAt(activeEventIdx, (ev) => {
                             const next = { ...ev.trigger };
                             const updated = toggleArrayItem<TeamTier>(next.teamTiers, tier);
                             if (updated) next.teamTiers = updated;
@@ -792,10 +815,10 @@ export function MemesAchievementsTab({
                             return { ...ev, trigger: next };
                           })
                         }
-                        className={`font-num h-6 border px-1.5 text-[11px] ${
+                        className={`font-num h-6 border px-1.5 text-[11px] transition-[background-color,border-color,color] duration-150 ${
                           active
                             ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)]/20 text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {tier}
@@ -814,7 +837,7 @@ export function MemesAchievementsTab({
                         type="button"
                         aria-pressed={active}
                         onClick={() =>
-                          patchEvent(activeEvent.id, (ev) => {
+                          patchEventAt(activeEventIdx, (ev) => {
                             const next = { ...ev.trigger };
                             const updated = toggleArrayItem<TRole>(next.tRoles, role);
                             if (updated) next.tRoles = updated;
@@ -822,10 +845,10 @@ export function MemesAchievementsTab({
                             return { ...ev, trigger: next };
                           })
                         }
-                        className={`font-num h-6 border px-1.5 text-[11px] ${
+                        className={`font-num h-6 border px-1.5 text-[11px] transition-[background-color,border-color,color] duration-150 ${
                           active
                             ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)]/20 text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {role}
@@ -841,7 +864,7 @@ export function MemesAchievementsTab({
                         type="button"
                         aria-pressed={active}
                         onClick={() =>
-                          patchEvent(activeEvent.id, (ev) => {
+                          patchEventAt(activeEventIdx, (ev) => {
                             const next = { ...ev.trigger };
                             const updated = toggleArrayItem<CTRole>(next.ctRoles, role);
                             if (updated) next.ctRoles = updated;
@@ -849,10 +872,10 @@ export function MemesAchievementsTab({
                             return { ...ev, trigger: next };
                           })
                         }
-                        className={`font-num h-6 border px-1.5 text-[11px] ${
+                        className={`font-num h-6 border px-1.5 text-[11px] transition-[background-color,border-color,color] duration-150 ${
                           active
                             ? 'border-[var(--accent-blue)] bg-[var(--accent-blue)]/20 text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {role}
@@ -872,17 +895,18 @@ export function MemesAchievementsTab({
                   name="event_textTemplate"
                   value={activeEvent.textTemplate}
                   onChange={(e) =>
-                    patchEvent(activeEvent.id, (ev) => ({ ...ev, textTemplate: e.target.value }))
+                    patchEventAt(activeEventIdx, (ev) => ({ ...ev, textTemplate: e.target.value }))
                   }
                   className={`${TEXTAREA_CLS} mt-1`}
                 />
               </div>
 
               <EffectsEditor
-                idPrefix={`ev_${activeEvent.id}`}
+                key={`eff_ev_${activeEventIdx}`}
+                idPrefix={`ev_${activeEventIdx}`}
                 effects={activeEvent.effects}
                 onChange={(nextEff) =>
-                  patchEvent(activeEvent.id, (ev) => {
+                  patchEventAt(activeEventIdx, (ev) => {
                     const copy = { ...ev };
                     if (Object.keys(nextEff).length === 0) delete copy.effects;
                     else copy.effects = nextEff;
@@ -895,24 +919,22 @@ export function MemesAchievementsTab({
                 <label htmlFor="ev-quotes" className={LABEL_CLS}>
                   附加社区评论 (每行一条)
                 </label>
-                <textarea
+                <TokenListInput
+                  key={`quotes_ev_${activeEventIdx}`}
                   id="ev-quotes"
-                  rows={2}
                   name="event_communityQuotes"
+                  multiline
+                  rows={2}
                   placeholder="可选，每行一条伪评论…"
-                  value={(activeEvent.communityQuotes ?? []).join('\n')}
-                  onChange={(e) => {
-                    const lines = e.target.value
-                      .split('\n')
-                      .map((s) => s.trim())
-                      .filter((s) => s.length > 0);
-                    patchEvent(activeEvent.id, (ev) => {
+                  values={activeEvent.communityQuotes ?? []}
+                  onChange={(lines) =>
+                    patchEventAt(activeEventIdx, (ev) => {
                       const copy = { ...ev };
                       if (lines.length === 0) delete copy.communityQuotes;
                       else copy.communityQuotes = lines;
                       return copy;
-                    });
-                  }}
+                    })
+                  }
                   className={`${TEXTAREA_CLS} mt-1`}
                 />
               </div>
@@ -926,7 +948,7 @@ export function MemesAchievementsTab({
                   <button
                     type="button"
                     onClick={() =>
-                      patchEvent(activeEvent.id, (ev) => {
+                      patchEventAt(activeEventIdx, (ev) => {
                         const existing = ev.choices ?? [];
                         const additions: EventChoice[] =
                           existing.length === 0
@@ -948,7 +970,10 @@ export function MemesAchievementsTab({
                               ]
                             : [
                                 {
-                                  id: `choice_${existing.length + 1}`,
+                                  id: nextUniqueId(
+                                    'choice',
+                                    existing.map((c) => c.id),
+                                  ),
                                   label: `选项 ${existing.length + 1}`,
                                   autoWeight: 30,
                                   effects: {},
@@ -966,7 +991,7 @@ export function MemesAchievementsTab({
 
                 {(activeEvent.choices ?? []).map((choice, cIdx) => {
                   const patchChoice = (updater: (c: EventChoice) => EventChoice) => {
-                    patchEvent(activeEvent.id, (ev) => ({
+                    patchEventAt(activeEventIdx, (ev) => ({
                       ...ev,
                       choices: (ev.choices ?? []).map((item, idx) =>
                         idx === cIdx ? updater(item) : item,
@@ -976,7 +1001,7 @@ export function MemesAchievementsTab({
 
                   return (
                     <div
-                      key={`${activeEvent.id}_c_${cIdx}`}
+                      key={`ev_${activeEventIdx}_c_${cIdx}`}
                       className="space-y-2 border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -984,10 +1009,10 @@ export function MemesAchievementsTab({
                           分支 #{cIdx + 1} · {choice.id}
                         </span>
                         <ConfirmDeleteButton
-                          key={`del_evc_${activeEvent.id}_${cIdx}`}
+                          key={`del_evc_${activeEventIdx}_${cIdx}`}
                           compact
                           onConfirm={() =>
-                            patchEvent(activeEvent.id, (ev) => {
+                            patchEventAt(activeEventIdx, (ev) => {
                               const nextChoices = (ev.choices ?? []).filter((_, i) => i !== cIdx);
                               const copy = { ...ev };
                               if (nextChoices.length === 0) delete copy.choices;
@@ -1021,6 +1046,7 @@ export function MemesAchievementsTab({
                           type="number"
                           name={`c_${cIdx}_weight`}
                           aria-label={`分支 ${cIdx + 1} 转盘权重`}
+                          autoComplete="off"
                           min={1}
                           value={choice.autoWeight}
                           onChange={(e) =>
@@ -1043,7 +1069,8 @@ export function MemesAchievementsTab({
                         className={TEXTAREA_CLS}
                       />
                       <EffectsEditor
-                        idPrefix={`ev_${activeEvent.id}_c_${cIdx}`}
+                        key={`eff_ev_${activeEventIdx}_c_${cIdx}`}
+                        idPrefix={`ev_${activeEventIdx}_c_${cIdx}`}
                         label="分支影响"
                         effects={choice.effects}
                         onChange={(nextEff) => patchChoice((c) => ({ ...c, effects: nextEff }))}
@@ -1077,11 +1104,11 @@ export function MemesAchievementsTab({
                     </td>
                   </tr>
                 ) : (
-                  filteredAchievements.map((ach) => {
-                    const isSelected = activeAch?.id === ach.id;
+                  filteredAchievements.map(({ ach, idx }) => {
+                    const isSelected = activeAchIdx === idx;
                     return (
                       <tr
-                        key={ach.id}
+                        key={`ach_${idx}`}
                         className={`transition-[background-color] duration-150 ${
                           isSelected
                             ? 'bg-[var(--bg-elevated)]'
@@ -1091,7 +1118,8 @@ export function MemesAchievementsTab({
                         <td className="max-w-[340px] px-3 py-2">
                           <button
                             type="button"
-                            onClick={() => setSelectedAchId(ach.id)}
+                            aria-current={isSelected ? 'true' : undefined}
+                            onClick={() => setSelectedAchIdx(idx)}
                             className="block w-full text-left"
                           >
                             <span className="block truncate font-semibold text-[var(--text-primary)]">
@@ -1143,9 +1171,9 @@ export function MemesAchievementsTab({
                   </p>
                 </div>
                 <ConfirmDeleteButton
-                  key={`del_ach_${activeAch.id}`}
+                  key={`del_ach_${activeAchIdx}`}
                   compact
-                  onConfirm={() => handleDeleteAchievement(activeAch.id)}
+                  onConfirm={() => handleDeleteAchievement(activeAchIdx)}
                 />
               </div>
 
@@ -1163,8 +1191,7 @@ export function MemesAchievementsTab({
                     value={activeAch.id}
                     onChange={(e) => {
                       const nextId = e.target.value;
-                      patchAch(activeAch.id, (a) => ({ ...a, id: nextId }));
-                      setSelectedAchId(nextId);
+                      patchAchAt(activeAchIdx, (a) => ({ ...a, id: nextId }));
                     }}
                     className={`${INPUT_CLS} font-num mt-1`}
                   />
@@ -1180,7 +1207,7 @@ export function MemesAchievementsTab({
                     autoComplete="off"
                     value={activeAch.name}
                     onChange={(e) =>
-                      patchAch(activeAch.id, (a) => ({ ...a, name: e.target.value }))
+                      patchAchAt(activeAchIdx, (a) => ({ ...a, name: e.target.value }))
                     }
                     className={`${INPUT_CLS} mt-1`}
                   />
@@ -1195,7 +1222,7 @@ export function MemesAchievementsTab({
                     name="ach_desc"
                     value={activeAch.desc}
                     onChange={(e) =>
-                      patchAch(activeAch.id, (a) => ({ ...a, desc: e.target.value }))
+                      patchAchAt(activeAchIdx, (a) => ({ ...a, desc: e.target.value }))
                     }
                     className={`${TEXTAREA_CLS} mt-1`}
                   />
@@ -1210,7 +1237,7 @@ export function MemesAchievementsTab({
                       name="ach_scope"
                       value={activeAch.scope}
                       onChange={(e) =>
-                        patchAch(activeAch.id, (a) => ({
+                        patchAchAt(activeAchIdx, (a) => ({
                           ...a,
                           scope: e.target.value as AchievementScope,
                         }))
@@ -1234,7 +1261,7 @@ export function MemesAchievementsTab({
                       placeholder="如 loyalty_group…"
                       value={activeAch.exclusiveGroup ?? ''}
                       onChange={(e) =>
-                        patchAch(activeAch.id, (a) => {
+                        patchAchAt(activeAchIdx, (a) => {
                           const val = e.target.value.trim();
                           const copy = { ...a };
                           if (!val) delete copy.exclusiveGroup;

@@ -21,9 +21,18 @@ export interface AdminSaveResponse {
   errors?: string[];
 }
 
+async function parseJsonResponse<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`服务端返回非 JSON 响应 (HTTP ${res.status})`);
+  }
+}
+
 export async function fetchAdminDataset(): Promise<AdminDatasetPayload> {
   const res = await fetch('/api/admin/data', { cache: 'no-store' });
-  const data = (await res.json()) as AdminDatasetPayload & { errors?: string[] };
+  const data = await parseJsonResponse<AdminDatasetPayload & { errors?: string[] }>(res);
   if (!res.ok) {
     throw new Error(data.errors?.join('; ') || `加载数据失败 (HTTP ${res.status})`);
   }
@@ -54,8 +63,7 @@ export async function saveAdminCategory(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = (await res.json()) as AdminSaveResponse;
-  return data;
+  return parseJsonResponse<AdminSaveResponse>(res);
 }
 
 // Shared workbench styling tokens (system.md: 0px sharp corners, borders-only, inset inputs)
@@ -200,6 +208,22 @@ export function splitCommaList(raw: string): string[] {
     .split(/[,，\n]/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
+}
+
+export function splitLineList(raw: string): string[] {
+  return raw
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+export function nextUniqueId(prefix: string, existingIds: Iterable<string>): string {
+  const used = new Set(existingIds);
+  let seq = used.size + 1;
+  while (used.has(`${prefix}_${seq}`)) {
+    seq += 1;
+  }
+  return `${prefix}_${seq}`;
 }
 
 export function parseEffectValue(raw: string): number | boolean | string {

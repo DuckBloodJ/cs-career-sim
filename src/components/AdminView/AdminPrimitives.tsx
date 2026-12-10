@@ -4,7 +4,10 @@ import {
   BTN_SECONDARY_CLS,
   INPUT_CLS,
   LABEL_CLS,
+  TEXTAREA_CLS,
   parseEffectValue,
+  splitCommaList,
+  splitLineList,
 } from './adminApi';
 
 interface ConfirmDeleteButtonProps {
@@ -69,6 +72,75 @@ export function ConfirmDeleteButton({
   );
 }
 
+interface TokenListInputProps {
+  id: string;
+  name: string;
+  values: readonly string[];
+  onChange: (next: string[]) => void;
+  multiline?: boolean;
+  rows?: number;
+  placeholder?: string;
+  spellCheck?: boolean;
+  className?: string;
+}
+
+/**
+ * Keeps raw delimiter text while focused so trailing commas, spaces, and newlines
+ * are not stripped mid-keystroke; normalizes on blur and resyncs on external edits.
+ */
+export function TokenListInput({
+  id,
+  name,
+  values,
+  onChange,
+  multiline = false,
+  rows = 2,
+  placeholder,
+  spellCheck = false,
+  className,
+}: TokenListInputProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const joined = values.join(multiline ? '\n' : ', ');
+  const displayValue = draft ?? joined;
+
+  const handleChange = (raw: string) => {
+    setDraft(raw);
+    onChange(multiline ? splitLineList(raw) : splitCommaList(raw));
+  };
+
+  if (multiline) {
+    return (
+      <textarea
+        id={id}
+        rows={rows}
+        name={name}
+        placeholder={placeholder}
+        value={displayValue}
+        onFocus={() => setDraft(joined)}
+        onChange={(e) => handleChange(e.target.value)}
+        onBlur={() => setDraft(null)}
+        className={className ?? TEXTAREA_CLS}
+      />
+    );
+  }
+
+  return (
+    <input
+      id={id}
+      type="text"
+      name={name}
+      autoComplete="off"
+      spellCheck={spellCheck}
+      placeholder={placeholder}
+      value={displayValue}
+      onFocus={() => setDraft(joined)}
+      onChange={(e) => handleChange(e.target.value)}
+      onBlur={() => setDraft(null)}
+      className={className ?? INPUT_CLS}
+    />
+  );
+}
+
 interface EffectsEditorProps {
   idPrefix: string;
   label?: string;
@@ -85,6 +157,7 @@ export function EffectsEditor({
   const entries = Object.entries(effects ?? {});
   const [draftKey, setDraftKey] = useState('');
   const [draftVal, setDraftVal] = useState('');
+  const [editingVal, setEditingVal] = useState<{ key: string; raw: string } | null>(null);
 
   const handleAdd = () => {
     const cleanKey = draftKey.trim();
@@ -98,6 +171,7 @@ export function EffectsEditor({
   };
 
   const handleUpdateValue = (key: string, raw: string) => {
+    setEditingVal({ key, raw });
     onChange({
       ...(effects ?? {}),
       [key]: parseEffectValue(raw),
@@ -105,6 +179,7 @@ export function EffectsEditor({
   };
 
   const handleRemove = (key: string) => {
+    if (editingVal?.key === key) setEditingVal(null);
     const next = { ...(effects ?? {}) };
     delete next[key];
     onChange(next);
@@ -133,8 +208,10 @@ export function EffectsEditor({
                 aria-label={`${label} ${k} 数值`}
                 autoComplete="off"
                 spellCheck={false}
-                value={String(v)}
+                value={editingVal?.key === k ? editingVal.raw : String(v)}
+                onFocus={() => setEditingVal({ key: k, raw: String(v) })}
                 onChange={(e) => handleUpdateValue(k, e.target.value)}
+                onBlur={() => setEditingVal(null)}
                 className={`${INPUT_CLS} font-num h-7 px-2 text-[11px]`}
               />
               <button

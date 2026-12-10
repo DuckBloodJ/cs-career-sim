@@ -17,6 +17,7 @@ import {
   PERIOD_LABELS,
   SELECT_CLS,
   TEXTAREA_CLS,
+  nextUniqueId,
 } from './adminApi';
 
 interface HistoricalEventsTabProps {
@@ -37,43 +38,54 @@ export function HistoricalEventsTab({
   const [query, setQuery] = useState('');
   const [yearFilter, setYearFilter] = useState<string>('ALL');
   const [scopeFilter, setScopeFilter] = useState<'ALL' | HistoricalEventScope>('ALL');
-  const [selectedId, setSelectedId] = useState<string | null>(historicalEvents[0]?.id ?? null);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(
+    historicalEvents.length > 0 ? 0 : null,
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const yr = yearFilter === 'ALL' ? null : Number(yearFilter);
-    return historicalEvents.filter((item) => {
-      if (yr !== null && item.year !== yr) return false;
-      if (scopeFilter !== 'ALL' && item.scope !== scopeFilter) return false;
-      if (!q) return true;
-      return (
-        item.id.toLowerCase().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        item.involvedPrompt.toLowerCase().includes(q) ||
-        item.observerNewsText.toLowerCase().includes(q) ||
-        (item.targetTeamIds ?? []).some((tid) => tid.toLowerCase().includes(q))
-      );
-    });
+    return historicalEvents
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (yr !== null && item.year !== yr) return false;
+        if (scopeFilter !== 'ALL' && item.scope !== scopeFilter) return false;
+        if (!q) return true;
+        return (
+          item.id.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.involvedPrompt.toLowerCase().includes(q) ||
+          item.observerNewsText.toLowerCase().includes(q) ||
+          (item.targetTeamIds ?? []).some((tid) => tid.toLowerCase().includes(q))
+        );
+      });
   }, [historicalEvents, query, scopeFilter, yearFilter]);
 
-  const activeItem = useMemo(() => {
-    if (selectedId) {
-      const found = historicalEvents.find((e) => e.id === selectedId);
-      if (found) return found;
+  const activeIdx = useMemo(() => {
+    if (historicalEvents.length === 0) return -1;
+    if (selectedIdx !== null && selectedIdx >= 0 && selectedIdx < historicalEvents.length) {
+      return selectedIdx;
     }
-    return filtered[0] ?? historicalEvents[0] ?? null;
-  }, [filtered, historicalEvents, selectedId]);
+    return filtered[0]?.idx ?? 0;
+  }, [filtered, historicalEvents, selectedIdx]);
 
-  const patchItem = (
-    id: string,
+  const activeItem = activeIdx >= 0 ? historicalEvents[activeIdx] ?? null : null;
+
+  const patchItemAt = (
+    targetIdx: number,
     updater: (entry: HistoricalEraEvent) => HistoricalEraEvent,
   ) => {
-    onUpdateHistoricalEvents(historicalEvents.map((item) => (item.id === id ? updater(item) : item)));
+    onUpdateHistoricalEvents(
+      historicalEvents.map((item, idx) => (idx === targetIdx ? updater(item) : item)),
+    );
   };
 
   const handleAdd = () => {
     const defaultYear = yearFilter !== 'ALL' ? Number(yearFilter) : 2020;
-    const newId = `hist_${defaultYear}_${historicalEvents.length + 1}`;
+    const newId = nextUniqueId(
+      `hist_${defaultYear}`,
+      historicalEvents.map((e) => e.id),
+    );
     const created: HistoricalEraEvent = {
       id: newId,
       year: defaultYear,
@@ -101,16 +113,15 @@ export function HistoricalEventsTab({
       ],
       observerNewsText: `${defaultYear} 年夏，赛场爆发重大历史事件，引发全网震动。`,
     };
+    const nextIdx = historicalEvents.length;
     onUpdateHistoricalEvents([...historicalEvents, created]);
-    setSelectedId(newId);
+    setSelectedIdx(nextIdx);
   };
 
-  const handleDelete = (id: string) => {
-    const remaining = historicalEvents.filter((e) => e.id !== id);
+  const handleDelete = (targetIdx: number) => {
+    const remaining = historicalEvents.filter((_, idx) => idx !== targetIdx);
     onUpdateHistoricalEvents(remaining);
-    if (selectedId === id) {
-      setSelectedId(remaining[0]?.id ?? null);
-    }
+    setSelectedIdx(remaining.length > 0 ? Math.min(targetIdx, remaining.length - 1) : null);
   };
 
   return (
@@ -206,11 +217,11 @@ export function HistoricalEventsTab({
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((item) => {
-                    const isSelected = activeItem?.id === item.id;
+                  filtered.map(({ item, idx }) => {
+                    const isSelected = activeIdx === idx;
                     return (
                       <tr
-                        key={item.id}
+                        key={`hist_${idx}`}
                         className={`transition-[background-color] duration-150 ${
                           isSelected
                             ? 'bg-[var(--bg-elevated)]'
@@ -223,7 +234,8 @@ export function HistoricalEventsTab({
                         <td className="max-w-[260px] px-3 py-2">
                           <button
                             type="button"
-                            onClick={() => setSelectedId(item.id)}
+                            aria-current={isSelected ? 'true' : undefined}
+                            onClick={() => setSelectedIdx(idx)}
                             className="block w-full text-left"
                           >
                             <span className="block truncate font-semibold text-[var(--text-primary)]">
@@ -280,9 +292,9 @@ export function HistoricalEventsTab({
                   </p>
                 </div>
                 <ConfirmDeleteButton
-                  key={`del_hist_${activeItem.id}`}
+                  key={`del_hist_${activeIdx}`}
                   compact
-                  onConfirm={() => handleDelete(activeItem.id)}
+                  onConfirm={() => handleDelete(activeIdx)}
                 />
               </div>
 
@@ -300,8 +312,7 @@ export function HistoricalEventsTab({
                     value={activeItem.id}
                     onChange={(e) => {
                       const nextId = e.target.value;
-                      patchItem(activeItem.id, (it) => ({ ...it, id: nextId }));
-                      setSelectedId(nextId);
+                      patchItemAt(activeIdx, (it) => ({ ...it, id: nextId }));
                     }}
                     className={`${INPUT_CLS} font-num mt-1`}
                   />
@@ -317,7 +328,7 @@ export function HistoricalEventsTab({
                     autoComplete="off"
                     value={activeItem.title}
                     onChange={(e) =>
-                      patchItem(activeItem.id, (it) => ({ ...it, title: e.target.value }))
+                      patchItemAt(activeIdx, (it) => ({ ...it, title: e.target.value }))
                     }
                     className={`${INPUT_CLS} mt-1`}
                   />
@@ -334,7 +345,7 @@ export function HistoricalEventsTab({
                     name="hist_year"
                     value={String(activeItem.year)}
                     onChange={(e) =>
-                      patchItem(activeItem.id, (it) => ({ ...it, year: Number(e.target.value) }))
+                      patchItemAt(activeIdx, (it) => ({ ...it, year: Number(e.target.value) }))
                     }
                     className={`${SELECT_CLS} font-num mt-1`}
                   >
@@ -353,11 +364,12 @@ export function HistoricalEventsTab({
                     id="h-month"
                     type="number"
                     name="hist_month"
+                    autoComplete="off"
                     min={1}
                     max={12}
                     value={activeItem.month}
                     onChange={(e) =>
-                      patchItem(activeItem.id, (it) => ({
+                      patchItemAt(activeIdx, (it) => ({
                         ...it,
                         month: Number(e.target.value) || 1,
                       }))
@@ -374,7 +386,7 @@ export function HistoricalEventsTab({
                     name="hist_period"
                     value={activeItem.period}
                     onChange={(e) =>
-                      patchItem(activeItem.id, (it) => ({
+                      patchItemAt(activeIdx, (it) => ({
                         ...it,
                         period: e.target.value as Period,
                       }))
@@ -398,7 +410,7 @@ export function HistoricalEventsTab({
                     value={activeItem.scope}
                     onChange={(e) => {
                       const nextScope = e.target.value as HistoricalEventScope;
-                      patchItem(activeItem.id, (it) => {
+                      patchItemAt(activeIdx, (it) => {
                         const copy: HistoricalEraEvent = { ...it, scope: nextScope };
                         if (nextScope === 'team_specific') {
                           copy.targetTeamIds = it.targetTeamIds?.length
@@ -435,7 +447,7 @@ export function HistoricalEventsTab({
                           type="button"
                           aria-pressed={active}
                           onClick={() =>
-                            patchItem(activeItem.id, (it) => {
+                            patchItemAt(activeIdx, (it) => {
                               const current = it.targetTeamIds ?? [];
                               const next = current.includes(team.id)
                                 ? current.filter((x) => x !== team.id)
@@ -472,7 +484,7 @@ export function HistoricalEventsTab({
                   value={activeItem.sourceUrl ?? ''}
                   onChange={(e) => {
                     const val = e.target.value.trim();
-                    patchItem(activeItem.id, (it) => {
+                    patchItemAt(activeIdx, (it) => {
                       const copy = { ...it };
                       if (!val) delete copy.sourceUrl;
                       else copy.sourceUrl = val;
@@ -492,12 +504,15 @@ export function HistoricalEventsTab({
                   <button
                     type="button"
                     onClick={() =>
-                      patchItem(activeItem.id, (it) => ({
+                      patchItemAt(activeIdx, (it) => ({
                         ...it,
                         involvedChoices: [
                           ...it.involvedChoices,
                           {
-                            id: `choice_${it.involvedChoices.length + 1}`,
+                            id: nextUniqueId(
+                              'choice',
+                              it.involvedChoices.map((c) => c.id),
+                            ),
                             label: `抉择选项 ${it.involvedChoices.length + 1}`,
                             autoWeight: 35,
                             resultText: '{id} 做出了新的历史抉择。',
@@ -522,7 +537,7 @@ export function HistoricalEventsTab({
                     name="hist_involvedPrompt"
                     value={activeItem.involvedPrompt}
                     onChange={(e) =>
-                      patchItem(activeItem.id, (it) => ({ ...it, involvedPrompt: e.target.value }))
+                      patchItemAt(activeIdx, (it) => ({ ...it, involvedPrompt: e.target.value }))
                     }
                     className={`${TEXTAREA_CLS} mt-1`}
                   />
@@ -531,7 +546,7 @@ export function HistoricalEventsTab({
                 <div className="space-y-2">
                   {activeItem.involvedChoices.map((choice, cIdx) => {
                     const patchChoice = (updater: (c: HistoricalEventChoice) => HistoricalEventChoice) => {
-                      patchItem(activeItem.id, (it) => ({
+                      patchItemAt(activeIdx, (it) => ({
                         ...it,
                         involvedChoices: it.involvedChoices.map((c, idx) =>
                           idx === cIdx ? updater(c) : c,
@@ -541,7 +556,7 @@ export function HistoricalEventsTab({
 
                     return (
                       <div
-                        key={`${activeItem.id}_ic_${cIdx}`}
+                        key={`hist_${activeIdx}_ic_${cIdx}`}
                         className="space-y-1.5 border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-2"
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -549,11 +564,11 @@ export function HistoricalEventsTab({
                             选项 #{cIdx + 1}
                           </span>
                           <ConfirmDeleteButton
-                            key={`del_hc_${activeItem.id}_${cIdx}`}
+                            key={`del_hc_${activeIdx}_${cIdx}`}
                             compact
                             disabled={activeItem.involvedChoices.length <= 2}
                             onConfirm={() =>
-                              patchItem(activeItem.id, (it) => ({
+                              patchItemAt(activeIdx, (it) => ({
                                 ...it,
                                 involvedChoices: it.involvedChoices.filter((_, idx) => idx !== cIdx),
                               }))
@@ -584,6 +599,7 @@ export function HistoricalEventsTab({
                             type="number"
                             name={`hc_${cIdx}_weight`}
                             aria-label={`涉事选项 ${cIdx + 1} 权重`}
+                            autoComplete="off"
                             min={1}
                             value={choice.autoWeight}
                             onChange={(e) =>
@@ -606,7 +622,8 @@ export function HistoricalEventsTab({
                           className={TEXTAREA_CLS}
                         />
                         <EffectsEditor
-                          idPrefix={`hist_${activeItem.id}_${cIdx}`}
+                          key={`eff_hist_${activeIdx}_${cIdx}`}
+                          idPrefix={`hist_${activeIdx}_${cIdx}`}
                           label="选项数值影响"
                           effects={choice.effects}
                           onChange={(nextEff) => patchChoice((c) => ({ ...c, effects: nextEff }))}
@@ -631,7 +648,7 @@ export function HistoricalEventsTab({
                   name="hist_observerNewsText"
                   value={activeItem.observerNewsText}
                   onChange={(e) =>
-                    patchItem(activeItem.id, (it) => ({ ...it, observerNewsText: e.target.value }))
+                    patchItemAt(activeIdx, (it) => ({ ...it, observerNewsText: e.target.value }))
                   }
                   className={TEXTAREA_CLS}
                 />
