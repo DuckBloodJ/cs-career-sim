@@ -168,6 +168,16 @@ export function TopBar({ activeMode, worldlineStats, onBrandClick }: TopBarProps
             <span className="sm:hidden">{muted ? '静音' : '音效'}</span>
           </button>
 
+          {import.meta.env.DEV ? (
+            <a
+              href="/admin"
+              aria-label="打开本地开发数据管理后台"
+              className="inline-flex h-9 items-center gap-1 border border-[var(--accent-gold)]/70 bg-[var(--bg-base)] px-2 text-[12px] font-medium text-[var(--accent-gold)] transition-[transform,background-color,border-color] duration-150 hover:border-[var(--accent-gold)] hover:bg-[var(--bg-elevated)] active:scale-[0.97] sm:h-8"
+            >
+              <span>数据后台</span>
+            </a>
+          ) : null}
+
           <a
             href={GITHUB_REPO_URL}
             target="_blank"

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import {
   CareerView,
   FinalMatchView,
@@ -12,7 +13,20 @@ import {
 import { useCareerStore } from './store';
 import type { GameMode } from './types';
 
-export function App() {
+// Strictly tree-shaken out of production builds when import.meta.env.DEV is false
+const LazyAdminView = import.meta.env.DEV
+  ? lazy(() => import('./components/AdminView').then((m) => ({ default: m.AdminView })))
+  : null;
+
+function isDevAdminRoute(): boolean {
+  return (
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    /^\/admin\/?$/.test(window.location.pathname)
+  );
+}
+
+function SimulatorApp() {
   const view = useCareerStore((s) => s.view);
   const selectedMode = useCareerStore((s) => s.selectedMode);
   const career = useCareerStore((s) => s.career);
@@ -63,4 +77,22 @@ export function App() {
       )}
     </div>
   );
+}
+
+export function App() {
+  if (LazyAdminView && isDevAdminRoute()) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[var(--bg-base)] text-[13px] text-[var(--text-secondary)]">
+            正在加载本地数据后台…
+          </div>
+        }
+      >
+        <LazyAdminView />
+      </Suspense>
+    );
+  }
+
+  return <SimulatorApp />;
 }
