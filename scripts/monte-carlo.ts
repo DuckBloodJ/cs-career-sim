@@ -58,6 +58,7 @@ export interface EventStatRow {
   totalTriggers: number;
   careersTriggered: number;
   careerTriggerRatePct: number;
+  maxTriggersPerCareer: number;
   ratioToRegularMedian: number | null;
   note?: string;
 }
@@ -227,7 +228,10 @@ function median(values: number[]): number {
 function pickSteerTalents(rng: () => number): string[] {
   const pool = rollTalentPool(rng, 10);
   const rarityScore: Record<TalentConfig['rarity'], number> = { SSR: 4, SR: 3, R: 2, N: 1 };
-  const ranked = [...pool].sort((a, b) => rarityScore[b.rarity] - rarityScore[a.rarity] + (rng() - 0.5) * 1.5);
+  const ranked = pool
+    .map((talent) => ({ talent, score: rarityScore[talent.rarity] + (rng() - 0.5) * 1.5 }))
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.talent);
   const chosen: string[] = [];
   const excluded = new Set<string>();
   for (const t of ranked) {
@@ -384,9 +388,11 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
   // Event & Achievement accumulators
   const eventTotalTriggers = new Map<string, number>();
   const eventCareersTriggered = new Map<string, number>();
+  const eventMaxPerCareer = new Map<string, number>();
   for (const ev of EVENTS) {
     eventTotalTriggers.set(ev.id, 0);
     eventCareersTriggered.set(ev.id, 0);
+    eventMaxPerCareer.set(ev.id, 0);
   }
   const achievementCounts = new Map<string, number>();
   for (const ach of ACHIEVEMENTS) {
@@ -594,15 +600,18 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
       }
 
       // Event triggers
-      const seenThisCareer = new Set<string>();
+      const perCareerEventCounts = new Map<string, number>();
       for (const gap of state.gapEvents) {
         if (eventTotalTriggers.has(gap.eventId)) {
           eventTotalTriggers.set(gap.eventId, (eventTotalTriggers.get(gap.eventId) ?? 0) + 1);
-          seenThisCareer.add(gap.eventId);
+          perCareerEventCounts.set(gap.eventId, (perCareerEventCounts.get(gap.eventId) ?? 0) + 1);
         }
       }
-      for (const evId of seenThisCareer) {
+      for (const [evId, cnt] of perCareerEventCounts.entries()) {
         eventCareersTriggered.set(evId, (eventCareersTriggered.get(evId) ?? 0) + 1);
+        if (cnt > (eventMaxPerCareer.get(evId) ?? 0)) {
+          eventMaxPerCareer.set(evId, cnt);
+        }
       }
 
       // Achievements
@@ -712,6 +721,7 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
       totalTriggers,
       careersTriggered: careersTrig,
       careerTriggerRatePct: pct(careersTrig, validRuns),
+      maxTriggersPerCareer: eventMaxPerCareer.get(ev.id) ?? 0,
       ratioToRegularMedian: ratio,
       ...(isDedicatedRetirementTemplate
         ? { note: 'dedicated_retirement_flow' }
@@ -1056,11 +1066,11 @@ export function formatMonteCarloMarkdown(report: MonteCarloReport): string {
     `- 普通事件触发中位数：${report.events.regularEventMedianTriggers} 次；最高/中位数比：${report.events.maxRegularToMedianRatio.toFixed(2)}x；死事件数：${report.events.deadRegularEventIds.length}`,
   );
   lines.push('');
-  lines.push('| Event ID | 分类 | 权重 | 冷却 | 总触发 | 单局触发率 | 相对中位数 | 备注 |');
-  lines.push('| :--- | :--- | ---: | :--- | ---: | ---: | ---: | :--- |');
+  lines.push('| Event ID | 分类 | 权重 | 冷却 | 总触发 | 单局触发率 | 单局峰值 | 相对中位数 | 备注 |');
+  lines.push('| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: | :--- |');
   for (const ev of report.events.items) {
     lines.push(
-      `| \`${ev.id}\` | ${ev.category} | ${ev.baseWeight} | ${ev.cooldownPolicy} | ${ev.totalTriggers} | ${ev.careerTriggerRatePct.toFixed(2)}% | ${ev.ratioToRegularMedian !== null ? `${ev.ratioToRegularMedian.toFixed(2)}x` : '-'} | ${ev.note ?? ''} |`,
+      `| \`${ev.id}\` | ${ev.category} | ${ev.baseWeight} | ${ev.cooldownPolicy} | ${ev.totalTriggers} | ${ev.careerTriggerRatePct.toFixed(2)}% | ${ev.maxTriggersPerCareer} | ${ev.ratioToRegularMedian !== null ? `${ev.ratioToRegularMedian.toFixed(2)}x` : '-'} | ${ev.note ?? ''} |`,
     );
   }
   lines.push('');

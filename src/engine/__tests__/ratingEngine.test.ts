@@ -286,5 +286,34 @@ describe('ratingEngine: derived stats, CS2 meta adaptation, language barrier, an
 
     const oldNext = applyAnnualAgeProgression(oldEntry, createRng(11));
     expect(oldNext.attributes.aim).toBeLessThan(oldEntry.attributes.aim);
+
+    // Multi-season veteran progression: non-IGL base power must decline monotonically over 4 seasons,
+    // while an identical IGL preserves veteran sense/comms better than a non-IGL.
+    let vetNonIgl = makePlayer({
+      age: 29,
+      tRole: 'Trader',
+      ctRole: 'Rotator',
+      isIGL: false,
+      attributes: { aim: 78, sense: 78, clutch: 72, utility: 70, comms: 68, mentality: 72 },
+      hidden: { potential: 82, attitude: 60, aura: 55, metaFit: 60 },
+    });
+    let vetIgl = makePlayer({
+      ...vetNonIgl,
+      isIGL: true,
+      attributes: { ...vetNonIgl.attributes },
+      peakAttributes: { ...vetNonIgl.peakAttributes },
+    });
+    const initialPower = calculateBasePower(vetNonIgl);
+    const rngNonIgl = createRng(202609);
+    const rngIgl = createRng(202609);
+    for (let yr = 0; yr < 4; yr += 1) {
+      const nRes = applyAnnualAgeProgression(vetNonIgl, rngNonIgl);
+      vetNonIgl = { ...vetNonIgl, age: vetNonIgl.age + 1, ...nRes };
+      const iRes = applyAnnualAgeProgression(vetIgl, rngIgl);
+      vetIgl = { ...vetIgl, age: vetIgl.age + 1, ...iRes };
+    }
+    expect(calculateBasePower(vetNonIgl)).toBeLessThan(initialPower - 3);
+    expect(vetIgl.attributes.sense).toBeGreaterThan(vetNonIgl.attributes.sense);
+    expect(vetIgl.attributes.comms).toBeGreaterThan(vetNonIgl.attributes.comms);
   });
 });

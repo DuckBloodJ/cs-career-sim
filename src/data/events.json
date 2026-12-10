@@ -196,7 +196,8 @@
     "id": "meme_awkward_handshake",
     "category": "esports_meme",
     "source": "core",
-    "cooldownPolicy": "REPEATABLE",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 2,
     "trigger": {
       "maxRating": 0.95,
       "baseWeight": 12
@@ -214,7 +215,8 @@
     "id": "meme_empty_frag_discourse",
     "category": "esports_meme",
     "source": "core",
-    "cooldownPolicy": "REPEATABLE",
+    "cooldownPolicy": "COOLDOWN_YEARS",
+    "cooldownYears": 2,
     "trigger": {
       "minRating": 1.15,
       "baseWeight": 12
@@ -482,7 +484,7 @@
       {
         "id": "become_igl",
         "label": "接过指挥重任，转型队内大脑",
-        "autoWeight": 25,
+        "autoWeight": 22,
         "effects": {
           "setIGL": true,
           "sense": 5,
@@ -493,7 +495,7 @@
       {
         "id": "stay_pure_player",
         "label": "专注个人火力，暂不兼任指挥",
-        "autoWeight": 75,
+        "autoWeight": 78,
         "effects": {
           "aim": 2,
           "clutch": 1

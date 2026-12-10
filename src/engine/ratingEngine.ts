@@ -429,15 +429,24 @@ export function applyAnnualAgeProgression(
       const yearsPast = nextAge - decayStartAge + 1;
       const workEthicOffset = (attitude - 50) / 100;
       if (key === 'aim') {
-        delta = -(1.25 + yearsPast * 0.55) + workEthicOffset * 0.8 + (rng() - 0.5) * 1.0;
+        delta = -(1.85 + yearsPast * 0.75) + workEthicOffset * 0.8 + (rng() - 0.5) * 1.0;
       } else if (key === 'clutch') {
-        delta = -(0.45 + yearsPast * 0.24) + workEthicOffset * 0.5 + (rng() - 0.5) * 0.8;
+        delta = -(0.85 + yearsPast * 0.35) + workEthicOffset * 0.5 + (rng() - 0.5) * 0.8;
       } else if (key === 'sense' || key === 'comms') {
-        // Veteran mental game holds or slightly improves, especially for IGLs.
-        const iglBoost = player.isIGL ? 0.7 : 0.2;
-        delta = yearsPast <= 4 ? iglBoost + (rng() - 0.4) * 0.8 : -0.45 * (yearsPast - 4) * 0.35;
+        // IGLs retain veteran mental edge longer; non-IGLs gradually lose pace so routine event bonuses cannot invert aging.
+        if (player.isIGL) {
+          delta =
+            yearsPast <= 3
+              ? 0.35 + (rng() - 0.45) * 0.8
+              : -(0.35 + (yearsPast - 3) * 0.35) + (rng() - 0.5) * 0.7;
+        } else {
+          delta =
+            yearsPast <= 1
+              ? (rng() - 0.5) * 0.8
+              : -(0.45 + (yearsPast - 1) * 0.3) + (rng() - 0.5) * 0.7;
+        }
       } else {
-        delta = -0.25 * yearsPast + workEthicOffset * 0.4 + (rng() - 0.5) * 0.7;
+        delta = -(0.55 + yearsPast * 0.3) + workEthicOffset * 0.4 + (rng() - 0.5) * 0.7;
       }
     }
 
