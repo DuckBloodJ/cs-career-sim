@@ -14,8 +14,9 @@ import { getTeamById, getTeamSnapshotForYear } from './matchEngine';
 import { selectCareerEpitaph } from './narrative';
 import { type Rng, weightedPick } from './prng';
 import { clamp, round1, round2 } from './ratingEngine';
+import { compareSimDate } from './simulator';
 
-const SCORE_FOR_TOP1 = 78;
+const SCORE_FOR_TOP1 = 80;
 const SCORE_FOR_TOP20 = 31;
 const UNRANKED_CUTOFF_SCORE = 27;
 const RANK_WINDOW_SIGMA = 0.85;
@@ -529,8 +530,10 @@ export function evaluateCareerAchievements(
       ? true
       : majorWins.some(
           (t) =>
-            t.year > iglConvertEvent.date.year ||
-            (t.year === iglConvertEvent.date.year && t.month >= iglConvertEvent.date.month),
+            compareSimDate(
+              { year: t.year, month: t.month, period: t.period },
+              iglConvertEvent.date,
+            ) >= 0,
         );
     if (wonMajorAsIgl) {
       rawUnlocked.push('igl_major_mastermind');

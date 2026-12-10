@@ -163,9 +163,26 @@ export function calculateTeamPower(
  * so an average starter does not artificially penalize their own roster by ~6 points.
  */
 export function calculateOpponentEffectivePower(oppBasePower: number): number {
-  const aiStarterBase = 46 + oppBasePower * 0.36;
+  const aiStarterBase = 43.8 + oppBasePower * 0.35;
   const aiComms = (oppBasePower * 0.6 + 68 * 0.4) * 1.03;
   return oppBasePower * 0.6 + aiStarterBase * 0.3 + aiComms * 0.1;
+}
+
+/**
+ * Symmetric tournament-level historical form anchor for LOD-3 events.
+ * Applied equally to the player's team and AI opponents so historical champions
+ * keep their peak aura regardless of which side the player is on.
+ */
+function getHistoricalMomentumEdge(
+  teamId: string,
+  tournament: Pick<TournamentScheduleItem, 'realWinner' | 'realFinalists'> | undefined,
+  winnerBonus: number,
+  finalistBonus: number,
+): number {
+  if (!tournament) return 0;
+  if (tournament.realWinner === teamId) return winnerBonus;
+  if (tournament.realFinalists.includes(teamId)) return finalistBonus;
+  return 0;
 }
 
 /**
@@ -689,7 +706,7 @@ export function simulateLOD2Tournament(ctx: TournamentSimContext, rng: Rng): Tou
           ? 0.03
           : playoffForm.branch === 'soft_foot'
             ? -0.08
-            : -0.04),
+            : -0.055),
       RATING_MIN,
       RATING_MAX,
     ),
@@ -838,17 +855,13 @@ export function simulateLOD3Prelims(ctx: TournamentSimContext, rng: Rng): LOD3Pr
     }
 
     facedOpponents.add(opponentTeamId);
-    const oppPower = calculateOpponentEffectivePower(
-      getTeamSnapshotForYear(opponentTeamId, era.year).basePower,
-    );
+    const oppPower =
+      calculateOpponentEffectivePower(getTeamSnapshotForYear(opponentTeamId, era.year).basePower) +
+      getHistoricalMomentumEdge(opponentTeamId, tournament, 2.8, 1.3);
     const form = sampleFormMultiplier(player, rng);
     const stageBonus =
       (isPlayoffStage ? sumTalentHook(player.talentIds, 'majorPlayoffMultiplier') * 20 : 0) +
-      (teamId === tournament.realWinner
-        ? 4.2
-        : playerIsF1 || playerIsF2
-          ? 2.0
-          : 0);
+      getHistoricalMomentumEdge(teamId, tournament, 2.8, 1.3);
     const teamPower = calculateTeamPower(
       teamSnap.basePower,
       pBase,
@@ -1080,12 +1093,8 @@ function computeMapBaseWinProb(
 
   const era = getEraByYear(session.year);
   const tournament = era?.schedule.find((t) => t.id === session.tournamentId);
-  const historicalFinalEdgeA =
-    tournament?.realWinner === session.teamAId
-      ? 2.8
-      : tournament?.realFinalists.includes(session.teamAId)
-        ? 1.2
-        : 0;
+  const historicalFinalEdgeA = getHistoricalMomentumEdge(session.teamAId, tournament, 2.2, 1.0);
+  const historicalFinalEdgeB = getHistoricalMomentumEdge(session.teamBId, tournament, 2.2, 1.0);
 
   const powerA = calculateTeamPower(
     snapA.basePower * (0.85 + 0.15 * avgTeammateMult),
@@ -1095,7 +1104,9 @@ function computeMapBaseWinProb(
     strongMapEdgeA + stageBonus + historicalFinalEdgeA,
   );
   const powerB =
-    calculateOpponentEffectivePower(snapB.basePower * (0.85 + 0.15 * avgOppMult)) + strongMapEdgeB;
+    calculateOpponentEffectivePower(snapB.basePower * (0.85 + 0.15 * avgOppMult)) +
+    strongMapEdgeB +
+    historicalFinalEdgeB;
 
   return calculateMapWinProbability(powerA, powerB);
 }

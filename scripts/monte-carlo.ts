@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { ACHIEVEMENTS, CT_ROLES, EVENTS, T_ROLES } from '../src/data';
 import {
   calculateBasePower,
+  compareSimDate,
   createCareer,
   createRng,
   evaluateCareerSummary,
@@ -396,9 +397,11 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
 
   for (let runIdx = 0; runIdx < options.runs; runIdx += 1) {
     try {
-      const mode: GameMode = runIdx % 2 === 0 ? 'steer' : 'destiny';
       const debutYear = DEBUT_YEARS[runIdx % DEBUT_YEARS.length]!;
-      const comboIdx = Math.floor(runIdx / DEBUT_YEARS.length) % roleComboCount;
+      const mode: GameMode =
+        Math.floor(runIdx / DEBUT_YEARS.length) % 2 === 0 ? 'steer' : 'destiny';
+      const comboIdx =
+        Math.floor(runIdx / (DEBUT_YEARS.length * 2)) % roleComboCount;
       const tRole = T_ROLE_IDS[Math.floor(comboIdx / CT_ROLE_IDS.length)]!;
       const ctRole = CT_ROLE_IDS[comboIdx % CT_ROLE_IDS.length]!;
       const isIGL = masterRng() < 0.18;
@@ -505,6 +508,7 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
         careerAvgRatings.push(summary.careerAvgRating);
       }
 
+      const iglConvertEvent = state.gapEvents.find((ev) => ev.effectsApplied.setIGL === true);
       let careerLod3Finals = 0;
       for (const rec of state.tournaments) {
         if (rec.placement === 'QualifierFailed') {
@@ -527,7 +531,15 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
         ctRoleRatingAgg[state.player.ctRole].sum += r;
         ctRoleRatingAgg[state.player.ctRole].count += 1;
 
-        if (state.player.isIGL) {
+        const wasIglAtEvent =
+          state.player.isIGL &&
+          (!iglConvertEvent ||
+            compareSimDate(
+              { year: rec.year, month: rec.month, period: rec.period },
+              iglConvertEvent.date,
+            ) >= 0);
+
+        if (wasIglAtEvent) {
           iglRatingSum += r;
           iglRatingCount += 1;
         } else {
@@ -597,7 +609,10 @@ export function runMonteCarloSimulation(options: MonteCarloOptions): MonteCarloR
       for (const achId of summary.unlockedAchievementIds) {
         achievementCounts.set(achId, (achievementCounts.get(achId) ?? 0) + 1);
       }
-    } catch {
+    } catch (err) {
+      if (errorsCount === 0) {
+        console.error(`[sim:balance] First error on run #${runIdx}:`, err);
+      }
       errorsCount += 1;
     }
   }
@@ -1136,5 +1151,8 @@ const isDirectExecution =
   pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
 
 if (isDirectExecution) {
-  void main();
+  main().catch((err) => {
+    console.error('[sim:balance] Fatal error:', err);
+    process.exitCode = 1;
+  });
 }

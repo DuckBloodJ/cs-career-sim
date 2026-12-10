@@ -5,6 +5,7 @@ import {
   WIN_PROB_MAX,
   WIN_PROB_MIN,
   calculateMapWinProbability,
+  calculateOpponentEffectivePower,
   createFinalMatchSession,
   generateMapVeto,
   getTeamById,
@@ -83,6 +84,16 @@ describe('matchEngine: logistic win probability bounds', () => {
     expect(calculateMapWinProbability(20, 120)).toBe(WIN_PROB_MIN);
     expect(calculateMapWinProbability(92, 80)).toBeGreaterThan(0.5);
     expect(calculateMapWinProbability(92, 80)).toBeLessThan(WIN_PROB_MAX);
+  });
+
+  it('normalizes AI opponent effective power monotonically on the same scale as teamPower', () => {
+    const tierC = calculateOpponentEffectivePower(60);
+    const tierA = calculateOpponentEffectivePower(80);
+    const tierS = calculateOpponentEffectivePower(92);
+    expect(tierC).toBeLessThan(tierA);
+    expect(tierA).toBeLessThan(tierS);
+    expect(tierS).toBeLessThan(92);
+    expect(tierC).toBeGreaterThan(60);
   });
 });
 

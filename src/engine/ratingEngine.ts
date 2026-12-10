@@ -152,7 +152,7 @@ export function calculateIglCommsBonus(
   const iglCore =
     (player.attributes.sense + player.attributes.comms + player.attributes.mentality) / 3;
   const factor = IGL_MODIFIER.teamCeilingBonusFactor + sumTalentHook(player.talentIds, 'iglTeamBonus');
-  return baselineComms + iglCore * Math.max(0.05, factor) * 1.55;
+  return baselineComms + iglCore * Math.max(0.05, factor) * 0.72;
 }
 
 /**
@@ -317,7 +317,7 @@ export function calculatePlayerRating(
     (!options.isFinal ? sumTalentHook(player.talentIds, 'regularRatingBonus') : 0);
 
   const baseRating = 0.62 + (pBase / 100) * 0.62 * rBias;
-  const iglTacticalLoad = player.isIGL ? -0.026 : 0;
+  const iglTacticalLoad = player.isIGL ? -0.014 : 0;
   const rawRating = baseRating * formSample.multiplier * mMeta + flatBonus + iglTacticalLoad;
   return round2(clamp(rawRating, RATING_MIN, RATING_MAX));
 }

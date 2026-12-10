@@ -1113,8 +1113,8 @@ export function generateTransferOffers(
     retained = rng() < retentionProb;
     if (retained) {
       const loyaltyBonus =
-        (currentActive.snap.tier === 'S' || currentActive.snap.tier === 'A' ? 105 : 58) +
-        Math.min(4, state.seasonsOnCurrentTeam) * 15;
+        (currentActive.snap.tier === 'S' || currentActive.snap.tier === 'A' ? 92 : 56) +
+        Math.min(4, state.seasonsOnCurrentTeam) * 14;
       offers.push({
         teamId: currentActive.team.id,
         teamName: currentActive.team.name,
@@ -1134,9 +1134,9 @@ export function generateTransferOffers(
     .map(({ team, snap }) => {
       const minScoreNeeded =
         snap.tier === 'S'
-          ? 82
+          ? 79
           : snap.tier === 'A'
-            ? 70
+            ? 69
             : snap.tier === 'B'
               ? 55
               : 38;
@@ -1147,12 +1147,12 @@ export function generateTransferOffers(
 
       const fitDelta = marketScore - minScoreNeeded;
       let weight = Math.max(2, 6 + fitDelta * 0.5);
-      if (team.region === player.region) weight *= 1.45;
+      if (team.region === player.region) weight *= 1.65;
       if (team.countryCode === player.countryCode) weight *= 1.25;
       if (team.isInternational && player.attributes.comms < 55) {
         weight *= 0.65;
       } else if (team.isInternational && marketScore >= 76) {
-        weight *= 1.65;
+        weight *= snap.tier === 'S' ? 2.3 : 1.65;
       }
 
       // Declining veterans who refuse retirement drift toward tier C/B streamer/mix teams

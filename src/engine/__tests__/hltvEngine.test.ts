@@ -804,7 +804,7 @@ describe('hltvEngine: worldline achievements, exclusiveGroup mutual exclusion, a
       }
     }
 
-    // Winning a Major BEFORE converting to IGL must not retroactively unlock igl_major_mastermind
+    // Winning a Major BEFORE converting to IGL (including same month, earlier period) must not unlock igl_major_mastermind
     const lateIglState: CareerState = {
       ...state,
       player: { ...state.player, isIGL: true },
@@ -813,6 +813,7 @@ describe('hltvEngine: worldline achievements, exclusiveGroup mutual exclusion, a
           tournamentId: 'stockholm_major_2021',
           year: 2021,
           month: 11,
+          period: 'early',
           tier: 'MAJOR',
           lodLevel: 3,
           placement: '1st',
@@ -820,7 +821,7 @@ describe('hltvEngine: worldline achievements, exclusiveGroup mutual exclusion, a
       ],
       gapEvents: [
         {
-          date: { year: 2025, month: 4, period: 'mid' },
+          date: { year: 2021, month: 11, period: 'late' },
           eventId: 'turn_star_to_igl',
           choiceId: 'become_igl',
           effectsApplied: { setIGL: true },
