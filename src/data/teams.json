@@ -54,7 +54,16 @@
         "tags": ["国际纵队", "初建班底"]
       },
       {
-        "years": [2017, 2021],
+        "years": [2017, 2017],
+        "tier": "S",
+        "basePower": 89,
+        "permaban": "Cobblestone",
+        "strongMaps": ["Mirage", "Inferno", "Overpass", "Cache"],
+        "coreRoster": ["karrigan", "rain", "NiKo", "olofmeister", "GuardiaN"],
+        "tags": ["银河战舰", "纽约夺冠"]
+      },
+      {
+        "years": [2018, 2021],
         "tier": "A",
         "basePower": 83,
         "permaban": "Vertigo",
@@ -109,7 +118,16 @@
         "tags": ["爆头机器", "法式火力"]
       },
       {
-        "years": [2017, 2020],
+        "years": [2017, 2017],
+        "tier": "S",
+        "basePower": 86,
+        "permaban": "Train",
+        "strongMaps": ["Inferno", "Cache", "Cobblestone", "Nuke"],
+        "coreRoster": ["shox", "kennyS", "apEX", "NBK-", "bodyy"],
+        "tags": ["法国梦之队", "达拉斯冠军"]
+      },
+      {
+        "years": [2018, 2020],
         "tier": "A",
         "basePower": 80,
         "permaban": "Overpass",
@@ -164,7 +182,16 @@
         "tags": ["天生赢家", "双核起航"]
       },
       {
-        "years": [2017, 2020],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 84,
+        "permaban": "Cache",
+        "strongMaps": ["Mirage", "Train", "Overpass", "Inferno"],
+        "coreRoster": ["s1mple", "electronic", "Zeus", "flamie", "Edward"],
+        "tags": ["天生赢家", "森破核心"]
+      },
+      {
+        "years": [2018, 2020],
         "tier": "S",
         "basePower": 86,
         "permaban": "Vertigo",
@@ -219,7 +246,16 @@
         "tags": ["丹麦新星", "ECS冠军"]
       },
       {
-        "years": [2017, 2020],
+        "years": [2017, 2017],
+        "tier": "S",
+        "basePower": 92,
+        "permaban": "Cobblestone",
+        "strongMaps": ["Overpass", "Train", "Inferno", "Nuke"],
+        "coreRoster": ["device", "gla1ve", "dupreeh", "Xyp9x", "Kjaerbye"],
+        "tags": ["亚特兰大冠军", "卡托冠军"]
+      },
+      {
+        "years": [2018, 2020],
         "tier": "S",
         "basePower": 95,
         "permaban": "Mirage",
@@ -274,7 +310,16 @@
         "tags": ["宇宙队", "卡托冠军"]
       },
       {
-        "years": [2017, 2018],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 83,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Mirage", "Train", "Cobblestone"],
+        "coreRoster": ["JW", "KRIMZ", "flusha", "Golden", "Lekr0"],
+        "tags": ["瑞典豪门", "黄金新阵"]
+      },
+      {
+        "years": [2018, 2018],
         "tier": "A",
         "basePower": 84,
         "permaban": "Nuke",
@@ -329,7 +374,16 @@
         "tags": ["睡衣忍者", "马尔默冠军"]
       },
       {
-        "years": [2017, 2027],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 80,
+        "permaban": "Mirage",
+        "strongMaps": ["Cache", "Nuke", "Inferno", "Train"],
+        "coreRoster": ["f0rest", "GeT_RiGhT", "Xizt", "draken", "REZ"],
+        "tags": ["睡衣忍者", "奥克兰冠军"]
+      },
+      {
+        "years": [2018, 2027],
         "tier": "B",
         "basePower": 72,
         "permaban": "Dust2",
@@ -375,7 +429,16 @@
         "tags": ["德国老鼠", "尼公子单核"]
       },
       {
-        "years": [2017, 2022],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 80,
+        "permaban": "Overpass",
+        "strongMaps": ["Mirage", "Train", "Inferno", "Nuke"],
+        "coreRoster": ["chrisJ", "oskar", "ropz", "suNny", "STYKO"],
+        "tags": ["国际纵队", "米科诺斯冠军"]
+      },
+      {
+        "years": [2018, 2022],
         "tier": "A",
         "basePower": 79,
         "permaban": "Overpass",
@@ -479,13 +542,22 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2014, 2017],
+        "years": [2014, 2016],
         "tier": "S",
         "basePower": 90,
         "permaban": "Dust2",
         "strongMaps": ["Mirage", "Train", "Cobblestone", "Nuke"],
         "coreRoster": ["TaZ", "NEO", "pashaBiceps", "Snax", "byali"],
         "tags": ["黄金五人组", "波兰铁骑"]
+      },
+      {
+        "years": [2017, 2017],
+        "tier": "S",
+        "basePower": 87,
+        "permaban": "Overpass",
+        "strongMaps": ["Mirage", "Train", "Cobblestone", "Nuke"],
+        "coreRoster": ["TaZ", "NEO", "pashaBiceps", "Snax", "byali"],
+        "tags": ["黄金五人组", "亚特兰大亚军"]
       },
       {
         "years": [2018, 2018],
@@ -535,12 +607,12 @@
       },
       {
         "years": [2017, 2017],
-        "tier": "A",
-        "basePower": 79,
+        "tier": "B",
+        "basePower": 76,
         "permaban": "Overpass",
         "strongMaps": ["Cobblestone", "Cache", "Inferno"],
-        "coreRoster": ["kennyS", "apEX", "NBK-", "Happy", "SIXER"],
-        "tags": ["法国豪门"]
+        "coreRoster": ["Happy", "SIXER", "RpK", "xms", "ScreaM"],
+        "tags": ["法国重组", "爆头哥加盟"]
       }
     ]
   },
@@ -553,7 +625,16 @@
     "isInternational": false,
     "snapshots": [
       {
-        "years": [2017, 2021],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 79,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Cobblestone", "Cache", "Train"],
+        "coreRoster": ["gob b", "tabseN", "nex", "keev", "LEGIJA"],
+        "tags": ["德国战车", "克拉科夫传奇"]
+      },
+      {
+        "years": [2018, 2021],
         "tier": "A",
         "basePower": 80,
         "permaban": "Train",
@@ -684,7 +765,16 @@
         "tags": ["科隆八强", "冬冠新军"]
       },
       {
-        "years": [2017, 2018],
+        "years": [2017, 2017],
+        "tier": "S",
+        "basePower": 85,
+        "permaban": "Nuke",
+        "strongMaps": ["Train", "Overpass", "Cobblestone", "Inferno"],
+        "coreRoster": ["Zeus", "HObbit", "AdreN", "Dosia", "mou"],
+        "tags": ["克拉科夫奇迹", "Major冠军"]
+      },
+      {
+        "years": [2018, 2018],
         "tier": "A",
         "basePower": 82,
         "permaban": "Nuke",
@@ -805,7 +895,16 @@
         "tags": ["独联体劲旅", "国际混编"]
       },
       {
-        "years": [2017, 2019],
+        "years": [2017, 2017],
+        "tier": "B",
+        "basePower": 75,
+        "permaban": "Nuke",
+        "strongMaps": ["Cache", "Inferno", "Cobblestone", "Mirage"],
+        "coreRoster": ["ANGE1", "DeadFox", "woxic", "ISSAA", "FejtZ"],
+        "tags": ["国际混编", "独联体劲旅"]
+      },
+      {
+        "years": [2018, 2019],
         "tier": "B",
         "basePower": 75,
         "permaban": "Nuke",
@@ -842,7 +941,25 @@
         "tags": ["Major常客", "刀哥体系"]
       },
       {
-        "years": [2016, 2018],
+        "years": [2016, 2016],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Dust2",
+        "strongMaps": ["Mirage", "Train", "Overpass", "Cobblestone"],
+        "coreRoster": ["B1ad3", "markeloff", "WorldEdit", "wayLander", "electronic"],
+        "tags": ["Major常客", "刀哥体系"]
+      },
+      {
+        "years": [2017, 2017],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Cache",
+        "strongMaps": ["Mirage", "Train", "Overpass", "Cobblestone"],
+        "coreRoster": ["B1ad3", "markeloff", "WorldEdit", "wayLander", "electronic"],
+        "tags": ["Major常客", "刀哥体系"]
+      },
+      {
+        "years": [2018, 2018],
         "tier": "B",
         "basePower": 73,
         "permaban": "Dust2",
@@ -954,7 +1071,16 @@
         "tags": ["草原铁骑", "台北冠军"]
       },
       {
-        "years": [2017, 2022],
+        "years": [2017, 2017],
+        "tier": "B",
+        "basePower": 69,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno", "Cache"],
+        "coreRoster": ["Machinegun", "Tsogoo", "ncl", "dobu", "kabal"],
+        "tags": ["草原铁骑", "亚洲劲旅"]
+      },
+      {
+        "years": [2018, 2022],
         "tier": "B",
         "basePower": 69,
         "permaban": "Vertigo",
@@ -1009,7 +1135,16 @@
         "tags": ["天禄信仰", "马尔默奇迹"]
       },
       {
-        "years": [2017, 2020],
+        "years": [2017, 2017],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno", "Cache"],
+        "coreRoster": ["captainMo", "DD", "somebody", "BnTeT", "HZ"],
+        "tags": ["天禄信仰", "大哥加盟"]
+      },
+      {
+        "years": [2018, 2020],
         "tier": "B",
         "basePower": 73,
         "permaban": "Nuke",
@@ -1142,11 +1277,11 @@
       {
         "years": [2017, 2017],
         "tier": "B",
-        "basePower": 72,
+        "basePower": 74,
         "permaban": "Overpass",
-        "strongMaps": ["Mirage", "Cache", "Cobblestone"],
-        "coreRoster": ["AZR", "jks", "SPUNJ", "USTILO", "Yam"],
-        "tags": ["澳洲开拓者", "YTB"]
+        "strongMaps": ["Mirage", "Cache", "Cobblestone", "Train"],
+        "coreRoster": ["AZR", "jks", "USTILO", "Nifty", "NAF"],
+        "tags": ["澳洲牛仔", "上海夺冠"]
       },
       {
         "years": [2018, 2022],
@@ -1195,7 +1330,16 @@
         "tags": ["VG.CyberZen", "极限之地冠军"]
       },
       {
-        "years": [2017, 2021],
+        "years": [2017, 2017],
+        "tier": "B",
+        "basePower": 71,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Train", "Mirage", "Cache"],
+        "coreRoster": ["Savage", "tb", "advent", "zhokiNg", "Freeman"],
+        "tags": ["CNCS劲旅", "极限之地四强"]
+      },
+      {
+        "years": [2018, 2021],
         "tier": "B",
         "basePower": 71,
         "permaban": "Dust2",
@@ -1232,7 +1376,16 @@
         "tags": ["北美希望", "科隆亚军"]
       },
       {
-        "years": [2017, 2020],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 83,
+        "permaban": "Train",
+        "strongMaps": ["Mirage", "Inferno", "Cobblestone", "Overpass"],
+        "coreRoster": ["nitr0", "EliGE", "jdm64", "stanislaw", "Twistzz"],
+        "tags": ["北美劲旅", "纽约亚军"]
+      },
+      {
+        "years": [2018, 2020],
         "tier": "S",
         "basePower": 90,
         "permaban": "Train",
@@ -1315,7 +1468,16 @@
         "tags": ["圣保罗夺冠", "北美新血"]
       },
       {
-        "years": [2017, 2018],
+        "years": [2017, 2017],
+        "tier": "A",
+        "basePower": 83,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Inferno", "Train", "Cobblestone"],
+        "coreRoster": ["Stewie2K", "autimatic", "Skadoodle", "tarik", "RUSH"],
+        "tags": ["科隆亚军", "北美之光"]
+      },
+      {
+        "years": [2018, 2018],
         "tier": "S",
         "basePower": 84,
         "permaban": "Nuke",
@@ -1352,7 +1514,25 @@
         "tags": ["巴西黑马", "LG崛起"]
       },
       {
-        "years": [2016, 2018],
+        "years": [2016, 2016],
+        "tier": "S",
+        "basePower": 92,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Train", "Overpass", "Cobblestone"],
+        "coreRoster": ["FalleN", "coldzera", "fer", "TACO", "fnx"],
+        "tags": ["巴西王朝", "冷神跳狙"]
+      },
+      {
+        "years": [2017, 2017],
+        "tier": "S",
+        "basePower": 93,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Train", "Overpass", "Inferno"],
+        "coreRoster": ["FalleN", "coldzera", "fer", "TACO", "felps"],
+        "tags": ["巴西王朝", "科隆冠军"]
+      },
+      {
+        "years": [2018, 2018],
         "tier": "S",
         "basePower": 92,
         "permaban": "Nuke",
@@ -1447,11 +1627,11 @@
       {
         "years": [2017, 2017],
         "tier": "B",
-        "basePower": 73,
-        "permaban": "Inferno",
-        "strongMaps": ["Mirage", "Dust2", "Cobblestone"],
-        "coreRoster": ["tarik", "jdm64", "reltuC", "hazed", "FNS"],
-        "tags": ["北美老牌"]
+        "basePower": 72,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Train", "Cobblestone", "Inferno"],
+        "coreRoster": ["reltuC", "FNS", "koosta", "nahtE", "Rickeh"],
+        "tags": ["北美老牌", "美洲季军"]
       }
     ]
   },
