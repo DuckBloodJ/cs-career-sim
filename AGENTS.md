@@ -54,9 +54,12 @@ V2.0 采用 **Stage 0 基座 + 轨道 A（功能/引擎/UI） + 轨道 B（独�
 
 ### 轨道隔离红线
 - **轨道 A（`track-a`）**：负责引擎、UI、动效、`/admin` 后台与 Monte Carlo 校准。除最小单测 fixture 外，禁止大规模修改历史年份数据。
-- **轨道 B（`track-b`）**：**只允许修改 `src/data/` 下的数据文件**，严禁修改 `src/engine/`、`src/components/` 或任何构建配置。
-  - **强制联网核查**：所有历年赛事赛制、图池、战队阵容快照与历史大事件，必须优先通过联网检索 **Liquipedia**（次选 HLTV）核实，严禁凭模型记忆编造。
-  - **PR 溯源要求**：轨道 B 的每个 PR 正文必须列出核查参考的 Liquipedia/HLTV 链接清单与具体纠偏条目。
+- **轨道 B（`track-b` 及细粒度子轨 `track-b-fact` / `track-b-hist` / `track-b-meme` / 后续汇总判别子轨）**：**只允许修改 `src/data/` 或 `data-staging/memes/` 下的数据文件**，严禁修改 `src/engine/`、`src/components/` 或任何构建配置。
+  - `track-b-fact`：按单年份（2014–2027）核查修正 `src/data/eras/{year}.json` 赛程/赛制/图池与 `src/data/teams.json` 对应年份阵容快照。
+  - `track-b-hist`：按单年份（2014–2027）核查并向 `src/data/historicalEvents.json` 补充该年固定时代与豪门历史大事件。
+  - `track-b-meme`：按年份收集 Reddit/Liquipedia 梗，或分批清洗本地 `.cache/sb6657-raw/` 原始数据；**全部只输出到 `data-staging/memes/`，严格只洗不判，严禁直接修改 `src/data/`**。
+  - 第 4 子轨（汇总判别子轨）：待 `data-staging/memes/` 清洗完成后再行创建，统一判别合入 `src/data/` 并做 Monte Carlo 回归。
+  - **强制联网核查与 PR 溯源**：历年赛制、图池、阵容快照、历史大事件及外网梗必须优先联网检索 **Liquipedia**（次选 HLTV / Reddit）核实，严禁凭模型记忆编造；PR 正文必须列出核查链接或原始语料来源清单。
 
 ### Phase A5：Monte Carlo 双 Agent 数值校准与评审协议
 所有涉及核心数值计算的模块（评分分布、重尾波动、赛事晋级/夺冠率、HLTV TOP20/TOP1 入选率、转会报价与退役年龄、事件触发频次、成就达成率）必须通过双 Agent 闭环校准：
@@ -76,7 +79,7 @@ V2.0 采用 **Stage 0 基座 + 轨道 A（功能/引擎/UI） + 轨道 B（独�
      - 有阻塞项则切分支修复、过本地门禁后推送并结束本轮；CI 全绿且无阻塞项则 `gh pr comment` 输出简明结论并 `gh pr merge <PR> --squash --delete-branch`，切回 `main` 拉取最新代码后继续第 2 步。
      - *严禁*自我批准或在同一轮会话内合并自己刚创建的 PR。
 2. **认领单个最小编号 Issue**：
-   - 按 `stage-0` → `track-a` / `track-b` 优先级选取编号最小且带 `ready` 标签、未被 PR 占用的 Issue。
+   - 若会话指定了具体子轨标签（如 `track-b-fact`、`track-b-hist`、`track-b-meme` 等），仅在该子轨标签下选取编号最小且带 `ready` 标签、未被 PR 占用的 Issue；未指定子轨时按 `stage-0` → `track-a` → `track-b-*` / `track-b` 优先级选取。
    - 评论 `Claiming this issue in automated session.` 并切出分支 `feat/issue-<number>-<short-slug>`。
 3. **实现与验证门禁（全部通过方可提 PR）**：
    ```bash
