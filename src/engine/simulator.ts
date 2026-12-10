@@ -46,6 +46,7 @@ import type {
 } from '../types';
 import {
   calculateMapWinProbability,
+  calculateOpponentEffectivePower,
   calculateTeamPower,
   createFinalMatchSession,
   getTeamById,
@@ -92,6 +93,14 @@ const ATTRIBUTE_KEYS: readonly AttributeKey[] = [
   'comms',
   'mentality',
 ];
+
+const TEAM_COUNT_BY_COUNTRY: ReadonlyMap<string, number> = (() => {
+  const counts = new Map<string, number>();
+  for (const team of TEAMS) {
+    counts.set(team.countryCode, (counts.get(team.countryCode) ?? 0) + 1);
+  }
+  return counts;
+})();
 
 const PERIOD_RANK: Record<Period, number> = {
   early: 0,
@@ -374,7 +383,10 @@ export function createCareer(input: CareerSetupInput): CareerState {
       );
     const regionCfg = REGIONS.find((r) => r.id === region)!;
     countryCode = weightedPick(
-      regionCfg.countries.map((c) => ({ item: c.code, weight: 10 })),
+      regionCfg.countries.map((c) => ({
+        item: c.code,
+        weight: 6 + (TEAM_COUNT_BY_COUNTRY.get(c.code) ?? 0) * 4,
+      })),
       rng,
     );
   }
@@ -398,7 +410,26 @@ export function createCareer(input: CareerSetupInput): CareerState {
     ERA_START_YEAR,
     ERA_END_YEAR,
   );
-  const debutAge = clamp(input.debutAge ?? 17 + Math.floor(rng() * 3), 16, 40);
+  const debutAge = clamp(
+    input.debutAge ??
+      weightedPick(
+        [
+          { item: 17, weight: 8 },
+          { item: 18, weight: 12 },
+          { item: 19, weight: 13 },
+          { item: 20, weight: 13 },
+          { item: 21, weight: 12 },
+          { item: 22, weight: 11 },
+          { item: 23, weight: 10 },
+          { item: 24, weight: 9 },
+          { item: 25, weight: 7 },
+          { item: 26, weight: 5 },
+        ],
+        rng,
+      ),
+    16,
+    40,
+  );
 
   const talentIds =
     input.talentIds && input.talentIds.length > 0
@@ -1073,14 +1104,17 @@ export function generateTransferOffers(
   const offers: TeamOffer[] = [];
 
   if (currentActive) {
-    const retentionThreshold = currentActive.snap.basePower * 0.92;
+    const retentionThreshold = currentActive.snap.basePower * 0.9;
     const retentionProb = clamp(
-      0.58 + (marketScore - retentionThreshold) * 0.025 - state.yearsRefusedRetirement * 0.18,
+      0.66 + (marketScore - retentionThreshold) * 0.025 - state.yearsRefusedRetirement * 0.2,
       0.05,
       0.95,
     );
     retained = rng() < retentionProb;
     if (retained) {
+      const loyaltyBonus =
+        (currentActive.snap.tier === 'S' || currentActive.snap.tier === 'A' ? 92 : 56) +
+        Math.min(4, state.seasonsOnCurrentTeam) * 14;
       offers.push({
         teamId: currentActive.team.id,
         teamName: currentActive.team.name,
@@ -1089,7 +1123,7 @@ export function generateTransferOffers(
         isInternational: currentActive.team.isInternational,
         basePower: currentActive.snap.basePower,
         isRenewal: true,
-        weight: Math.max(15, 42 + (player.hidden.aura - 50) * 0.2),
+        weight: Math.max(25, loyaltyBonus + (player.hidden.aura - 50) * 0.25),
       });
     }
   }
@@ -1100,11 +1134,11 @@ export function generateTransferOffers(
     .map(({ team, snap }) => {
       const minScoreNeeded =
         snap.tier === 'S'
-          ? 84
+          ? 79
           : snap.tier === 'A'
-            ? 72
+            ? 69
             : snap.tier === 'B'
-              ? 56
+              ? 55
               : 38;
 
       if (marketScore < minScoreNeeded) {
@@ -1112,10 +1146,14 @@ export function generateTransferOffers(
       }
 
       const fitDelta = marketScore - minScoreNeeded;
-      let weight = Math.max(2, 10 + fitDelta * 1.1);
+      let weight = Math.max(2, 6 + fitDelta * 0.5);
       if (team.region === player.region) weight *= 1.65;
-      if (team.countryCode === player.countryCode) weight *= 1.35;
-      if (team.isInternational && player.attributes.comms < 55) weight *= 0.65;
+      if (team.countryCode === player.countryCode) weight *= 1.25;
+      if (team.isInternational && player.attributes.comms < 55) {
+        weight *= 0.65;
+      } else if (team.isInternational && marketScore >= 76) {
+        weight *= snap.tier === 'S' ? 2.3 : 1.65;
+      }
 
       // Declining veterans who refuse retirement drift toward tier C/B streamer/mix teams
       if (state.yearsRefusedRetirement >= 1 && snap.tier === 'C') {
@@ -1132,21 +1170,21 @@ export function generateTransferOffers(
 
   // Number of external offers depends on marketScore (can be 0 if declining hard)
   const offerCountWeights =
-    marketScore < 42
+    marketScore < 44
       ? [
-          { item: 0, weight: 82 },
-          { item: 1, weight: 18 },
+          { item: 0, weight: 84 },
+          { item: 1, weight: 16 },
         ]
-      : marketScore < 58
+      : marketScore < 60
         ? [
-            { item: 0, weight: 32 },
-            { item: 1, weight: 48 },
-            { item: 2, weight: 20 },
+            { item: 0, weight: 45 },
+            { item: 1, weight: 40 },
+            { item: 2, weight: 15 },
           ]
         : [
-            { item: 1, weight: 35 },
-            { item: 2, weight: 45 },
-            { item: 3, weight: 20 },
+            { item: 0, weight: retained ? 35 : 0 },
+            { item: 1, weight: 42 },
+            { item: 2, weight: 23 },
           ];
 
   const desiredExternal = Math.min(
@@ -1243,7 +1281,7 @@ function maybeRollAbruptEnding(state: CareerState, rng: Rng): RetirementReason |
   if (state.player.age < 19 || state.annualSummaries.length < 1 || state.tournaments.length < 4) {
     return null;
   }
-  const prob = state.player.hidden.attitude < 25 ? 0.004 : 0.0018;
+  const prob = state.player.hidden.attitude < 25 ? 0.0009 : 0.0004;
   if (rng() >= prob) return null;
 
   return weightedPick<RetirementReason>(
@@ -1266,7 +1304,7 @@ function computeActiveLegendStatus(state: CareerState): ActiveLegendStatus {
   const recentAvg = getRecentAvgRating(state.recentRatings);
   const snap = getTeamSnapshotForYear(state.currentTeamId, ERA_END_YEAR);
 
-  if (majorTitles >= 1 || t1Titles >= 2 || recentAvg >= 1.1 || snap.tier === 'S') {
+  if (majorTitles >= 1 || t1Titles >= 2 || (recentAvg >= 1.12 && snap.tier === 'S') || recentAvg >= 1.16) {
     return 'active_legend';
   }
   return 'rising_prospect';
@@ -1695,23 +1733,23 @@ export function stepCareer(
       ),
     };
 
-    // High-tolerance retirement prompt (age >= 32 or poor annual rating < 0.90)
+    // High-tolerance retirement prompt (age >= 32 or aging slump age >= 28 with avgRating < 0.88)
     const retirementPromptEligible =
-      nextAge >= 32 || (summary.tournamentsPlayed >= 2 && summary.avgRating < 0.9);
+      nextAge >= 32 || (nextAge >= 28 && summary.tournamentsPlayed >= 2 && summary.avgRating < 0.88);
 
     if (retirementPromptEligible) {
       const graceYears =
         (nextState.player.isIGL ? IGL_MODIFIER.retirementGraceYears : 0) +
         Math.round(sumTalentHook(nextState.player.talentIds, 'retirementGraceDelta'));
       const retireWeight =
-        nextAge < 28
-          ? 6
+        nextAge < 29
+          ? 12
           : clamp(
-              22 +
-                Math.max(0, nextAge - (30 + graceYears)) * 12 +
-                nextState.yearsRefusedRetirement * 10,
-              15,
-              75,
+              38 +
+                Math.max(0, nextAge - (31 + graceYears)) * 14 +
+                nextState.yearsRefusedRetirement * 16,
+              25,
+              85,
             );
       const grindWeight = Math.max(25, 100 - retireWeight);
 
@@ -1936,7 +1974,9 @@ export function stepCareer(
       iglBonus,
       qualBonus - (workingState.benched ? 8 : 0),
     );
-    const difficulty = tournament.tier === 'MAJOR' ? 79 : tournament.tier === 'T1' ? 77 : 60;
+    const difficulty = calculateOpponentEffectivePower(
+      tournament.tier === 'MAJOR' ? 81 : tournament.tier === 'T1' ? 78 : 62,
+    );
     const qualProb = calculateMapWinProbability(teamPower, difficulty);
     const passed = rng() < qualProb;
 

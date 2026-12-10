@@ -698,5 +698,139 @@ describe('hltvEngine: worldline achievements, exclusiveGroup mutual exclusion, a
     expect(evaluateCareerAchievements(nonTwistzzCoupState, hltvResults)).not.toContain(
       'bench_twistzz_no_mountain',
     );
+
+    // Sub-1.00 avgT1Rating can never sneak into Top 10 even with strong playoff spikes & trophies
+    const sub100CarriedTournaments: TournamentRecord[] = [
+      makeTournament({
+        tournamentId: 'e_sub_1',
+        tier: 'MAJOR',
+        lodLevel: 3,
+        placement: '1st',
+        wonMvp: false,
+        wonEvp: true,
+        playerStats: { ...makeTournament().playerStats, rating: 0.99 },
+        stagesPlayed: [
+          {
+            stage: 'Final',
+            opponentTeamId: 'faze',
+            won: true,
+            scoreFor: 3,
+            scoreAgainst: 1,
+            playerStats: { ...makeTournament().playerStats, rating: 1.24 },
+          },
+        ],
+      }),
+      makeTournament({
+        tournamentId: 'e_sub_2',
+        tier: 'MAJOR',
+        lodLevel: 3,
+        placement: '1st',
+        wonMvp: false,
+        wonEvp: true,
+        playerStats: { ...makeTournament().playerStats, rating: 0.99 },
+        stagesPlayed: [
+          {
+            stage: 'Final',
+            opponentTeamId: 'spirit',
+            won: true,
+            scoreFor: 3,
+            scoreAgainst: 2,
+            playerStats: { ...makeTournament().playerStats, rating: 1.22 },
+          },
+        ],
+      }),
+      makeTournament({
+        tournamentId: 'e_sub_3',
+        tier: 'T1',
+        lodLevel: 3,
+        placement: '1st',
+        wonMvp: false,
+        wonEvp: true,
+        playerStats: { ...makeTournament().playerStats, rating: 0.99 },
+        stagesPlayed: [
+          {
+            stage: 'Final',
+            opponentTeamId: 'mouz',
+            won: true,
+            scoreFor: 2,
+            scoreAgainst: 1,
+            playerStats: { ...makeTournament().playerStats, rating: 1.2 },
+          },
+        ],
+      }),
+      makeTournament({
+        tournamentId: 'e_sub_4',
+        tier: 'T1',
+        lodLevel: 2,
+        placement: '1st',
+        wonMvp: false,
+        wonEvp: true,
+        playerStats: { ...makeTournament().playerStats, rating: 0.99 },
+      }),
+      makeTournament({
+        tournamentId: 'e_sub_5',
+        tier: 'T1',
+        lodLevel: 2,
+        placement: '1st',
+        wonMvp: false,
+        wonEvp: true,
+        playerStats: { ...makeTournament().playerStats, rating: 0.99 },
+      }),
+    ];
+    const sub100Summary: AnnualSummaryRecord = {
+      year: 2025,
+      age: 23,
+      teamId: 'vitality',
+      gameVersion: 'CS2',
+      inviteRule: 'VRS',
+      tournamentsPlayed: 5,
+      t1TournamentsPlayed: 5,
+      avgRating: 0.99,
+      avgT1Rating: 0.99,
+      titles: 5,
+      majorTitles: 2,
+      mvpCount: 0,
+      evpCount: 5,
+    };
+    const sub100Rng = createRng(9910);
+    for (let i = 0; i < 100; i += 1) {
+      const res = evaluateHltvTop20(
+        { ...base, tournaments: sub100CarriedTournaments },
+        sub100Summary,
+        sub100Rng,
+      );
+      if (res.rank !== null) {
+        expect(res.rank).toBeGreaterThanOrEqual(11);
+      }
+    }
+
+    // Winning a Major BEFORE converting to IGL (including same month, earlier period) must not unlock igl_major_mastermind
+    const lateIglState: CareerState = {
+      ...state,
+      player: { ...state.player, isIGL: true },
+      tournaments: [
+        makeTournament({
+          tournamentId: 'stockholm_major_2021',
+          year: 2021,
+          month: 11,
+          period: 'early',
+          tier: 'MAJOR',
+          lodLevel: 3,
+          placement: '1st',
+        }),
+      ],
+      gapEvents: [
+        {
+          date: { year: 2021, month: 11, period: 'late' },
+          eventId: 'turn_star_to_igl',
+          choiceId: 'become_igl',
+          effectsApplied: { setIGL: true },
+          context: { teamId: 'falcons', rating: 1.05 },
+        },
+      ],
+    };
+    expect(evaluateCareerAchievements(lateIglState, hltvResults)).not.toContain(
+      'igl_major_mastermind',
+    );
   });
 });
