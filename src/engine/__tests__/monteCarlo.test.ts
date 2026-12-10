@@ -39,5 +39,8 @@ describe('monte-carlo balance runner', () => {
     const md = formatMonteCarloMarkdown(runA);
     expect(md).toContain('# CS 职业生涯模拟器 Monte Carlo 数值校准报告');
     expect(md).toContain('## 7. 全成就达成率审计');
+    expect(md).toContain('单局峰值');
+    expect(runA.events.items.every((ev) => ev.maxTriggersPerCareer >= 0)).toBe(true);
+    expect(runA.events.items.some((ev) => ev.maxTriggersPerCareer > 0)).toBe(true);
   });
 });
