@@ -1164,5 +1164,144 @@
     ],
     "observerNewsText": "12 月 12 日，Vitality 在斯德哥尔摩举行的 IEM 冬季赛决赛中，以 16 比 10、16 比 10 和 16 比 13 连胜 Inferno、Dust II 和 Nuke，3 比 0 击败 NiP 夺冠。",
     "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/Season_XVI/Winter"
+  },
+  {
+    "id": "hist_2022_cloud9_return",
+    "title": "老对手没认出新队名",
+    "year": 2022,
+    "month": 4,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["cloud9"],
+    "involvedPrompt": "Cloud9 签下了原 Gambit 阵容。你刚把训练群里的队名改好，老对手就发来一张截图。今晚八点的日程上，Gambit 和 Cloud9 各占了一行。",
+    "involvedChoices": [
+      {
+        "id": "cloud9_return_calendar",
+        "label": "把旧日程里的备注搬过去",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "搬到最后一行，你看见上次训练留下的三个时间点。趁开局前还有空，你把那三回合又看了一遍。"
+      },
+      {
+        "id": "cloud9_return_voice",
+        "label": "给对方发条语音",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "你才说了句“八点见”，对方就认出了你的声音。他删掉旧邀请，把新房间号发进了群里。"
+      }
+    ],
+    "observerNewsText": "4 月 24 日，Cloud9 宣布重返 CS:GO，签下原 Gambit 五人组 nafany、sh1ro、interz、Ax1Le、HObbit 及教练 groove。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Cloud9"
+  },
+  {
+    "id": "hist_2022_faze_antwerp",
+    "title": "用母语说一遍",
+    "year": 2022,
+    "month": 5,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["faze"],
+    "involvedPrompt": "FaZe 在安特卫普捧起了 Major 奖杯。赛后，摄影师请你们各用母语给家乡的观众留句话。平时用英语讲得最顺的那句夺冠感言，换回母语反倒卡住了。",
+    "involvedChoices": [
+      {
+        "id": "faze_antwerp_home",
+        "label": "当作给家里发语音",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "“看完了吧？我一会儿就打回来。”说完你才发现，攥着队服下摆的手已经松开了。"
+      },
+      {
+        "id": "faze_antwerp_chorus",
+        "label": "教队友一起说“我们赢了”",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "队友抢着跟读，最后一个音拖得老长。摄影师把这遍留了下来，连你在旁边打拍子的手也拍了进去。"
+      }
+    ],
+    "observerNewsText": "5 月 22 日，FaZe 在安特卫普 Major 决赛加时以 19 比 16 拿下 Inferno，再以 16 比 10 赢下 Nuke，击败 NaVi，成为首支夺得 CS:GO Major 冠军的国际纵队。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/PGL/2022/Antwerp/Champions_Stage"
+  },
+  {
+    "id": "hist_2022_furia_rio",
+    "title": "看台还在唱",
+    "year": 2022,
+    "month": 11,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["furia"],
+    "involvedPrompt": "在里约主场逆转 NaVi 后，FURIA 闯进了 Major 四强。你已经走到了选手通道口，看台还在唱。走在最后的队友停下脚步，回头望着场内。",
+    "involvedChoices": [
+      {
+        "id": "furia_rio_bow",
+        "label": "招呼全队回去谢场",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "mentality": 0 },
+        "resultText": "你们在台边站成一排。刚一弯腰，歌声就变成了掌声，等你们直起身来，下一句又接上了。"
+      },
+      {
+        "id": "furia_rio_listen",
+        "label": "陪他听完这一段",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "mentality": 1 },
+        "resultText": "他小声跟着唱，你也接上了最后两句。回到休息室，你终于不再惦记首图输掉的那两分了。"
+      }
+    ],
+    "observerNewsText": "11 月 11 日，巴西战队 FURIA 在里约 Major 四分之一决赛以 14 比 16 先丢 Nuke，随后在 Ancient 和 Mirage 连打两个 16 比 10，逆转 NaVi 晋级四强。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2022/Rio/Champions_Stage"
+  },
+  {
+    "id": "hist_2022_outsiders_rio",
+    "title": "赛前写下的比分",
+    "year": 2022,
+    "month": 11,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["virtus_pro"],
+    "involvedPrompt": "Outsiders 在里约 Major 决赛两图击败 Heroic。回到后台，领队拿出赛前让大家写下的比分。你翻开自己的纸条，上面写着“打满三图”。",
+    "involvedChoices": [
+      {
+        "id": "outsiders_rio_review",
+        "label": "问问谁猜中了两图结束",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "猜中的队友翻到纸条背面，那里圈着 Overpass。你让他把赛前看过的那场录像发给你，准备回程路上看。"
+      },
+      {
+        "id": "outsiders_rio_exchange",
+        "label": "念出自己的预测",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "旁边也有人举起了写着第三图的纸条。你们对了一遍，原来两个人担心的根本不是同一张图。"
+      }
+    ],
+    "observerNewsText": "11 月 13 日，以 Outsiders 名义参赛的 Virtus.pro 阵容在里约 Major 决赛以 16 比 12 赢下 Mirage、16 比 5 拿下 Overpass，直落两图击败 Heroic 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2022/Rio/Champions_Stage"
+  },
+  {
+    "id": "hist_2022_anubis_pool",
+    "title": "训练表上的空格",
+    "year": 2022,
+    "month": 11,
+    "period": "mid",
+    "scope": "era_global",
+    "involvedPrompt": "Anubis 替换 Dust II 进入现役图池。教练擦掉白板上周五的 Dust II，留下整整两个小时。陪练队也才第一次约这张图，问你们想怎么练。",
+    "involvedChoices": [
+      {
+        "id": "anubis_pool_replay",
+        "label": "打一小段就停下来换视角看",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "同一回合看了两遍，你才发现队友早就过了桥，你还在水里绕路。第二次集合，你赶上了他。"
+      },
+      {
+        "id": "anubis_pool_common",
+        "label": "先和陪练队对一遍地名",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "两队各发来一张标了“水下”的截图，位置隔了老远。你把两张图并排贴进群里，请大家各补一个参照物。"
+      }
+    ],
+    "observerNewsText": "11 月 18 日，Valve 调整现役比赛图池，Anubis 取代 Dust II。两张地图仍可在游戏的竞技模式中游玩。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Anubis/csgo"
   }
 ]
