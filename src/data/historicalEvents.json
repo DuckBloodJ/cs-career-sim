@@ -721,5 +721,144 @@
     ],
     "observerNewsText": "Astralis 在欧登塞以 3 比 1 战胜 Liquid，赢得 ESL Pro League 第八赛季总决赛，集齐四站冠军，拿下首届英特尔大满贯及 100 万美元奖金。",
     "sourceUrl": "https://liquipedia.net/counterstrike/Intel/Grand_Slam/1"
+  },
+  {
+    "id": "hist_2019_katowice_ence",
+    "title": "ENCE 的行李箱",
+    "year": 2019,
+    "month": 3,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["ence"],
+    "involvedPrompt": "卡托维兹 Major 半决赛刚打完。你们在 Dust II 上只拿了三分，却在决胜图 Mirage 以 16 比 14 淘汰了 NaVi。回到酒店，你看见床边放着早上就打包好的行李。",
+    "involvedChoices": [
+      {
+        "id": "ence_unpack",
+        "label": "把明天的队服挂起来",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你把皱巴巴的队服抻平，挂在窗边。室友看了一眼，也把自己的箱子打开了。"
+      },
+      {
+        "id": "ence_call_home",
+        "label": "给家里打电话报喜",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "家里人问你明天几点落地。你说：“明天先别去机场，开电视，我要打决赛了。”"
+      }
+    ],
+    "observerNewsText": "ENCE 在卡托维兹 Major 八强赛以 2 比 0 淘汰 Liquid，半决赛又以 2 比 1 击败 NaVi，闯入决赛。次日，Astralis 以 2 比 0 战胜 ENCE 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/Season_XIII/World_Championship/Champions_Stage"
+  },
+  {
+    "id": "hist_2019_vertigo_active_duty",
+    "title": "Vertigo 换下 Cache",
+    "year": 2019,
+    "month": 3,
+    "period": "late",
+    "scope": "era_global",
+    "involvedPrompt": "3 月 28 日更新后，Vertigo 进了服役图池。第一场训练赛刚开打，耳机里就传来一句“我在你脚下”。你盯着小地图，两个队友的图标叠在了一起。",
+    "involvedChoices": [
+      {
+        "id": "vertigo_floor_calls",
+        "label": "约好先报楼层",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "下一局，两个人几乎同时开口。一个说楼上，一个说楼下，这回你一下就分清了。"
+      },
+      {
+        "id": "vertigo_follow_steps",
+        "label": "换到队友视角看回放",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "你以为他一直跟在身后。换个视角才发现，你们隔着一层楼板并排走了好几秒。"
+      }
+    ],
+    "observerNewsText": "Valve 在 3 月 28 日的更新中将 Vertigo 加入服役图池，移出 Cache。同日，The Verkkars 的音乐盒 EZ4ENCE 上架。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/2019-03-28_Patch"
+  },
+  {
+    "id": "hist_2019_liquid_grand_slam",
+    "title": "Liquid 的 63 天",
+    "year": 2019,
+    "month": 7,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["liquid"],
+    "involvedPrompt": "科隆决赛结束，Liquid 拿下了第二届英特尔大满贯。队友问你还记不记得悉尼夺冠那天。你打开手机往回翻，才翻了两个月就找到了那张照片。",
+    "involvedChoices": [
+      {
+        "id": "liquid_four_photos",
+        "label": "挑四张照片发给队友",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "悉尼、达拉斯、EPL 总决赛、科隆。你每发一张，就有人接着讲一件那趟出门的糗事。"
+      },
+      {
+        "id": "liquid_ticket",
+        "label": "把悉尼的照片放进科隆证件套",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "你借来一台照片打印机，把照片裁到刚好能塞进证件套。翻个面，第一冠和第四冠就隔了一张纸。"
+      }
+    ],
+    "observerNewsText": "Liquid 在 ESL One 科隆决赛以 3 比 1 击败 Vitality。从 IEM 悉尼夺冠算起，Liquid 仅用 63 天就集齐四冠，赢得第二届英特尔大满贯。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel/Grand_Slam/2"
+  },
+  {
+    "id": "hist_2019_berlin_liquid_exit",
+    "title": "Liquid 止步柏林八强",
+    "year": 2019,
+    "month": 9,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["liquid"],
+    "involvedPrompt": "柏林 Major 八强赛，Liquid 连丢 Vertigo 和 Overpass。你收起键盘，发现背面还贴着赛前写的便签。最后一行是“第三张，Inferno”。",
+    "involvedChoices": [
+      {
+        "id": "berlin_vertigo_review",
+        "label": "翻到背面，记下 Vertigo 的比分",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你先写了 8 比 16，又在旁边补上半场的 7 比 8。下次复盘该从哪儿看，一眼就知道了。"
+      },
+      {
+        "id": "berlin_ride_back",
+        "label": "等最后一名队友一起走",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "他还在慢慢绕耳机线。你在旁边坐下，等他绕完，两个人一起把椅子推回桌下。"
+      }
+    ],
+    "observerNewsText": "9 月 6 日，Astralis 在柏林 Major 四分之一决赛中以 16 比 8 拿下 Vertigo，又以 16 比 13 赢下 Overpass，淘汰 Liquid。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/StarLadder/2019/Major/Champions_Stage"
+  },
+  {
+    "id": "hist_2019_astralis_three_straight",
+    "title": "三连冠，还是第四冠？",
+    "year": 2019,
+    "month": 9,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["astralis"],
+    "involvedPrompt": "柏林的颁奖台下，有人举着三根手指，旁边的人却比了个四。队友笑着撞了撞你的胳膊：“到底几个？”",
+    "involvedChoices": [
+      {
+        "id": "astralis_three_cities",
+        "label": "朝看台比个三",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "comms": 0 },
+        "resultText": "你对着镜头挨个数出伦敦、卡托维兹、柏林。数到柏林时，那位举着四根手指的观众也跟着喊了出来。"
+      },
+      {
+        "id": "astralis_four_titles",
+        "label": "提醒大家算上亚特兰大",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "comms": 1 },
+        "resultText": "你刚说出“亚特兰大”，队友便伸出第四根手指，朝台下那两个人轮流指了指：“都对！”"
+      }
+    ],
+    "observerNewsText": "9 月 8 日，Astralis 在柏林 Major 决赛以 2 比 0 击败 AVANGAR，成为首支连续三届赢得 CS:GO Major 的战队，队史 Major 冠军总数达到四个。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/StarLadder/2019/Major/Champions_Stage"
   }
 ]
