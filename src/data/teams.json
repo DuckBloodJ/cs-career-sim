@@ -80,7 +80,16 @@
         "tags": ["大满贯王朝", "双Major霸主"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 95,
+        "permaban": "Ancient",
+        "strongMaps": ["Dust2", "Inferno", "Nuke", "Mirage"],
+        "coreRoster": ["flameZ", "apEX", "mezii", "ropz", "ZywOo"],
+        "tags": ["克拉科夫冠军", "EPL第24赛季冠军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 95,
         "permaban": "Ancient",
@@ -189,7 +198,16 @@
         "tags": ["银河战舰", "布达佩斯亚军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 77,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Nuke", "Dust2"],
+        "coreRoster": ["frozen", "JBOEN", "jcobbb", "Neityu", "Twistzz"],
+        "tags": ["欧洲纵队", "新加坡首阶段"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 87,
         "permaban": "Train",
@@ -307,7 +325,16 @@
         "tags": ["武士军团", "伦敦公开赛冠"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "A",
+        "basePower": 85,
+        "permaban": "Cache",
+        "strongMaps": ["Mirage", "Ancient", "Dust2"],
+        "coreRoster": ["HeavyGod", "huNter-", "MATYS", "NertZ", "r1nkle"],
+        "tags": ["武士军团", "新加坡四强"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 88,
         "permaban": "Vertigo",
@@ -434,7 +461,16 @@
         "tags": ["体系铁军", "布达佩斯四强"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 90,
+        "permaban": "Dust2",
+        "strongMaps": ["Cache", "Ancient", "Anubis", "Mirage"],
+        "coreRoster": ["Aleksib", "b1t", "iM", "makazze", "w0nderful"],
+        "tags": ["体系铁军", "EPL第23赛季冠军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 90,
         "permaban": "Vertigo",
@@ -552,7 +588,16 @@
         "tags": ["丹麦豪门", "阿斯塔纳亚军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "A",
+        "basePower": 81,
+        "permaban": "Anubis",
+        "strongMaps": ["Ancient", "Nuke", "Inferno"],
+        "coreRoster": ["phzy", "ryu", "siuhy", "Staehr", "Anlelele"],
+        "tags": ["丹麦豪门", "新加坡替补阵容"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "A",
         "basePower": 78,
         "permaban": "Anubis",
@@ -679,7 +724,16 @@
         "tags": ["老牌劲旅", "布达佩斯正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 77,
+        "permaban": "Nuke",
+        "strongMaps": ["Mirage", "Ancient", "Dust2"],
+        "coreRoster": ["cairne", "fEAR", "jackasmo", "jambo", "mazay"],
+        "tags": ["老牌劲旅"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 73,
         "permaban": "Nuke",
@@ -806,7 +860,16 @@
         "tags": ["瑞典老牌", "布达佩斯正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "A",
+        "basePower": 82,
+        "permaban": "Anubis",
+        "strongMaps": ["Ancient", "Mirage", "Nuke"],
+        "coreRoster": ["adamb", "Krimbo", "sjuush", "stavn", "xKacpersky"],
+        "tags": ["新加坡八强"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 72,
         "permaban": "Dust2",
@@ -933,7 +996,16 @@
         "tags": ["青年近卫军", "克卢日冠军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 92,
+        "permaban": "Anubis",
+        "strongMaps": ["Mirage", "Nuke", "Ancient", "Inferno"],
+        "coreRoster": ["PR", "Spinx", "torzsi", "xelex", "xertioN"],
+        "tags": ["北京冠军", "青年近卫军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 89,
         "permaban": "Anubis",
@@ -970,7 +1042,16 @@
         "tags": ["金元银河战舰", "布加勒斯特冠"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 94,
+        "permaban": "Nuke",
+        "strongMaps": ["Dust2", "Inferno", "Mirage", "Ancient"],
+        "coreRoster": ["karrigan", "kyousuke", "m0NESY", "NiKo", "TeSeS"],
+        "tags": ["科隆Major冠军", "银河战舰"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 87,
         "permaban": "Anubis",
@@ -1052,7 +1133,16 @@
         "tags": ["青年重建", "MESA大师赛冠"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 77,
+        "permaban": "Anubis",
+        "strongMaps": ["Ancient", "Nuke", "Mirage"],
+        "coreRoster": ["Brollan", "Chr1zN", "MartinezSa", "nilo", "susp"],
+        "tags": ["国际纵队"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "A",
         "basePower": 82,
         "permaban": "Inferno",
@@ -1116,7 +1206,16 @@
         "tags": ["青训摇篮"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "C",
+        "basePower": 61,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Ancient", "Nuke"],
+        "coreRoster": ["ay0k", "deeN", "eSx", "Nikodeon", "Sifty"],
+        "tags": ["青训摇篮"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "C",
         "basePower": 64,
         "permaban": "Anubis",
@@ -1327,7 +1426,16 @@
         "tags": ["德国战车", "MESA亚军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 78,
+        "permaban": "Nuke",
+        "strongMaps": ["Dust2", "Ancient", "Mirage"],
+        "coreRoster": ["blameF", "faveN", "gr1ks", "JDC", "tabseN"],
+        "tags": ["德国老牌", "科隆正赛"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 74,
         "permaban": "Anubis",
@@ -1418,7 +1526,16 @@
         "tags": ["国际重组", "次级赛常客"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "C",
+        "basePower": 64,
+        "permaban": "Ancient",
+        "strongMaps": ["Mirage", "Inferno", "Nuke"],
+        "coreRoster": ["HENU", "joeski", "millert", "Schwarz", "teme"],
+        "tags": ["芬兰重组"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "A",
         "basePower": 82,
         "permaban": "Inferno",
@@ -1473,7 +1590,16 @@
         "tags": ["青训工坊", "布达佩斯正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 75,
+        "permaban": "Anubis",
+        "strongMaps": ["Mirage", "Inferno", "Ancient"],
+        "coreRoster": ["FL4MUS", "hypex", "REZ", "shalfey", "Tauson"],
+        "tags": ["青训工坊", "科隆正赛"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 76,
         "permaban": "Anubis",
@@ -1564,7 +1690,16 @@
         "tags": ["绿龙王朝", "科隆冠军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 92,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Nuke", "Ancient", "Dust2"],
+        "coreRoster": ["donk", "magixx", "sh1ro", "tN1R", "zont1x"],
+        "tags": ["绿龙", "阿斯塔纳冠军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 93,
         "permaban": "Inferno",
@@ -1637,7 +1772,16 @@
         "tags": ["独联体劲旅", "阵容震荡"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 76,
+        "permaban": "Inferno",
+        "strongMaps": ["Dust2", "Mirage", "Ancient"],
+        "coreRoster": ["AquaRS", "b1st", "mir", "Patsi", "tO0RO"],
+        "tags": ["独联体老牌"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "A",
         "basePower": 83,
         "permaban": "Nuke",
@@ -1765,7 +1909,16 @@
         "tags": ["土耳其猛虎", "布加勒斯特大师冠"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 88,
+        "permaban": "Ancient",
+        "strongMaps": ["Dust2", "Mirage", "Inferno"],
+        "coreRoster": ["Jimpphat", "kyxsan", "Wicadia", "woxic", "XANTARES"],
+        "tags": ["科隆四强", "EPL第23赛季亚军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 72,
         "permaban": "Vertigo",
@@ -1829,7 +1982,16 @@
         "tags": ["绿龙青训", "LanDaLan冠军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "C",
+        "basePower": 63,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Dust2", "Anubis"],
+        "coreRoster": ["Kiryasoo", "Netrix", "s1nside", "Tresh", "VILBy"],
+        "tags": ["绿龙青训"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "C",
         "basePower": 63,
         "permaban": "Inferno",
@@ -2139,6 +2301,15 @@
         "strongMaps": ["Mirage", "Inferno", "Ancient"],
         "coreRoster": ["KusMe", "rikon", "Something", "spirit", "swetsi"],
         "tags": ["独联体青训", "FORZE重建"]
+      },
+      {
+        "years": [2026, 2026],
+        "tier": "C",
+        "basePower": 65,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Dust2", "Ancient"],
+        "coreRoster": ["HeCkBNk", "interz", "KusMe", "Lack1", "YumsaN"],
+        "tags": ["FORZE重建", "独联体青训"]
       }
     ]
   },
@@ -2241,7 +2412,16 @@
         "tags": ["草原铁骑", "奥斯汀Major亚军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 87,
+        "permaban": "Anubis",
+        "strongMaps": ["Inferno", "Nuke", "Mirage", "Ancient"],
+        "coreRoster": ["910", "bLitz", "cobrazera", "nin9", "Techno"],
+        "tags": ["草原钢枪", "北京亚军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 86,
         "permaban": "Vertigo",
@@ -2368,7 +2548,16 @@
         "tags": ["CNCS旗帜", "FISSURE冠军"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 74,
+        "permaban": "Dust2",
+        "strongMaps": ["Inferno", "Mirage", "Ancient"],
+        "coreRoster": ["JamYoung", "Jee", "Mercury", "Moseyuh", "Zero"],
+        "tags": ["北京亚洲预选冠军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 74,
         "permaban": "Nuke",
@@ -2441,7 +2630,16 @@
         "tags": ["CNCS新锐", "双Major正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 74,
+        "permaban": "Mirage",
+        "strongMaps": ["Dust2", "Nuke", "Anubis"],
+        "coreRoster": ["C4LLM3SU3", "EmiliaQAQ", "Starry", "Westmelon", "z4KR"],
+        "tags": ["CNCS新锐", "双Major正赛"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 73,
         "permaban": "Mirage",
@@ -2496,7 +2694,16 @@
         "tags": ["CNCS劲旅", "布达佩斯正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "C",
+        "basePower": 65,
+        "permaban": "Nuke",
+        "strongMaps": ["Inferno", "Ancient", "Mirage"],
+        "coreRoster": ["3gl", "ChildKing", "kaze", "L1haNg", "Summer"],
+        "tags": ["亚洲区常客"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 70,
         "permaban": "Nuke",
@@ -2569,7 +2776,16 @@
         "tags": ["澳洲袋鼠", "双Major正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 77,
+        "permaban": "Mirage",
+        "strongMaps": ["Dust2", "Inferno", "Nuke"],
+        "coreRoster": ["aliStair", "INS", "jks", "nettik", "Vexite"],
+        "tags": ["澳洲袋鼠", "双Major正赛"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 72,
         "permaban": "Mirage",
@@ -2879,7 +3095,16 @@
         "tags": ["液体豪门", "双Major正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "A",
+        "basePower": 81,
+        "permaban": "Ancient",
+        "strongMaps": ["Inferno", "Anubis", "Nuke"],
+        "coreRoster": ["EliGE", "Jorko", "JT", "malbsMd", "NAF"],
+        "tags": ["液体豪门", "国际混编"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "A",
         "basePower": 82,
         "permaban": "Vertigo",
@@ -2970,7 +3195,16 @@
         "tags": ["巴西黑豹", "成都冠VRS第一"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "S",
+        "basePower": 93,
+        "permaban": "Anubis",
+        "strongMaps": ["Inferno", "Mirage", "Dust2", "Cache"],
+        "coreRoster": ["FalleN", "KSCERATO", "molodoy", "YEKINDAR", "yuurih"],
+        "tags": ["巴西黑豹", "科隆Major亚军"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "S",
         "basePower": 87,
         "permaban": "Ancient",
@@ -3197,7 +3431,16 @@
         "tags": ["巴西老牌", "双Major正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 78,
+        "permaban": "Dust2",
+        "strongMaps": ["Cache", "Nuke", "Inferno"],
+        "coreRoster": ["insani", "LNZ", "nqz", "tomaszin", "venomzera"],
+        "tags": ["巴西老牌", "双Major正赛"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 75,
         "permaban": "Nuke",
@@ -3288,7 +3531,7 @@
         "tags": ["北美常青树", "奥斯汀正赛"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2027, 2027],
         "tier": "A",
         "basePower": 77,
         "permaban": "Mirage",
@@ -3473,7 +3716,16 @@
         "tags": ["巴西新锐", "奥斯汀四强"]
       },
       {
-        "years": [2026, 2027],
+        "years": [2026, 2026],
+        "tier": "B",
+        "basePower": 73,
+        "permaban": "Inferno",
+        "strongMaps": ["Nuke", "Dust2", "Mirage"],
+        "coreRoster": ["biguzera", "Rkzinho", "saffee", "snow", "Tatu"],
+        "tags": ["巴西新锐", "科隆正赛"]
+      },
+      {
+        "years": [2027, 2027],
         "tier": "B",
         "basePower": 76,
         "permaban": "Ancient",
