@@ -1637,5 +1637,143 @@
     ],
     "observerNewsText": "12 月 15 日，Spirit 在上海 Major 决赛以 13 比 11 拿下决胜图 Dust II，总比分 2 比 1 战胜 FaZe。17 岁的 donk 成为当时最年轻的 Major MVP。",
     "sourceUrl": "https://liquipedia.net/counterstrike/Perfect_World/Major/2024/Shanghai"
+  },
+  {
+    "id": "hist_2025_vitality_grand_slam",
+    "title": "决胜图的第 42 回合",
+    "year": 2025,
+    "month": 4,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["vitality"],
+    "involvedPrompt": "墨尔本决赛，Vitality 在 Nuke 打到 22 比 20，终于拿下 ESL 大满贯。主持人问你，打了这么久，还记得最后一回合吗？",
+    "involvedChoices": [
+      {
+        "id": "grand_slam_melbourne_clock",
+        "label": "讲讲自己怎么熬过加时",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "comms": 0 },
+        "resultText": "你说后来索性不算还差几分了。每回合结束，喝一口水，把杯子放回鼠标垫左上角，再抬头。"
+      },
+      {
+        "id": "grand_slam_melbourne_relay",
+        "label": "请队友一人补一句",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "comms": 1 },
+        "resultText": "你只记得开头，身旁的队友接上了中间那段。话筒传到最后一个人手里，他一开口，全场跟着喊出了最后的比分。"
+      }
+    ],
+    "observerNewsText": "4 月 27 日，Vitality 在 IEM 墨尔本决赛以 22 比 20 赢下第五图 Nuke，总比分 3 比 2 击败 Falcons，夺得第五季 ESL 大满贯和 100 万美元额外奖金。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Team_Vitality/Results"
+  },
+  {
+    "id": "hist_2025_austin_expansion",
+    "title": "多出来的一张瑞士轮表",
+    "year": 2025,
+    "month": 6,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "奥斯汀 Major 开打，参赛队从 24 支增至 32 支。你沿用去年的观赛表，填完两张瑞士轮对阵表，发现还有八支队伍没地方写。",
+    "involvedChoices": [
+      {
+        "id": "austin_expansion_bracket",
+        "label": "按入场阶段重画一遍",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你把前两阶段各自晋级的八支队伍和下一阶段直接入围的八支分成两列。顺着表往下看，终于能看清各队最早在哪一轮碰面。"
+      },
+      {
+        "id": "austin_expansion_watch",
+        "label": "拉队友分头看首轮",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "几场比赛同时开打，你们约好每人只发一段最值得看的回放。等到晚饭，队里聊得最多的恰好是你漏看的那一场。"
+      }
+    ],
+    "observerNewsText": "6 月 3 日，奥斯汀 Major 开赛，参赛规模从 24 队扩大到 32 队。淘汰赛前设三个瑞士轮阶段，每阶段 16 队参赛、8 队晋级。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/BLAST/Major/2025/Austin"
+  },
+  {
+    "id": "hist_2025_mongolz_austin",
+    "title": "给乌兰巴托的回信",
+    "year": 2025,
+    "month": 6,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["the_mongolz"],
+    "involvedPrompt": "The MongolZ 先拿下 Mirage，随后连丢两图，在奥斯汀拿到 Major 亚军。你走下舞台，手机上有一段从乌兰巴托发来的视频。画面里，一屋子人还穿着你们的队服。",
+    "involvedChoices": [
+      {
+        "id": "mongolz_austin_reply",
+        "label": "把队友叫来录段回信",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "mentality": 0 },
+        "resultText": "你把手机靠在背包上。大家挤进画面，朝镜头鞠了一躬。视频发出去没多久，对面也回了一个整整齐齐的鞠躬。"
+      },
+      {
+        "id": "mongolz_austin_rewind",
+        "label": "问他们有没有录下图一",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "mentality": 1 },
+        "resultText": "对方发来 Mirage 拿到第十三分时的画面。镜头一下晃到了天花板，你终于跟着那阵欢呼笑了出来。"
+      }
+    ],
+    "observerNewsText": "6 月 22 日，The MongolZ 在奥斯汀 Major 决赛以 13 比 5 先胜 Mirage，随后在 Dust II 和 Inferno 分别以 4 比 13、6 比 13 告负。Vitality 以 2 比 1 夺冠，The MongolZ 获亚军。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/The_MongolZ/Results"
+  },
+  {
+    "id": "hist_2025_tyloo_playground",
+    "title": "从哪一图开始看",
+    "year": 2025,
+    "month": 7,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["tyloo"],
+    "involvedPrompt": "TYLOO 先丢 Inferno，连赢三图击败 Astralis，捧起 FISSURE Playground 首站奖杯。国内一位老队友只赶上了颁奖，发消息问你，补回放该从哪儿看？",
+    "involvedChoices": [
+      {
+        "id": "tyloo_playground_nuke",
+        "label": "从 Nuke 的第一分看起",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你们连着语音看完开局。他一眼认出你俩以前练过的配合，又拉回去看了一遍这次谁先动。"
+      },
+      {
+        "id": "tyloo_playground_mirage",
+        "label": "直接跳到 Mirage 加时",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "明知道结果，他看到 12 平还是停下来喘了口气。你告诉他，当时自己也趁加时开始前松了松握鼠标的手。"
+      }
+    ],
+    "observerNewsText": "7 月 20 日，TYLOO 在 FISSURE Playground 第 1 站决赛先以 10 比 13 输掉 Inferno，随后拿下 Nuke、Mirage 和 Ancient，以 3 比 1 战胜 Astralis 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/FISSURE/Playground/1"
+  },
+  {
+    "id": "hist_2025_budapest_bo5",
+    "title": "打完三张图还没结束",
+    "year": 2025,
+    "month": 12,
+    "period": "mid",
+    "scope": "era_global",
+    "involvedPrompt": "布达佩斯 Major 决赛第一次采用五局三胜制。第三张图刚打完，训练室里有人习惯性地关了投影。你提醒他，Vitality 还差一张图才能捧杯。",
+    "involvedChoices": [
+      {
+        "id": "budapest_bo5_veto",
+        "label": "翻出赛前的选图表",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你在纸上圈出最后两张图，把自家队伍代进去试了一遍。大家平时很少练的那张图，这次怎么排都绕不开。"
+      },
+      {
+        "id": "budapest_bo5_break",
+        "label": "趁换图带大家起来活动",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "你喊大家去走廊伸伸腿，回来时顺口问了一句图三怎么赢的。刚才还打哈欠的队友抢着把最后几分讲完了。"
+      }
+    ],
+    "observerNewsText": "12 月 14 日，布达佩斯 Major 上演 CS Major 历史上首场五局三胜制决赛。Vitality 以 3 比 1 战胜 FaZe，继奥斯汀之后再夺 Major 冠军。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/StarLadder/2025/Major"
   }
 ]
