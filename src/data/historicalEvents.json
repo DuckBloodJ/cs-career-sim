@@ -1303,5 +1303,172 @@
     ],
     "observerNewsText": "11 月 18 日，Valve 调整现役比赛图池，Anubis 取代 Dust II。两张地图仍可在游戏的竞技模式中游玩。",
     "sourceUrl": "https://liquipedia.net/counterstrike/Anubis/csgo"
+  },
+  {
+    "id": "hist_2023_g2_katowice",
+    "title": "被划掉的第五张图",
+    "year": 2023,
+    "month": 2,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["g2"],
+    "involvedPrompt": "G2 在卡托维兹决赛拿下 Ancient，捧起了奖杯。收拾外设时，你看见队友正要把备战用的纸扔掉。最后一页写满了 Vertigo 的笔记，这张图今天没打。",
+    "involvedChoices": [
+      {
+        "id": "g2_katowice_save",
+        "label": "留下最后一页",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你把这页夹进本子，旁边补了一句提醒。下次约 Vertigo 训练，先试试大家争了半天的那套开局。"
+      },
+      {
+        "id": "g2_katowice_sign",
+        "label": "请大家在背面签名",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "传了一圈，纸又回到你手里。最后一个签名下面多了一行小字，“还好用不上正面。”"
+      }
+    ],
+    "observerNewsText": "2 月 12 日，G2 在 IEM 卡托维兹决赛先取 Nuke 和 Mirage，被 Heroic 扳回 Inferno 后，以 16 比 7 拿下 Ancient，总比分 3 比 1 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2023/Katowice"
+  },
+  {
+    "id": "hist_2023_faze_grand_slam",
+    "title": "片尾的十秒钟",
+    "year": 2023,
+    "month": 3,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["faze"],
+    "involvedPrompt": "FaZe 击败 Cloud9，拿齐了英特尔大满贯所需的四座奖杯。剪辑师调出四站夺冠的录像，问你想在片尾的十秒钟里留哪段声音。",
+    "involvedChoices": [
+      {
+        "id": "faze_grand_slam_first",
+        "label": "放去年卡托维兹的欢呼",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "comms": 0 },
+        "resultText": "第一站的欢呼声响起，画面里却是今天举起金条的你们。队友听到一半就认出了那座场馆。"
+      },
+      {
+        "id": "faze_grand_slam_last",
+        "label": "放今天最后一回合的队内语音",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "comms": 1 },
+        "resultText": "画面定在夺冠的一刻。耳机里有人还在认真报数，随后五个人笑成一团。你请剪辑师把这几秒也留着。"
+      }
+    ],
+    "observerNewsText": "3 月 26 日，FaZe 在 ESL 职业联赛第 17 赛季决赛以 3 比 1 击败 Cloud9，赢得第四季英特尔大满贯，成为首支达成这一成就的国际纵队。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/Pro_League/Season_17"
+  },
+  {
+    "id": "hist_2023_vitality_paris",
+    "title": "决赛门票的背面",
+    "year": 2023,
+    "month": 5,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["vitality"],
+    "involvedPrompt": "Vitality 在巴黎赢下了最后一届 CS:GO Major。你走到场边时，一名观众递来决赛门票，想让你在背面写点什么。票上已经有了四个签名，只剩一小块空白。",
+    "involvedChoices": [
+      {
+        "id": "vitality_paris_score",
+        "label": "写下两张图的比分",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你写完“16 比 6”，又慢慢写下“16 比 13”。直到这会儿，你才敢回想 Nuke 最后那几分有多紧。"
+      },
+      {
+        "id": "vitality_paris_crowd",
+        "label": "写一句法语致谢",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你刚写完“Merci Paris”，他就把票举给身后一排人看。那一排人又喊起了你们的队名。"
+      }
+    ],
+    "observerNewsText": "5 月 21 日，Vitality 在巴黎主场以 16 比 6 拿下 Overpass、16 比 13 拿下 Nuke，直落两图击败 GamerLegion，夺得最后一届 CS:GO Major 冠军。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/BLAST/Major/2023/Paris"
+  },
+  {
+    "id": "hist_2023_g2_cologne",
+    "title": "两场决赛的同一张图",
+    "year": 2023,
+    "month": 8,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["g2"],
+    "involvedPrompt": "G2 在科隆击败 ENCE。和二月的卡托维兹决赛一样，你们又在第四张图 Ancient 捧杯。回酒店的车上，队友挑了一段没带台标的录像递给你，让你猜是哪一场。",
+    "involvedChoices": [
+      {
+        "id": "g2_cologne_watch",
+        "label": "遮住比分看站位",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你认出了自己当时绕的那段远路，猜是二月。队友把进度条往后一拖，画面切到了卡托维兹的看台。"
+      },
+      {
+        "id": "g2_cologne_listen",
+        "label": "闭眼听现场",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "你听见看台上传来一阵整齐的拍手声，下意识跟着拍了两下。队友笑了，“刚才在科隆你也是这么拍的。”"
+      }
+    ],
+    "observerNewsText": "8 月 6 日，G2 在 IEM 科隆决赛以 3 比 1 战胜 ENCE，继二月的卡托维兹后再夺一冠。两场决赛都在第四张地图 Ancient 结束。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2023/Cologne"
+  },
+  {
+    "id": "hist_2023_cs2_release",
+    "title": "多出来的三格",
+    "year": 2023,
+    "month": 9,
+    "period": "late",
+    "scope": "era_global",
+    "involvedPrompt": "CS2 正式上线。训练赛打到 7 比 5，屏幕已经提示换边。你低头看了一眼旧训练表，上半场还空着三格。",
+    "involvedChoices": [
+      {
+        "id": "cs2_release_sheet",
+        "label": "把表改成每半场十二格",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你把刚才十二回合重新抄了一遍。原本打算放到第十三回合试的安排，得提前到换边前了。"
+      },
+      {
+        "id": "cs2_release_call",
+        "label": "约好谁来提醒剩余回合",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "下一张图打到 6 比 4，耳机里准时响起一句“这半场还剩两回合”。这次大家都记得把想试的配合打完。"
+      }
+    ],
+    "observerNewsText": "9 月 27 日，Valve 正式推出 CS2。竞技模式和 Premier 模式采用 MR12 赛制，常规时间每半场最多 12 回合，率先拿到 13 分的队伍获胜。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Counter-Strike_2"
+  },
+  {
+    "id": "hist_2023_heroic_cadian_bench",
+    "title": "谁来喊开始",
+    "year": 2023,
+    "month": 10,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["heroic"],
+    "involvedPrompt": "Heroic 宣布 cadiaN 转入替补。训练开始前，大家照旧进了语音频道。五个头像都亮着，过了好一会儿，陪练队又发来一个问号。",
+    "involvedChoices": [
+      {
+        "id": "heroic_cadian_bench_answer",
+        "label": "先回对方一句“准备好了”",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "你逐个喊了队友的名字，收齐四声回应才按下发送键。下张图还没开始，就有人主动接过了点名的活。"
+      },
+      {
+        "id": "heroic_cadian_bench_routine",
+        "label": "带大家过一遍赛前流程",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "你照着旧清单一项项念，念到一半，队友已经能接上后半句。轮到最后一项时，几个人一起说了“开始吧”。"
+      }
+    ],
+    "observerNewsText": "10 月 4 日，Heroic 宣布，经过双方协商，队内指挥 cadiaN 转入替补席。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/HEROIC"
   }
 ]
