@@ -1470,5 +1470,172 @@
     ],
     "observerNewsText": "10 月 4 日，Heroic 宣布，经过双方协商，队内指挥 cadiaN 转入替补席。",
     "sourceUrl": "https://liquipedia.net/counterstrike/HEROIC"
+  },
+  {
+    "id": "hist_2024_spirit_katowice",
+    "title": "和 MVP 一起打比赛",
+    "year": 2024,
+    "month": 2,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["spirit"],
+    "involvedPrompt": "Spirit 在卡托维兹直落三图击败 FaZe。赛后采访，主持人问你，跟刚拿到 MVP 的 donk 一起打比赛是什么感觉。台下的队友都在等你的回答。",
+    "involvedChoices": [
+      {
+        "id": "spirit_katowice_replay",
+        "label": "请导播放一段 Mirage 回放",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你指着小地图，讲了队友怎样把对手引到另一边。镜头切回台下，那位队友正冲你竖大拇指。"
+      },
+      {
+        "id": "spirit_katowice_voice",
+        "label": "学一遍队里的报点",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "你刚学到第二个人，台下就有人接了第三句。主持人索性把话筒递给了他们。"
+      }
+    ],
+    "observerNewsText": "2 月 11 日，Spirit 在 IEM 卡托维兹决赛以 3 比 0 击败 FaZe，依次拿下 Nuke、Mirage 和 Overpass。17 岁的 donk 获评本届赛事 MVP。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2024/Katowice"
+  },
+  {
+    "id": "hist_2024_navi_copenhagen",
+    "title": "图二只拿了两分",
+    "year": 2024,
+    "month": 3,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi"],
+    "involvedPrompt": "NAVI 在哥本哈根捧起了首届 CS2 Major 的奖杯。回到休息室，教练把决赛三张图的比分写在白板上，圈住了 Mirage 那个刺眼的 2。那张图输掉后，你是怎么缓过来的？",
+    "involvedChoices": [
+      {
+        "id": "navi_copenhagen_break",
+        "label": "讲讲换图时的两分钟",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "sense": 0 },
+        "resultText": "你说自己去洗了把脸，回来时正好听见队友在聊晚饭。等你们争完去哪家吃，手已经不抖了。"
+      },
+      {
+        "id": "navi_copenhagen_plan",
+        "label": "画出 Inferno 的开局",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "sense": 1 },
+        "resultText": "你在白板上标出五个人的去向。换图时你只想弄清一件事，第一回合谁和自己走。"
+      }
+    ],
+    "observerNewsText": "3 月 31 日，NAVI 在哥本哈根决赛先以 13 比 9 拿下 Ancient，随后以 2 比 13 输掉 Mirage，最终在 Inferno 击败 FaZe，以 2 比 1 夺得首届 CS2 Major 冠军。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/PGL/2024/Copenhagen"
+  },
+  {
+    "id": "hist_2024_dust2_returns",
+    "title": "明晚还练 Overpass 吗",
+    "year": 2024,
+    "month": 4,
+    "period": "late",
+    "scope": "era_global",
+    "involvedPrompt": "Valve 宣布 Dust II 取代 Overpass 进入现役图池。明晚约好的训练赛还写着 Overpass，对方发来消息，问你们愿不愿意换图。",
+    "involvedChoices": [
+      {
+        "id": "dust2_returns_swap",
+        "label": "换成 Dust II，先对一遍报点",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "刚开局，两名队友就用同一个词指了两个地方。你截了张图，在上面写好名字，发到群里置顶。"
+      },
+      {
+        "id": "dust2_returns_split",
+        "label": "把时间拆成两段",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "对方也想打完上次没练完的 Overpass。你们约好后半段换到 Dust II，各自带一套新开局来试。"
+      }
+    ],
+    "observerNewsText": "4 月 25 日，Valve 更新 CS2，Dust II 取代 Overpass，进入现役比赛图池和 Premier 匹配图池。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/2024-04-25_Patch"
+  },
+  {
+    "id": "hist_2024_rare_atom_shanghai",
+    "title": "门边的行李箱",
+    "year": 2024,
+    "month": 12,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["rare_atom"],
+    "involvedPrompt": "Rare Atom 在上海 Major 先输一图，又连扳两图淘汰 fnatic。早上出门前你已经把行李收好。现在回到酒店，箱子还立在门边，明天还有比赛。",
+    "involvedChoices": [
+      {
+        "id": "rare_atom_shanghai_unpack",
+        "label": "把训练用的东西拿出来",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你从箱底翻出笔记本，把今天输掉的 Ancient 翻到第一处失分。看完那一段，你给明早的复盘留了个时间戳。"
+      },
+      {
+        "id": "rare_atom_shanghai_call",
+        "label": "给家里回电话",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "家里人问你明天几点到家。你说还得再等等，电话那头立刻传来一声招呼，“明天接着看！”"
+      }
+    ],
+    "observerNewsText": "12 月 1 日，中国战队 Rare Atom 在上海 Major 开幕阶段第三轮以 10 比 13 先丢 Ancient，随后以 13 比 10 拿下 Inferno、13 比 4 拿下 Vertigo，逆转 fnatic，战绩来到一胜两负。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Perfect_World/Major/2024/Shanghai"
+  },
+  {
+    "id": "hist_2024_mongolz_playoffs",
+    "title": "空出来的两轮",
+    "year": 2024,
+    "month": 12,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["the_mongolz"],
+    "involvedPrompt": "The MongolZ 击败 HEROIC，三战全胜打进上海 Major 八强。你把为第四轮和第五轮设的闹钟关掉了。队友问，明天早上还要不要叫你？",
+    "involvedChoices": [
+      {
+        "id": "mongolz_playoffs_watch",
+        "label": "叫我一起看第四轮",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你们各挑了一支可能在八强碰上的队伍。第一张图结束，你已经记下了三处想和教练再看的细节。"
+      },
+      {
+        "id": "mongolz_playoffs_rest",
+        "label": "让我睡到自然醒",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "醒来时，群里的比赛讨论已经刷了几屏。你下楼吃完一顿热饭，赶上了队友约好的午后散步。"
+      }
+    ],
+    "observerNewsText": "12 月 6 日，The MongolZ 在上海 Major 第二阶段接连击败 G2 和 MOUZ 后，又以 2 比 1 战胜 HEROIC，以三胜零负的战绩晋级八强。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Perfect_World/Major/2024/Shanghai/Elimination_Stage"
+  },
+  {
+    "id": "hist_2024_spirit_shanghai",
+    "title": "最后一分的声音",
+    "year": 2024,
+    "month": 12,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["spirit"],
+    "involvedPrompt": "Dust II 的比分定格在 13 比 11，Spirit 拿下上海 Major 冠军。你摘掉耳机才发现自己喊哑了。还没走下台，家里的视频电话就打了过来。",
+    "involvedChoices": [
+      {
+        "id": "spirit_shanghai_crowd",
+        "label": "把镜头转向看台",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "comms": 0 },
+        "resultText": "你把手机举过头顶。看台上的人发现了镜头，一整排手都挥了起来。家里人也隔着屏幕跟着挥手。"
+      },
+      {
+        "id": "spirit_shanghai_team",
+        "label": "拉队友过来替你说",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "comms": 1 },
+        "resultText": "你指指嗓子，又指指手机。队友立刻凑过来替你报喜，五个人越挤越近，最后画面里只剩下几双笑弯的眼睛。"
+      }
+    ],
+    "observerNewsText": "12 月 15 日，Spirit 在上海 Major 决赛以 13 比 11 拿下决胜图 Dust II，总比分 2 比 1 战胜 FaZe。17 岁的 donk 成为当时最年轻的 Major MVP。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Perfect_World/Major/2024/Shanghai"
   }
 ]
