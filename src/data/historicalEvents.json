@@ -582,5 +582,144 @@
     ],
     "observerNewsText": "FaZe 先从 NaVi 签下 GuardiaN 接替 allu，又从 Fnatic 引入 olofmeister 接替 kioShiMa。两人与 karrigan、rain 和 NiKo 组成新阵容。",
     "sourceUrl": "https://liquipedia.net/counterstrike/FaZe_Clan"
+  },
+  {
+    "id": "hist_2018_boston_overtime",
+    "title": "波士顿决胜图的第二个加时",
+    "year": 2018,
+    "month": 1,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["cloud9", "faze"],
+    "involvedPrompt": "波士顿 Major 决赛，Cloud9 和 FaZe 在 Inferno 上打成了 18 平。耳机里全是观众喊 Cloud9 的声音，身边的队友刚说了半句就被淹没了。",
+    "involvedChoices": [
+      {
+        "id": "boston_repeat_call",
+        "label": "凑过去，请他再说一遍",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "原来他想跟你换个位置。你复述了一遍，等他点头才坐正。"
+      },
+      {
+        "id": "boston_tap_beat",
+        "label": "跟着看台的节拍敲桌子",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "队友也跟着敲了两下。等喊声落下去，他把后半句说完了，你才发现自己已经松开了攥紧的拳头。"
+      }
+    ],
+    "observerNewsText": "波士顿 Major 决赛，Cloud9 先丢 Mirage，扳回 Overpass，又在 Inferno 经过两轮加时以 22 比 19 击败 FaZe，成为首支夺得 CS:GO Major 冠军的北美战队。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ELEAGUE/2018/Major/Champions_Stage"
+  },
+  {
+    "id": "hist_2018_dust2_returns",
+    "title": "Dust II 换下 Cobblestone",
+    "year": 2018,
+    "month": 4,
+    "period": "mid",
+    "scope": "era_global",
+    "involvedPrompt": "Dust II 回到服役图池，Cobblestone 退池。教练擦掉白板上整列古堡的训练安排，把笔递给你：“沙二第一课，写什么？”",
+    "involvedChoices": [
+      {
+        "id": "dust2_blind_map",
+        "label": "让大家默画一张沙二",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "把五张纸叠到窗前，四条中路差不多重合，只有你画的拐了个弯。进图一看，果然是你记错了。"
+      },
+      {
+        "id": "dust2_guest_commentary",
+        "label": "关掉画面，听队友解说一局",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "队友一连说了三次“箱子后面”。你在白板上圈出三处箱子，他终于明白你为什么总要追问。"
+      }
+    ],
+    "observerNewsText": "Valve 在 4 月 20 日的 CS:GO 更新中将 Dust II 加回服役图池，移出 Cobblestone。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/2018-04-20_Patch"
+  },
+  {
+    "id": "hist_2018_mibr_roster",
+    "title": "从 SK 到 MIBR 的第一张合影",
+    "year": 2018,
+    "month": 6,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["sk_mibr"],
+    "involvedPrompt": "原来在 SK Gaming 的五人一起转投 MIBR。换好新队服，摄影师让你们自己挑个姿势。队友从手机里翻出一张穿着 SK 队服的旧照。",
+    "involvedChoices": [
+      {
+        "id": "mibr_recreate_photo",
+        "label": "照旧照片再拍一张",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你又蹲回最左边。两张照片并排一放，连搭在你肩上的那只手都没挪窝。"
+      },
+      {
+        "id": "mibr_show_names",
+        "label": "一起转身，露出背后的名字",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你招呼大家站成一排，自己最后一个回头。摄影师正好按下快门，挑了这张做封面。"
+      }
+    ],
+    "observerNewsText": "6 月 23 日，MIBR 签下 SK Gaming 的五名选手 FalleN、fer、coldzera、boltz 和 Stewie2K。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/MIBR"
+  },
+  {
+    "id": "hist_2018_london_major",
+    "title": "伦敦决赛的换图时间",
+    "year": 2018,
+    "month": 9,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi", "astralis"],
+    "involvedPrompt": "伦敦 Major 决赛，Astralis 在 Nuke 上以 16 比 6 击败 NaVi。下一张是 Overpass。教练翻开赛前的笔记，指着你写的两行字：“现在还这么想吗？”",
+    "involvedChoices": [
+      {
+        "id": "london_check_read",
+        "label": "把没把握的那条圈起来",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你翻回前一页，发现自己对对手节奏的判断全来自同一场录像。你在那行字旁边补了个问号。"
+      },
+      {
+        "id": "london_compare_notes",
+        "label": "让队友先讲讲他的看法",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "你写的是“等一下”，他理解成了等你先走。你在后面补上“等我开口”，把本子推了回去。"
+      }
+    ],
+    "observerNewsText": "伦敦 Major 决赛，Astralis 在 Nuke 和 Overpass 上分别以 16 比 6、16 比 9 战胜 NaVi，继亚特兰大之后再夺 Major 冠军。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/FACEIT/2018/Major/Champions_Stage"
+  },
+  {
+    "id": "hist_2018_intel_grand_slam",
+    "title": "Astralis 集齐大满贯第四冠",
+    "year": 2018,
+    "month": 12,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["astralis"],
+    "involvedPrompt": "欧登塞，Astralis 拿下 EPL 第八赛季冠军，也赢得了首届英特尔大满贯。采访席上，主持人问你：“这一百万美元，哪一分最难挣？”",
+    "involvedChoices": [
+      {
+        "id": "grand_slam_train",
+        "label": "“得从今天输掉的 Train 说起。”",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你讲起首图只拿八分后，自己有多怕把第二张也丢了。身边的队友小声接了一句：“我也是。”"
+      },
+      {
+        "id": "grand_slam_last_point",
+        "label": "“最后一分。打完才敢算钱。”",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "主持人追问你算出来没有。你把话筒递给队里算经济最快的人，台下响起一阵笑声。"
+      }
+    ],
+    "observerNewsText": "Astralis 在欧登塞以 3 比 1 战胜 Liquid，赢得 ESL Pro League 第八赛季总决赛，集齐四站冠军，拿下首届英特尔大满贯及 100 万美元奖金。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel/Grand_Slam/1"
   }
 ]
