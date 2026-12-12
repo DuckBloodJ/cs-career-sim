@@ -137,5 +137,144 @@
     ],
     "observerNewsText": "DreamHack 冬季赛八强战因 Overpass 叠人争议被判重赛第三图。Fnatic 随后弃权，LDLC 晋级，并在决赛以 2 比 1 击败 NiP 夺冠。",
     "sourceUrl": "https://liquipedia.net/counterstrike/DreamHack/2014/Winter"
+  },
+  {
+    "id": "hist_2015_ibp_bans",
+    "title": "Valve 公布北美假赛案禁赛名单",
+    "year": 2015,
+    "month": 1,
+    "period": "late",
+    "scope": "era_global",
+    "involvedPrompt": "Valve 公布了 iBUYPOWER 假赛案的禁赛名单。你翻到一条私信，有人想在赛前打听首发，好决定怎么下注。你怎么处理？",
+    "involvedChoices": [
+      {
+        "id": "ibp_notify_team",
+        "label": "把私信转给领队",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "领队在队内问了一圈，还有两人收到了同样的私信。大家约好，阵容消息一律等俱乐部公布。"
+      },
+      {
+        "id": "ibp_block_sender",
+        "label": "举报并屏蔽对方",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "你附上聊天记录，提交了举报。训练开始前，收件箱终于安静了。"
+      }
+    ],
+    "observerNewsText": "Valve 公布 iBUYPOWER 对阵 NetCodeGuides.com 一役的假赛调查结果，禁止包括四名前 iBUYPOWER 选手在内的七人以任何身份参与 Valve 赞助的赛事。公告未列解禁日期。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/North_American_match_fixing_scandal"
+  },
+  {
+    "id": "hist_2015_katowice_rematch",
+    "title": "Major 决赛再现瑞典内战",
+    "year": 2015,
+    "month": 3,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["fnatic", "nip"],
+    "involvedPrompt": "上次在科隆，Fnatic 和 NiP 打到第三张图 Inferno 才分出胜负。如今两队又在卡托维兹决赛碰面。队友找出了去年那场的录像，你想从哪儿看起？",
+    "involvedChoices": [
+      {
+        "id": "katowice_compare_starts",
+        "label": "连看几个回合的开局",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你把几次开局停在同一秒，发现对手每次换节奏之前，香蕉道总会安静一阵。"
+      },
+      {
+        "id": "katowice_recall_calls",
+        "label": "关掉画面，只听队内语音",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "三个人同时开口，没人听清最后那声转点。你们约好，倒计时只剩十秒时让指挥先说完。"
+      }
+    ],
+    "observerNewsText": "卡托维兹 Major 决赛，Fnatic 和 NiP 各取一图。Fnatic 在决胜图 Inferno 以 16 比 13 获胜，捧起队史第二座 Major 奖杯。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/One/2015/Katowice"
+  },
+  {
+    "id": "hist_2015_envy_titan_swap",
+    "title": "EnVyUs 与 Titan 互换两人",
+    "year": 2015,
+    "month": 7,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["ldlc_envy"],
+    "involvedPrompt": "kennyS 和 apEX 从 Titan 转来。EnVyUs 新阵容第一次合练，大家在白板上标出习惯打的位置。两个人圈了同一个地方，你有什么提议？",
+    "involvedChoices": [
+      {
+        "id": "envy_alternate_roles",
+        "label": "让两人各打一场",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你在白板上补了两条路线。同一个位置换个人打，身边的队友也得换个地方接应。"
+      },
+      {
+        "id": "envy_ask_preferences",
+        "label": "先问两人为什么选这里",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "一个只想在开局拿信息，另一个习惯在回合中段回来。你在两个圈旁边各写了个时间。"
+      }
+    ],
+    "observerNewsText": "法国两队完成换人。kennyS 和 apEX 从 Titan 加入 EnVyUs，shox 和 SmithZz 则转投 Titan。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Team_Envy"
+  },
+  {
+    "id": "hist_2015_fnatic_cologne",
+    "title": "Fnatic 冲击 Major 两连冠",
+    "year": 2015,
+    "month": 8,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["fnatic"],
+    "involvedPrompt": "科隆决赛前，主持人提到还没有队伍能连拿两届 Major。隔壁的 EnVyUs 已经上台，队友把手伸到你面前。喊口号前，你想说点什么？",
+    "involvedChoices": [
+      {
+        "id": "cologne_focus_first",
+        "label": "“先把第一分拿下来。”",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "队友点点头。你坐下调好耳机，脑子里只剩下第一回合要做的事。"
+      },
+      {
+        "id": "cologne_rally_crowd",
+        "label": "“让看台跟我们一起喊！”",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你朝看台抬了抬手。前排刚喊出队名，后面几排就跟上了。"
+      }
+    ],
+    "observerNewsText": "Fnatic 在科隆决赛首图 Dust2 加时以 19 比 15 击败 EnVyUs，随后以 16 比 7 拿下 Cobblestone，成为首支蝉联 CS:GO Major 冠军的战队。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/One/2015/Cologne"
+  },
+  {
+    "id": "hist_2015_envy_cluj",
+    "title": "EnVyUs 再进 Major 决赛",
+    "year": 2015,
+    "month": 11,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["ldlc_envy"],
+    "involvedPrompt": "克卢日的决赛对手是 NaVi。上次打进决赛，EnVyUs 在科隆的 Cobblestone 上只拿了七分。这张图又排在第二张，赛前还够看一段录像，你选哪段？",
+    "involvedChoices": [
+      {
+        "id": "cluj_review_cologne",
+        "label": "看科隆丢掉的连续几分",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "你按下暂停，问那一刻谁在等谁。两名队友指着彼此笑了，这次你们说好了由谁先喊。"
+      },
+      {
+        "id": "cluj_study_navi",
+        "label": "看 NaVi 最近的比赛",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "你跟着小地图看了几次转点，把 NaVi 最后一次改变方向的时间记在了本子上。"
+      }
+    ],
+    "observerNewsText": "克卢日-纳波卡 Major 决赛，EnVyUs 以 16 比 14 拿下 Train，再以 16 比 5 拿下 Cobblestone，直落两图击败 NaVi 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/DreamHack/2015/Cluj-Napoca"
   }
 ]
