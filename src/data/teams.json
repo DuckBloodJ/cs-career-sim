@@ -93,9 +93,9 @@
         "tier": "S",
         "basePower": 95,
         "permaban": "Ancient",
-        "strongMaps": ["Inferno", "Nuke", "Dust2", "Mirage"],
-        "coreRoster": ["ZywOo", "apEX", "flameZ", "mezii", "ropz"],
-        "tags": ["大满贯王朝", "S级霸主"]
+        "strongMaps": ["Dust2", "Inferno", "Nuke", "Mirage"],
+        "coreRoster": ["flameZ", "apEX", "mezii", "ropz", "ZywOo"],
+        "tags": ["大黄蜂"]
       }
     ]
   },
@@ -210,10 +210,10 @@
         "years": [2027, 2027],
         "tier": "S",
         "basePower": 87,
-        "permaban": "Train",
-        "strongMaps": ["Nuke", "Ancient", "Mirage", "Inferno"],
-        "coreRoster": ["karrigan", "rain", "broky", "frozen", "EliGE"],
-        "tags": ["速效救心丸", "翻盘大队"]
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Nuke", "Dust2"],
+        "coreRoster": ["frozen", "JBOEN", "jcobbb", "Neityu", "Twistzz"],
+        "tags": ["欧洲纵队", "JBOEN租借阵容推演"]
       }
     ]
   },
@@ -337,10 +337,10 @@
         "years": [2027, 2027],
         "tier": "S",
         "basePower": 88,
-        "permaban": "Vertigo",
-        "strongMaps": ["Inferno", "Mirage", "Ancient", "Dust2"],
-        "coreRoster": ["NiKo", "huNter-", "m0NESY", "malbsMd", "Snax"],
-        "tags": ["武士军团", "喜剧豪门"]
+        "permaban": "Cache",
+        "strongMaps": ["Mirage", "Ancient", "Dust2"],
+        "coreRoster": ["HeavyGod", "huNter-", "MATYS", "NertZ", "r1nkle"],
+        "tags": ["武士军团"]
       }
     ]
   },
@@ -473,9 +473,9 @@
         "years": [2027, 2027],
         "tier": "S",
         "basePower": 90,
-        "permaban": "Vertigo",
-        "strongMaps": ["Mirage", "Ancient", "Nuke", "Dust2"],
-        "coreRoster": ["Aleksib", "b1t", "jL", "iM", "w0nderful"],
+        "permaban": "Dust2",
+        "strongMaps": ["Cache", "Ancient", "Anubis", "Mirage"],
+        "coreRoster": ["Aleksib", "b1t", "iM", "makazze", "w0nderful"],
         "tags": ["体系铁军", "国际纵队"]
       }
     ]
@@ -602,8 +602,8 @@
         "basePower": 78,
         "permaban": "Anubis",
         "strongMaps": ["Ancient", "Nuke", "Inferno"],
-        "coreRoster": ["device", "stavn", "jabbi", "cadiaN", "Staehr"],
-        "tags": ["丹麦传统豪门"]
+        "coreRoster": ["phzy", "ryu", "siuhy", "Staehr", "Astralis待定"],
+        "tags": ["丹麦豪门", "第五人待定"]
       }
     ]
   },
@@ -737,8 +737,8 @@
         "tier": "B",
         "basePower": 73,
         "permaban": "Nuke",
-        "strongMaps": ["Inferno", "Mirage", "Ancient"],
-        "coreRoster": ["KRIMZ", "blameF", "MATYS", "nawwk", "bodyy"],
+        "strongMaps": ["Mirage", "Ancient", "Dust2"],
+        "coreRoster": ["cairne", "fEAR", "jackasmo", "jambo", "mazay"],
         "tags": ["老牌劲旅"]
       }
     ]
@@ -872,9 +872,9 @@
         "years": [2027, 2027],
         "tier": "B",
         "basePower": 72,
-        "permaban": "Dust2",
-        "strongMaps": ["Ancient", "Nuke", "Inferno"],
-        "coreRoster": ["REZ", "r1nkle", "isak", "MisteM", "jocab"],
+        "permaban": "Anubis",
+        "strongMaps": ["Ancient", "Mirage", "Nuke"],
+        "coreRoster": ["adamb", "Krimbo", "sjuush", "stavn", "xKacpersky"],
         "tags": ["瑞典老牌"]
       }
     ]
@@ -1009,9 +1009,9 @@
         "tier": "S",
         "basePower": 89,
         "permaban": "Anubis",
-        "strongMaps": ["Nuke", "Mirage", "Ancient", "Inferno"],
-        "coreRoster": ["siuhy", "torzsi", "Jimpphat", "xertioN", "Brollan"],
-        "tags": ["青年近卫军", "兵工厂"]
+        "strongMaps": ["Mirage", "Nuke", "Ancient", "Inferno"],
+        "coreRoster": ["PR", "Spinx", "torzsi", "xelex", "xertioN"],
+        "tags": ["青年近卫军"]
       }
     ]
   },
@@ -1054,10 +1054,10 @@
         "years": [2027, 2027],
         "tier": "S",
         "basePower": 87,
-        "permaban": "Anubis",
-        "strongMaps": ["Dust2", "Mirage", "Ancient", "Nuke"],
-        "coreRoster": ["NiKo", "m0NESY", "Magisk", "kyxsan", "TeSeS"],
-        "tags": ["金元银河战舰", "流量中心"]
+        "permaban": "Nuke",
+        "strongMaps": ["Dust2", "Inferno", "Mirage", "Ancient"],
+        "coreRoster": ["NiKo", "m0NESY", "TeSeS", "Falcons待定1", "Falcons待定2"],
+        "tags": ["银河战舰", "两席待定"]
       }
     ]
   },
@@ -1145,10 +1145,10 @@
         "years": [2027, 2027],
         "tier": "A",
         "basePower": 82,
-        "permaban": "Inferno",
-        "strongMaps": ["Nuke", "Mirage", "Ancient"],
-        "coreRoster": ["cadiaN", "stavn", "TeSeS", "sjuush", "jabbi"],
-        "tags": ["高压体系", "硬骨头"]
+        "permaban": "Anubis",
+        "strongMaps": ["Ancient", "Nuke", "Mirage"],
+        "coreRoster": ["Brollan", "Chr1zN", "MartinezSa", "nilo", "susp"],
+        "tags": ["国际纵队"]
       }
     ]
   },
@@ -1218,9 +1218,9 @@
         "years": [2027, 2027],
         "tier": "C",
         "basePower": 64,
-        "permaban": "Anubis",
-        "strongMaps": ["Mirage", "Vertigo", "Nuke"],
-        "coreRoster": ["PR", "xelex", "Burmylov", "Neityu", "sirah"],
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Ancient", "Nuke"],
+        "coreRoster": ["ay0k", "deeN", "eSx", "Nikodeon", "mixer"],
         "tags": ["青训摇篮"]
       }
     ]
@@ -1438,9 +1438,9 @@
         "years": [2027, 2027],
         "tier": "B",
         "basePower": 74,
-        "permaban": "Anubis",
-        "strongMaps": ["Ancient", "Dust2", "Vertigo"],
-        "coreRoster": ["tabseN", "Krimbo", "syrsoN", "JDC", "rigoN"],
+        "permaban": "Nuke",
+        "strongMaps": ["Dust2", "Ancient", "Mirage"],
+        "coreRoster": ["blameF", "faveN", "gr1ks", "JDC", "tabseN"],
         "tags": ["德国老牌"]
       }
     ]
@@ -1533,15 +1533,6 @@
         "strongMaps": ["Mirage", "Inferno", "Nuke"],
         "coreRoster": ["HENU", "joeski", "millert", "Schwarz", "teme"],
         "tags": ["芬兰重组"]
-      },
-      {
-        "years": [2027, 2027],
-        "tier": "A",
-        "basePower": 82,
-        "permaban": "Inferno",
-        "strongMaps": ["Nuke", "Anubis", "Mirage", "Ancient"],
-        "coreRoster": ["Snappi", "Spinx", "SunPayus", "NertZ", "gla1ve"],
-        "tags": ["国际黑马"]
       }
     ]
   },
@@ -1603,9 +1594,9 @@
         "tier": "B",
         "basePower": 76,
         "permaban": "Anubis",
-        "strongMaps": ["Overpass", "Inferno", "Ancient", "Mirage"],
-        "coreRoster": ["siuhy", "iM", "acoR", "isak", "Keoz"],
-        "tags": ["巴黎灰姑娘", "青训工坊"]
+        "strongMaps": ["Mirage", "Inferno", "Ancient"],
+        "coreRoster": ["FL4MUS", "hypex", "REZ", "shalfey", "Tauson"],
+        "tags": ["青训工坊"]
       }
     ]
   },
@@ -1703,9 +1694,9 @@
         "tier": "S",
         "basePower": 93,
         "permaban": "Inferno",
-        "strongMaps": ["Dust2", "Mirage", "Nuke", "Anubis"],
-        "coreRoster": ["donk", "sh1ro", "chopper", "magixx", "zont1x"],
-        "tags": ["绿龙王朝", "天才降临"]
+        "strongMaps": ["Mirage", "Nuke", "Ancient", "Dust2"],
+        "coreRoster": ["donk", "magixx", "sh1ro", "tN1R", "zont1x"],
+        "tags": ["绿龙"]
       }
     ]
   },
@@ -1784,10 +1775,10 @@
         "years": [2027, 2027],
         "tier": "A",
         "basePower": 83,
-        "permaban": "Nuke",
-        "strongMaps": ["Inferno", "Dust2", "Mirage", "Ancient"],
-        "coreRoster": ["Jame", "FL1T", "fame", "electroNic", "n0rb3r7"],
-        "tags": ["保枪哲学", "大熊慢打"]
+        "permaban": "Inferno",
+        "strongMaps": ["Dust2", "Mirage", "Ancient"],
+        "coreRoster": ["AquaRS", "b1st", "mir", "Patsi", "tO0RO"],
+        "tags": ["独联体老牌"]
       }
     ]
   },
@@ -1921,10 +1912,10 @@
         "years": [2027, 2027],
         "tier": "B",
         "basePower": 72,
-        "permaban": "Vertigo",
-        "strongMaps": ["Mirage", "Anubis", "Nuke"],
-        "coreRoster": ["KENSI", "Norwi", "deko", "Lack1", "r3salt"],
-        "tags": ["独联体二线劲旅"]
+        "permaban": "Ancient",
+        "strongMaps": ["Dust2", "Mirage", "Inferno"],
+        "coreRoster": ["Jimpphat", "kyxsan", "Wicadia", "woxic", "XANTARES"],
+        "tags": ["国际纵队"]
       }
     ]
   },
@@ -1996,8 +1987,8 @@
         "basePower": 63,
         "permaban": "Inferno",
         "strongMaps": ["Mirage", "Dust2", "Anubis"],
-        "coreRoster": ["kyousuke", "SyoN", "alkarenn", "robo", "mokuj1n"],
-        "tags": ["独联体枪男流水线"]
+        "coreRoster": ["Kiryasoo", "Netrix", "s1nside", "Tresh", "VILBy"],
+        "tags": ["绿龙青训", "Tresh参赛阵容推演"]
       }
     ]
   },
@@ -2310,6 +2301,15 @@
         "strongMaps": ["Mirage", "Dust2", "Ancient"],
         "coreRoster": ["HeCkBNk", "interz", "KusMe", "Lack1", "YumsaN"],
         "tags": ["FORZE重建", "独联体青训"]
+      },
+      {
+        "years": [2027, 2027],
+        "tier": "C",
+        "basePower": 65,
+        "permaban": "Inferno",
+        "strongMaps": ["Mirage", "Dust2", "Ancient"],
+        "coreRoster": ["HeCkBNk", "interz", "KusMe", "Lack1", "YumsaN"],
+        "tags": ["FORZE Reload", "VRS阵容推演"]
       }
     ]
   },
@@ -2424,10 +2424,10 @@
         "years": [2027, 2027],
         "tier": "S",
         "basePower": 86,
-        "permaban": "Vertigo",
-        "strongMaps": ["Mirage", "Ancient", "Inferno", "Anubis"],
-        "coreRoster": ["bLitz", "Techno", "Senzu", "910", "mzinho"],
-        "tags": ["亚洲之光", "草原钢枪"]
+        "permaban": "Anubis",
+        "strongMaps": ["Inferno", "Nuke", "Mirage", "Ancient"],
+        "coreRoster": ["910", "bLitz", "cobrazera", "nin9", "Techno"],
+        "tags": ["草原钢枪"]
       }
     ]
   },
@@ -2560,10 +2560,10 @@
         "years": [2027, 2027],
         "tier": "B",
         "basePower": 74,
-        "permaban": "Nuke",
+        "permaban": "Dust2",
         "strongMaps": ["Inferno", "Mirage", "Ancient"],
-        "coreRoster": ["JamYoung", "Mercury", "Jee", "Moseyuh", "Attacker"],
-        "tags": ["CNCS 旗帜"]
+        "coreRoster": ["JamYoung", "Jee", "Mercury", "L1haNg", "Zero"],
+        "tags": ["CNCS 旗帜", "L1haNg试训"]
       }
     ]
   },
@@ -2643,9 +2643,9 @@
         "tier": "B",
         "basePower": 73,
         "permaban": "Mirage",
-        "strongMaps": ["Anubis", "Nuke", "Dust2"],
-        "coreRoster": ["Westmelon", "z4kr", "Starry", "EmiliaQAQ", "C4LLM3SU3"],
-        "tags": ["贴纸圆梦", "CNCS 新锐"]
+        "strongMaps": ["Dust2", "Nuke", "Anubis"],
+        "coreRoster": ["C4LLM3SU3", "EmiliaQAQ", "Starry", "Westmelon", "z4KR"],
+        "tags": ["CNCS新锐"]
       }
     ]
   },
@@ -2708,8 +2708,8 @@
         "basePower": 70,
         "permaban": "Nuke",
         "strongMaps": ["Inferno", "Ancient", "Mirage"],
-        "coreRoster": ["somebody", "Summer", "kaze", "ChildKing", "L1haNg"],
-        "tags": ["亚洲区常客"]
+        "coreRoster": ["kaze", "Summer", "RA待定1", "RA待定2", "RA待定3"],
+        "tags": ["三席待定"]
       }
     ]
   },
@@ -2789,9 +2789,9 @@
         "tier": "B",
         "basePower": 72,
         "permaban": "Mirage",
-        "strongMaps": ["Inferno", "Ancient", "Vertigo"],
-        "coreRoster": ["dexter", "INS", "Liazz", "aliStair", "Vexite"],
-        "tags": ["澳洲袋鼠", "YTB"]
+        "strongMaps": ["Dust2", "Inferno", "Nuke"],
+        "coreRoster": ["aliStair", "INS", "jks", "nettik", "Vexite"],
+        "tags": ["澳洲袋鼠"]
       }
     ]
   },
@@ -3107,9 +3107,9 @@
         "years": [2027, 2027],
         "tier": "A",
         "basePower": 82,
-        "permaban": "Vertigo",
-        "strongMaps": ["Anubis", "Ancient", "Mirage"],
-        "coreRoster": ["Twistzz", "NAF", "YEKINDAR", "ultimate", "jks"],
+        "permaban": "Ancient",
+        "strongMaps": ["Inferno", "Anubis", "Nuke"],
+        "coreRoster": ["EliGE", "Jorko", "JT", "malbsMd", "NAF"],
         "tags": ["液体豪门", "国际混编"]
       }
     ]
@@ -3207,10 +3207,10 @@
         "years": [2027, 2027],
         "tier": "S",
         "basePower": 87,
-        "permaban": "Ancient",
-        "strongMaps": ["Nuke", "Inferno", "Mirage", "Train"],
-        "coreRoster": ["FalleN", "KSCERATO", "yuurih", "YEKINDAR", "molodoy"],
-        "tags": ["巴西黑豹", "S级强权"]
+        "permaban": "Anubis",
+        "strongMaps": ["Inferno", "Mirage", "Dust2", "Cache"],
+        "coreRoster": ["FalleN", "KSCERATO", "molodoy", "YEKINDAR", "yuurih"],
+        "tags": ["巴西黑豹"]
       }
     ]
   },
@@ -3443,10 +3443,10 @@
         "years": [2027, 2027],
         "tier": "B",
         "basePower": 75,
-        "permaban": "Nuke",
-        "strongMaps": ["Mirage", "Inferno", "Ancient"],
-        "coreRoster": ["exit", "insani", "brnz4n", "drop", "saffee"],
-        "tags": ["巴西老牌", "MIBR血脉"]
+        "permaban": "Dust2",
+        "strongMaps": ["Cache", "Nuke", "Inferno"],
+        "coreRoster": ["insani", "LNZ", "nqz", "tomaszin", "venomzera"],
+        "tags": ["巴西老牌", "MIBR"]
       }
     ]
   },
@@ -3529,15 +3529,6 @@
         "strongMaps": ["Train", "Ancient", "Overpass", "Dust2"],
         "coreRoster": ["JT", "Grim", "hallzerk", "Cxzi", "nicx"],
         "tags": ["北美常青树", "奥斯汀正赛"]
-      },
-      {
-        "years": [2027, 2027],
-        "tier": "A",
-        "basePower": 77,
-        "permaban": "Mirage",
-        "strongMaps": ["Anubis", "Vertigo", "Overpass"],
-        "coreRoster": ["JT", "EliGE", "Grim", "floppy", "hallzerk"],
-        "tags": ["北美常青树"]
       }
     ]
   },
@@ -3728,9 +3719,9 @@
         "years": [2027, 2027],
         "tier": "B",
         "basePower": 76,
-        "permaban": "Ancient",
-        "strongMaps": ["Nuke", "Vertigo", "Dust2", "Mirage"],
-        "coreRoster": ["biguzera", "nqz", "kauez", "lux", "snow"],
+        "permaban": "Inferno",
+        "strongMaps": ["Nuke", "Dust2", "Mirage"],
+        "coreRoster": ["biguzera", "Rkzinho", "saffee", "snow", "gtw"],
         "tags": ["巴西新锐"]
       }
     ]
