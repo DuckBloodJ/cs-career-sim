@@ -23,7 +23,7 @@
       "lodLevel": 3,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
-      "hasQualifier": true,
+      "hasQualifier": false,
       "finalFormat": "BO5",
       "stages": ["PlayIn", "GroupStage", "Quarterfinal", "Semifinal", "Final"],
       "participants": [
@@ -254,7 +254,7 @@
       "lodLevel": 3,
       "regionScope": "GLOBAL",
       "crossRegionInvite": true,
-      "hasQualifier": true,
+      "hasQualifier": false,
       "finalFormat": "BO5",
       "stages": ["PlayIn", "GroupStage", "Quarterfinal", "Semifinal", "Final"],
       "participants": [
@@ -294,7 +294,7 @@
       "lodLevel": 2,
       "regionScope": "APAC",
       "crossRegionInvite": true,
-      "hasQualifier": true,
+      "hasQualifier": false,
       "finalFormat": "BO5",
       "stages": ["GroupStage", "Playoffs"],
       "participants": [
