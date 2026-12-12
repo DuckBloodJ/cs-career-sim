@@ -998,5 +998,171 @@
     ],
     "observerNewsText": "9 月 28 日，ESIC 公布教练观战漏洞调查的阶段性结果，处罚 37 名教练。Heroic 教练 HUNDEN 因协助调查，禁赛期由 12 个月减至 8 个月。",
     "sourceUrl": "https://liquipedia.net/counterstrike/HUNDEN"
+  },
+  {
+    "id": "hist_2021_nip_device",
+    "title": "一堵墙，两个报点",
+    "year": 2021,
+    "month": 4,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["nip"],
+    "involvedPrompt": "dev1ce 从 Astralis 转会到 NiP。第一次合练，耳机里传来一个熟悉的报点，你和身边的队友却看向了不同的方向。休息时，你把地图摊在桌上。",
+    "involvedChoices": [
+      {
+        "id": "nip_device_names",
+        "label": "和队友同时指出那个位置",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "两根手指隔着一堵墙。你们给墙的两侧各加了一个方位词，再试一遍，两个人看向了同一处。"
+      },
+      {
+        "id": "nip_device_listen",
+        "label": "把那段队内语音放慢",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "原来两个人同时开口，后半句被盖住了。下一轮你等他报完位置，再接着报人数。"
+      }
+    ],
+    "observerNewsText": "4 月 23 日，NiP 宣布从 Astralis 签下丹麦选手 dev1ce，原主力 nawwk 同日被列入转会名单。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Ninjas_in_Pyjamas"
+  },
+  {
+    "id": "hist_2021_ancient_pool",
+    "title": "火车停开了",
+    "year": 2021,
+    "month": 5,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "Valve 把 Train 换成了 Ancient。你们刚把 Train 练顺，陪练队就发来消息，问今晚要不要试试新图。离约定时间还有二十分钟。",
+    "involvedChoices": [
+      {
+        "id": "ancient_pool_tour",
+        "label": "五个人一起跑一遍图",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "走到同一截石阶，语音里冒出三个名字。你们挑了最短的那个，顺手写在截图上。"
+      },
+      {
+        "id": "ancient_pool_blind",
+        "label": "先各自画一张小地图",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "五张草图摊开，只有一张画对了中路通往 B 区的路。你跟着画图的人又走了一遍。"
+      }
+    ],
+    "observerNewsText": "5 月 3 日，随着“狂牙大行动”结束，Valve 将 Ancient 加入现役比赛图池，Train 转入后备图池。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Ancient/csgo"
+  },
+  {
+    "id": "hist_2021_cologne_lan",
+    "title": "隔着耳机也听得见",
+    "year": 2021,
+    "month": 7,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "IEM 科隆站重回线下，你们也约好到训练室集合。五个人好久没坐在一起练了，刚打完第一轮，你就听见队友的声音传了两遍。",
+    "involvedChoices": [
+      {
+        "id": "cologne_lan_audio",
+        "label": "挨个调低麦克风灵敏度",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "你请最爱喊的队友照平时的音量再来一遍。这回，语音频道里只亮了他一个人的名字。"
+      },
+      {
+        "id": "cologne_lan_break",
+        "label": "摘下耳机，跟身边的人聊两句",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "队友笑着说他也听见了两个你。你们把椅子往两边挪了挪，终于不用憋着嗓子说话了。"
+      }
+    ],
+    "observerNewsText": "7 月 6 日，IEM 科隆站在德国开赛。时隔一年多，ESL 职业巡回赛的大师级赛事重回线下，比赛场地设在科隆的酒店内。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/Season_XVI/Cologne"
+  },
+  {
+    "id": "hist_2021_navi_grand_slam",
+    "title": "拼齐第四张照片",
+    "year": 2021,
+    "month": 9,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi"],
+    "involvedPrompt": "决胜图 Mirage 打到 16 比 14，NaVi 拿下了第三季英特尔大满贯。队里准备把四次夺冠的照片拼在一起，去年卡托维兹那张还没选好。",
+    "involvedChoices": [
+      {
+        "id": "navi_grand_slam_wide",
+        "label": "选一张拍到空看台的全景",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "comms": 0 },
+        "resultText": "照片里，奖杯后面是一排排空座椅。一个老队友指着照片说，那天馆里静得很，拍两下手都能听见回声。"
+      },
+      {
+        "id": "navi_grand_slam_roster",
+        "label": "请当时出场的队友一起挑",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "comms": 1 },
+        "resultText": "群里很快多了十几张照片。最后大家投给了一张后台合影，连平时躲镜头的人都在里面。"
+      }
+    ],
+    "observerNewsText": "9 月 12 日，NaVi 在 ESL 职业联赛第十四赛季决赛以 3 比 2 击败 Vitality，集齐四冠，赢得第三季英特尔大满贯和 100 万美元奖金。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/Pro_League/Season_14"
+  },
+  {
+    "id": "hist_2021_stockholm_perfect",
+    "title": "十张图全胜",
+    "year": 2021,
+    "month": 11,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi"],
+    "involvedPrompt": "斯德哥尔摩 Major 决赛，Nuke 打完第二个加时，记分牌停在 22 比 19。你们一张图都没丢。采访时，主持人问你哪一刻最紧张。",
+    "involvedChoices": [
+      {
+        "id": "stockholm_perfect_overtime",
+        "label": "讲讲第一次加时打平的时候",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "“十八平那会儿，我连水都忘了喝。”刚说完，一只手从镜头外伸进来，递给你一瓶水。"
+      },
+      {
+        "id": "stockholm_perfect_crowd",
+        "label": "请现场观众再喊一次队名",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你把话筒朝向看台。等喊声停下，你才笑着说自己最怕的就是上台说话。"
+      }
+    ],
+    "observerNewsText": "11 月 7 日，NaVi 在斯德哥尔摩 Major 决赛以 16 比 11 拿下 Ancient，又在 Nuke 经两次加时以 22 比 19 击败 G2，整届赛事十图全胜夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/PGL/2021/Stockholm/Champions_Stage"
+  },
+  {
+    "id": "hist_2021_vitality_winter",
+    "title": "没用上的两页笔记",
+    "year": 2021,
+    "month": 12,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["vitality"],
+    "involvedPrompt": "IEM 冬季赛决赛，Vitality 连赢三图。你收拾背包时，发现教练还在翻 Mirage 和 Overpass 的笔记。这两张图今天都没打到。",
+    "involvedChoices": [
+      {
+        "id": "vitality_winter_save",
+        "label": "把两页夹进下次训练的本子",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "aura": 0 },
+        "resultText": "翻到背面，你发现教练留了一道题，问队友换位时该看哪里。你趁他还在，把自己的答案画了上去。"
+      },
+      {
+        "id": "vitality_winter_sign",
+        "label": "请队友在空白处签名",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "aura": 1 },
+        "resultText": "最后一个签完的人在页角写下“3 比 0”，又在下面添了一行小字：“下次也争取用不上。”"
+      }
+    ],
+    "observerNewsText": "12 月 12 日，Vitality 在斯德哥尔摩举行的 IEM 冬季赛决赛中，以 16 比 10、16 比 10 和 16 比 13 连胜 Inferno、Dust II 和 Nuke，3 比 0 击败 NiP 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/Season_XVI/Winter"
   }
 ]
