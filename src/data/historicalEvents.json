@@ -276,5 +276,172 @@
     ],
     "observerNewsText": "克卢日-纳波卡 Major 决赛，EnVyUs 以 16 比 14 拿下 Train，再以 16 比 5 拿下 Cobblestone，直落两图击败 NaVi 夺冠。",
     "sourceUrl": "https://liquipedia.net/counterstrike/DreamHack/2015/Cluj-Napoca"
+  },
+  {
+    "id": "hist_2016_liquid_s1mple",
+    "title": "s1mple 加盟 Team Liquid",
+    "year": 2016,
+    "month": 1,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["liquid"],
+    "involvedPrompt": "和 s1mple 合练时，你喊了一声“短箱”，他却看向另一边。暂停时你们才发现，彼此说的根本不是同一个箱子。下一局就要开始了，怎么统一报点？",
+    "involvedChoices": [
+      {
+        "id": "liquid_name_boxes",
+        "label": "按箱子旁的地标来喊",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "“门边”和“车旁”很快叫顺了口。下一回合，你只说了两个字，队友就转向了门边。"
+      },
+      {
+        "id": "liquid_compare_views",
+        "label": "换到他的视角看一眼",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "从他那边看去，两只箱子刚好重叠。你改报远近，他终于知道你指的是哪一个。"
+      }
+    ],
+    "observerNewsText": "Team Liquid 宣布签下乌克兰选手 s1mple，接替离队的 FugLy。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Team_Liquid"
+  },
+  {
+    "id": "hist_2016_major_prize_pool",
+    "title": "Major 奖金池升至百万美元",
+    "year": 2016,
+    "month": 2,
+    "period": "late",
+    "scope": "era_global",
+    "involvedPrompt": "Valve 刚公布新的 Major 奖金池，队友已经在群里把一百万美元除以五了。有人追问：“冠军真能分这么多？”你怎么回？",
+    "involvedChoices": [
+      {
+        "id": "major_share_announcement",
+        "label": "圈出公告里的“总奖金”",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "你把截图发进群。刚才按计算器的队友撤回了数字，问谁有各名次的奖金表。"
+      },
+      {
+        "id": "major_close_chat",
+        "label": "“等咱们打进去再算。”",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "你关掉群聊，把训练服的地址贴到语音频道。队友一个接一个进了房间。"
+      }
+    ],
+    "observerNewsText": "Valve 宣布，从 MLG 哥伦布站起，每届 CS:GO Major 的总奖金将增至 100 万美元。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/MLG/2016/Columbus"
+  },
+  {
+    "id": "hist_2016_lg_columbus",
+    "title": "Luminosity 在哥伦布迎战 NaVi",
+    "year": 2016,
+    "month": 4,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["sk_mibr"],
+    "involvedPrompt": "哥伦布 Major 决赛，Luminosity 和 NaVi 在首图 Mirage 打成 15 平。加时开始前，队友还在争论刚才那一分。你想怎么用这点时间？",
+    "involvedChoices": [
+      {
+        "id": "columbus_reset",
+        "label": "摘下耳机，招呼大家碰拳",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "comms": 0 },
+        "resultText": "坐在最远端的队友也探过身来。你重新戴好耳机，手心已经不再冒汗。"
+      },
+      {
+        "id": "columbus_recap",
+        "label": "让两人各说一句当时听到了什么",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "comms": 1 },
+        "resultText": "两人复述完才发现，一句“等我”被欢呼声盖住了。你们约好，听见就回一声。"
+      }
+    ],
+    "observerNewsText": "Luminosity 在哥伦布 Major 决赛加时以 19 比 17 拿下 Mirage，随后以 16 比 2 拿下 Overpass，击败 NaVi 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/MLG/2016/Columbus"
+  },
+  {
+    "id": "hist_2016_tyloo_malmo",
+    "title": "TYLOO 与新科冠军争夺八强席位",
+    "year": 2016,
+    "month": 4,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["tyloo"],
+    "involvedPrompt": "马尔默小组出线战，TYLOO 以 16 比 14 险胜 Cache，又以 7 比 16 丢了 Overpass。决胜图 Inferno 还在加载，身旁的队友盯着上一张图的记分板。你怎么开口？",
+    "involvedChoices": [
+      {
+        "id": "malmo_recall_cache",
+        "label": "“还记得 Cache 最后那分吗？”",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "comms": 1 },
+        "resultText": "他接过话，把最后十秒的报点一字不差地学了一遍。你们都笑出了声。"
+      },
+      {
+        "id": "malmo_new_map",
+        "label": "“看，比分归零了。”",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "comms": 0 },
+        "resultText": "他关掉记分板，伸手和你碰了碰拳。你也松开攥紧的鼠标，活动了一下手指。"
+      }
+    ],
+    "observerNewsText": "DreamHack 马尔默大师赛 A 组出线战，TYLOO 在决胜图 Inferno 以 16 比 12 取胜，总比分 2 比 1 淘汰新科 Major 冠军 Luminosity，晋级八强。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/DreamHack/2016/Malm%C3%B6"
+  },
+  {
+    "id": "hist_2016_cologne_final",
+    "title": "Liquid 与 SK 会师科隆决赛",
+    "year": 2016,
+    "month": 7,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["liquid", "sk_mibr"],
+    "involvedPrompt": "科隆 Major 决赛前，采访区的屏幕循环播放着 s1mple 在半决赛对阵 Fnatic 的高光。记者把话筒递给你：“明天的头条会是谁？”",
+    "involvedChoices": [
+      {
+        "id": "cologne_team_photo",
+        "label": "“希望你们留够放五个人的版面。”",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "mentality": 0 },
+        "resultText": "摄影师往后退了两步。你招招手，四个队友挤进镜头，拍了张赛前合照。"
+      },
+      {
+        "id": "cologne_defer_headline",
+        "label": "“等打完最后一分再问我吧。”",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "mentality": 1 },
+        "resultText": "记者收起话筒。你回到座位，趁场馆还没坐满，闭上眼听了一会儿耳机里的白噪声。"
+      }
+    ],
+    "observerNewsText": "s1mple 随 Liquid 在半决赛以 2 比 0 淘汰 Fnatic。科隆决赛，SK 以 16 比 7 拿下 Train、16 比 6 拿下 Cobblestone。此前代表 Luminosity 夺冠的巴西五人组完成 Major 两连冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/One/2016/Cologne"
+  },
+  {
+    "id": "hist_2016_navi_s1mple",
+    "title": "NaVi 签下 s1mple，Zeus 转入替补席",
+    "year": 2016,
+    "month": 8,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi"],
+    "involvedPrompt": "s1mple 加入 NaVi，Zeus 转为替补。第一次合练打到残局，语音里突然静了下来。复盘时，有人问：“往常这时候都是 Zeus 开口，接下来谁来喊？”",
+    "involvedChoices": [
+      {
+        "id": "navi_volunteer",
+        "label": "“下一场我来试试。”",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "你第一次开口时说得太长，队友只听清了半句。再到残局，你把决定放在了第一句。"
+      },
+      {
+        "id": "navi_review_pov",
+        "label": "切换视角，看看谁掌握的信息最多",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "同一秒，三个人看到的局面完全不同。你把录像停在信息最全的那个视角，提议让他来喊。"
+      }
+    ],
+    "observerNewsText": "NaVi 从 Team Liquid 签下 s1mple，原主力 Zeus 转为替补。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Natus_Vincere"
   }
 ]
