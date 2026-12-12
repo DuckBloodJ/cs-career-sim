@@ -860,5 +860,143 @@
     ],
     "observerNewsText": "9 月 8 日，Astralis 在柏林 Major 决赛以 2 比 0 击败 AVANGAR，成为首支连续三届赢得 CS:GO Major 的战队，队史 Major 冠军总数达到四个。",
     "sourceUrl": "https://liquipedia.net/counterstrike/StarLadder/2019/Major/Champions_Stage"
+  },
+  {
+    "id": "hist_2020_katowice_empty_stands",
+    "title": "空场里的掌声",
+    "year": 2020,
+    "month": 3,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi"],
+    "involvedPrompt": "卡托维兹决赛结束，你摘下耳机。空荡荡的 Spodek 体育馆里，连隔壁队友拍手的声音都听得清。摄影师示意你们靠近奖杯。",
+    "involvedChoices": [
+      {
+        "id": "katowice_empty_stands_applaud",
+        "label": "给队友鼓掌",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你刚拍了两下，旁边几个人也跟着拍起来。等到合影时，大家的手心都拍红了。"
+      },
+      {
+        "id": "katowice_empty_stands_camera",
+        "label": "朝直播镜头举起奖杯",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你把奖杯举到镜头前。回到休息室，手机里已经有了家人从电视上拍下的这一幕。"
+      }
+    ],
+    "observerNewsText": "3 月 1 日，IEM 卡托维兹决赛在 Spodek 体育馆空场举行。NaVi 在 Nuke、Dust II 和 Mirage 上以 16 比 4、16 比 13、16 比 2 连胜三图，击败 G2 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/Season_XIV/World_Championship"
+  },
+  {
+    "id": "hist_2020_epl_online",
+    "title": "线上赛的第一声报到",
+    "year": 2020,
+    "month": 3,
+    "period": "mid",
+    "scope": "era_global",
+    "involvedPrompt": "ESL 职业联赛改打线上赛。你们也约好分头在家训练。第一天，语音频道里五个人都亮着绿灯，问了两遍谁准备好了，却只听到三声回应。",
+    "involvedChoices": [
+      {
+        "id": "epl_online_roll_call",
+        "label": "按名单挨个试麦",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "轮到第四个人，频道里静了两秒。聊天框弹出一行字：“我刚才一直按着游戏里的说话键。”"
+      },
+      {
+        "id": "epl_online_routine",
+        "label": "约定提前十分钟上线热身",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "第二天，你刚进频道就听见队友在哼歌。还有八分钟才开赛，够你去厨房接杯水。"
+      }
+    ],
+    "observerNewsText": "3 月 13 日，ESL 公布职业联赛第十一赛季的新赛制。受疫情影响，季后赛也改到线上举行，欧洲和北美分区各自决出冠军。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/Pro_League/Season_11"
+  },
+  {
+    "id": "hist_2020_astralis_rotation",
+    "title": "七个人的训练表",
+    "year": 2020,
+    "month": 7,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["astralis"],
+    "involvedPrompt": "Bubzkji 接替 JUGi 加入 Astralis。你拿到一张印着七个名字的训练表，发现明天跟你搭档的人换了。对方发来消息：“咱俩先对一下？”",
+    "involvedChoices": [
+      {
+        "id": "astralis_rotation_calls",
+        "label": "先对一遍地图报点",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "你们轮流在地图上点位置。才点到第三处，同一个角落就冒出两个叫法。你把两个名字并排记了下来。"
+      },
+      {
+        "id": "astralis_rotation_replay",
+        "label": "一起看上次交接位置的录像",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "你按下暂停，两个人同时指向小地图上的同一块空白。你把进度条往回拖了五秒，终于看清是谁先走的。"
+      }
+    ],
+    "observerNewsText": "7 月 1 日，es3tag 正式加入 Astralis。7 月 31 日，Astralis 又从 MAD Lions 签下 Bubzkji，替换 JUGi，签约选手仍为七人。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Astralis"
+  },
+  {
+    "id": "hist_2020_rio_cancelled",
+    "title": "日历上第二道横线",
+    "year": 2020,
+    "month": 9,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "里约 Major 取消的消息传来。你翻开年初的赛历，五月的“里约”早已被划掉，一根长箭头把它连到了十一月。现在，教练问腾出来的两周怎么安排。",
+    "involvedChoices": [
+      {
+        "id": "rio_cancelled_rest",
+        "label": "给全队留个休息周末",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "sense": 0 },
+        "resultText": "你们挑了一个周末，谁都不用上线。队友第一次在群里发起投票，问的是周六看哪部电影。"
+      },
+      {
+        "id": "rio_cancelled_review",
+        "label": "每人挑一张输过的图来复盘",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "sense": 1 },
+        "resultText": "五个人里，有三个选了同一场比赛。你把三个视角排在一起，发现大家都在等同一个信号。"
+      }
+    ],
+    "observerNewsText": "9 月 9 日，ESL 宣布取消里约 Major。受疫情影响，这届赛事已从五月延期至十一月。2020 年全年没有举办 CS:GO Major。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/One/2020/Rio"
+  },
+  {
+    "id": "hist_2020_heroic_coach_ban",
+    "title": "暂停时谁先开口",
+    "year": 2020,
+    "month": 9,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["heroic"],
+    "involvedPrompt": "ESIC 公布教练观战漏洞调查结果，Heroic 教练 HUNDEN 的禁赛期调整为八个月。训练赛里，你们叫了暂停。五个人看着倒计时，谁也没先说话。",
+    "involvedChoices": [
+      {
+        "id": "heroic_coach_ban_speak",
+        "label": "先说上一局自己看到的情况",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "你说到半截，队友接上了后半句。原来你们看到的是同一次转移，只是差了几秒。"
+      },
+      {
+        "id": "heroic_coach_ban_reset",
+        "label": "请大家先放下鼠标，缓口气",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "耳机里传来几声椅背的吱呀声。等大家重新坐直，指挥把下一局的安排讲了一遍。"
+      }
+    ],
+    "observerNewsText": "9 月 28 日，ESIC 公布教练观战漏洞调查的阶段性结果，处罚 37 名教练。Heroic 教练 HUNDEN 因协助调查，禁赛期由 12 个月减至 8 个月。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/HUNDEN"
   }
 ]
