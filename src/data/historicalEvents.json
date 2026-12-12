@@ -1,1 +1,141 @@
-[]
+[
+  {
+    "id": "hist_2014_katowice_home_crowd",
+    "title": "卡托维兹的主场声浪",
+    "year": 2014,
+    "month": 3,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["vp_pl"],
+    "involvedPrompt": "卡托维兹的观众齐声喊起了队名。你戴上耳机，连身旁队友的声音都听不清了。热身还剩五分钟，你想怎么用？",
+    "involvedChoices": [
+      {
+        "id": "katowice_short_calls",
+        "label": "和队友对一遍短口令",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "mentality": 0 },
+        "resultText": "你们把最长的几句报点缩成两个词。欢呼声再响起来，队友也能听清你要去哪。"
+      },
+      {
+        "id": "katowice_soak_it_in",
+        "label": "摘下耳机听完这轮助威",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "mentality": 1 },
+        "resultText": "看台上有人把波兰国旗举过头顶。你跟着喊了两声，再坐下时手已经不抖了。"
+      }
+    ],
+    "observerNewsText": "Virtus.pro 在卡托维兹主场以 16 比 9 拿下 Mirage、16 比 10 拿下 Inferno，直落两图击败 NiP，捧起 Major 奖杯。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/Major_Series_One/2014/Katowice"
+  },
+  {
+    "id": "hist_2014_cologne_map_pool",
+    "title": "科隆 Major 启用七图池",
+    "year": 2014,
+    "month": 7,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "科隆 Major 公布七图池。Train 被移出，Cache、Overpass 和 Cobblestone 一起加入。今晚只约到两场训练赛，你打算怎么排？",
+    "involvedChoices": [
+      {
+        "id": "cologne_repeat_cache",
+        "label": "两场都练 Cache",
+        "autoWeight": 1,
+        "effects": { "utility": 1, "sense": 0 },
+        "resultText": "第一场有两颗烟落偏了。换边前你记下位置，第二场终于把中路封得严严实实。"
+      },
+      {
+        "id": "cologne_test_both",
+        "label": "各练一场 Overpass 和 Cobblestone",
+        "autoWeight": 1,
+        "effects": { "utility": 0, "sense": 1 },
+        "resultText": "你把两张图上从一个包点跑到另一个包点的时间记在纸上。下次再听见转点，你心里有数了。"
+      }
+    ],
+    "observerNewsText": "ESL 确认科隆 Major 采用七张服役地图。与卡托维兹相比，Train 退出，Cache、Overpass 和 Cobblestone 入选。",
+    "sourceUrl": "https://www.hltv.org/news/12779/esl-one-cologne-map-pool-revised"
+  },
+  {
+    "id": "hist_2014_nip_cologne",
+    "title": "NiP 的第三次 Major 之旅",
+    "year": 2014,
+    "month": 8,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["nip"],
+    "involvedPrompt": "科隆赛前，记者把前两届 Major 的照片摆到你面前，问 NiP 这次有多大把握捧杯。你想怎么回答？",
+    "involvedChoices": [
+      {
+        "id": "nip_talk_finals",
+        "label": "聊聊上次的压力",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你坦白上次光是听到开场音乐就紧张得手心冒汗。这回说出来，心里反倒松快了些。"
+      },
+      {
+        "id": "nip_call_shot",
+        "label": "对着镜头说想拿冠军",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你把两张照片推到一起，给第三张留了个位置。镜头外的队友先笑了起来。"
+      }
+    ],
+    "observerNewsText": "连续两届屈居亚军后，NiP 在科隆以 2 比 1 击败 Fnatic，首次夺得 Major 冠军。决胜图 Inferno 的比分定格在 16 比 13。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/One/2014/Cologne"
+  },
+  {
+    "id": "hist_2014_ldlc_reshuffle",
+    "title": "法国换阵潮中的 LDLC",
+    "year": 2014,
+    "month": 9,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["ldlc_envy"],
+    "involvedPrompt": "法国战队大换人，LDLC 的新阵容第一次合练。同一句报点，两名队友指的却是不同的角落。你先解决哪件事？",
+    "involvedChoices": [
+      {
+        "id": "ldlc_shared_names",
+        "label": "在地图上统一叫法",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "你把有歧义的点位圈出来，让每个人念一遍。第二场终于没人再追问你说的是哪边。"
+      },
+      {
+        "id": "ldlc_watch_demo",
+        "label": "看新队友的第一视角",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "你发现队友习惯把两个相邻的角落一起检查。下一轮你提前看住了他身后的空当。"
+      }
+    ],
+    "observerNewsText": "apEX、KQLY 和 Maniac 转投 Titan 后，LDLC 签下 NBK-、shox、kioShiMa 和 SmithZz，与留队的 Happy 组成新阵容。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Team_LDLC"
+  },
+  {
+    "id": "hist_2014_overpass_boost",
+    "title": "Overpass 叠人争议",
+    "year": 2014,
+    "month": 11,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["fnatic", "ldlc_envy"],
+    "involvedPrompt": "DreamHack 冬季赛八强战结束后，Fnatic 在 Overpass 上把 olofmeister 架上高处的画面传遍了论坛。裁判还在处理申诉，队友都没离开座位。你打算做什么？",
+    "involvedChoices": [
+      {
+        "id": "overpass_mark_rounds",
+        "label": "整理争议回合的录像",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你把双方视角停在同一秒。屏幕并排摆好，队友才看清那个高度能看到哪些地方。"
+      },
+      {
+        "id": "overpass_take_break",
+        "label": "叫队友先离开屏幕",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "你们约好由领队接收裁判的消息。走廊里安静得多，总算没人再一条条念论坛回复了。"
+      }
+    ],
+    "observerNewsText": "DreamHack 冬季赛八强战因 Overpass 叠人争议被判重赛第三图。Fnatic 随后弃权，LDLC 晋级，并在决赛以 2 比 1 击败 NiP 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/DreamHack/2014/Winter"
+  }
+]
