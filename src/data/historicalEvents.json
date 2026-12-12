@@ -443,5 +443,144 @@
     ],
     "observerNewsText": "NaVi 从 Team Liquid 签下 s1mple，原主力 Zeus 转为替补。",
     "sourceUrl": "https://liquipedia.net/counterstrike/Natus_Vincere"
+  },
+  {
+    "id": "hist_2017_astralis_atlanta",
+    "title": "亚特兰大决赛打到 Train",
+    "year": 2017,
+    "month": 1,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["astralis"],
+    "involvedPrompt": "亚特兰大 Major 决赛，Astralis 刚以 16 比 14 拿下 Overpass，把总比分扳成一平。决胜图 Train 开打前，队友指着你的手问：“怎么还抖呢？”",
+    "involvedChoices": [
+      {
+        "id": "atlanta_steady_hands",
+        "label": "把手摊开，慢慢呼气",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你慢慢数到五，重新握住鼠标。这次，手指稳稳地搭在了左键上。"
+      },
+      {
+        "id": "atlanta_show_hands",
+        "label": "“瞧瞧你们的，谁最稳？”",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "五只手悬在桌面上，谁也没撑过三秒就笑了。刚才问你的队友抖得最厉害。"
+      }
+    ],
+    "observerNewsText": "亚特兰大 Major 决赛，Astralis 以 12 比 16 丢掉 Nuke，随后在 Overpass 和 Train 上连打两个 16 比 14，逆转 Virtus.pro，夺得队史首座 Major 奖杯。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ELEAGUE/2017/Major"
+  },
+  {
+    "id": "hist_2017_inferno_returns",
+    "title": "Inferno 重返服役图池",
+    "year": 2017,
+    "month": 2,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "Valve 把 Dust II 换成了 Inferno。今晚本来约了两场 Dust II，对方队长发来消息：“改练小镇？我们也刚下好更新。”你怎么安排？",
+    "involvedChoices": [
+      {
+        "id": "inferno_walkthrough",
+        "label": "留一场，先逛一遍新版地图",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你沿着记忆里的路线跑了一圈，在两处拐角停了下来。原来从这里就能看见对面的队友了。"
+      },
+      {
+        "id": "inferno_callouts",
+        "label": "两场都打，录下队内语音",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "第一场里，同一处阳台有三个叫法。你把三段录音放给队友听，第二场大家都喊“阳台”了。"
+      }
+    ],
+    "observerNewsText": "Valve 在 2 月 3 日的 CS:GO 更新中调整服役图池，Inferno 回归，Dust II 退出。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/2017-02-03_Patch"
+  },
+  {
+    "id": "hist_2017_gambit_krakow",
+    "title": "Gambit 在克拉科夫首图只拿四分",
+    "year": 2017,
+    "month": 7,
+    "period": "late",
+    "scope": "team_specific",
+    "targetTeamIds": ["gambit"],
+    "involvedPrompt": "克拉科夫 Major 决赛，Gambit 在 Cobblestone 上以 4 比 16 输给 Immortals。转播大屏还挂着比分。换图休息时，队友把记满整页的本子推给你：“先说哪一分？”",
+    "involvedChoices": [
+      {
+        "id": "krakow_four_rounds",
+        "label": "从赢下的四分里挑一分",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "mentality": 0 },
+        "resultText": "你圈出五个人配合得最顺的那一分。回看录像才发现，那回合你比平时早动了整整两秒。"
+      },
+      {
+        "id": "krakow_turn_page",
+        "label": "“等回酒店再说，先翻到 Train。”",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "mentality": 1 },
+        "resultText": "队友把那页折了个角。等你们看完下一张图的笔记，大屏上的比分已经清零。"
+      }
+    ],
+    "observerNewsText": "克拉科夫 Major 决赛，Gambit 首图以 4 比 16 落败，随后以 16 比 11 拿下 Train、16 比 10 拿下 Inferno，总比分 2 比 1 逆转 Immortals 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/PGL/2017/Krakow"
+  },
+  {
+    "id": "hist_2017_zeus_returns",
+    "title": "Zeus 从 Gambit 回归 NaVi",
+    "year": 2017,
+    "month": 8,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi", "gambit"],
+    "involvedPrompt": "Zeus 和教练 kane 离开 Gambit，加入 NaVi。采访时，记者问你：“这次变动之后，你们队里谁说了算？”身旁的队友也转过头来看你。",
+    "involvedChoices": [
+      {
+        "id": "zeus_share_mic",
+        "label": "把话筒往两人中间挪一挪",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "aura": 0 },
+        "resultText": "你讲了场上怎么分工，队友补上了训练时的安排。记者听完，在本子上画了两栏。"
+      },
+      {
+        "id": "zeus_take_question",
+        "label": "“今天的采访归我管。”",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "aura": 1 },
+        "resultText": "队友笑着退了半步。接下来的五分钟里，三家媒体的话筒都对准了你。"
+      }
+    ],
+    "observerNewsText": "克拉科夫 Major 夺冠后，Zeus 离开 Gambit，重返 NaVi。教练 kane 一同转投 NaVi，seized 回到主力阵容。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Natus_Vincere"
+  },
+  {
+    "id": "hist_2017_faze_lineup",
+    "title": "FaZe 迎来 GuardiaN 和 olofmeister",
+    "year": 2017,
+    "month": 8,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["faze"],
+    "involvedPrompt": "GuardiaN 和 olofmeister 先后加入 FaZe。第一次全队复盘，五个人轮流用英语讲完同一回合，进度条还停在第八秒。再过十分钟就要开练了，你提议怎么继续？",
+    "involvedChoices": [
+      {
+        "id": "faze_one_sentence",
+        "label": "每人只说一句当时在等什么",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "“我在等你喊。”“我也在等你喊。”两个人同时开口，终于弄清了那八秒为什么一片安静。"
+      },
+      {
+        "id": "faze_sync_replay",
+        "label": "把两个视角并排放一遍",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "左边的画面已经转过拐角，右边的人还在回头找队友。你把两人脱节的那一秒标了出来。"
+      }
+    ],
+    "observerNewsText": "FaZe 先从 NaVi 签下 GuardiaN 接替 allu，又从 Fnatic 引入 olofmeister 接替 kioShiMa。两人与 karrigan、rain 和 NiKo 组成新阵容。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/FaZe_Clan"
   }
 ]
