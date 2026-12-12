@@ -1775,5 +1775,143 @@
     ],
     "observerNewsText": "12 月 14 日，布达佩斯 Major 上演 CS Major 历史上首场五局三胜制决赛。Vitality 以 3 比 1 战胜 FaZe，继奥斯汀之后再夺 Major 冠军。",
     "sourceUrl": "https://liquipedia.net/counterstrike/StarLadder/2025/Major"
+  },
+  {
+    "id": "hist_2026_anubis_return",
+    "title": "把阿努比斯那页翻出来",
+    "year": 2026,
+    "month": 1,
+    "period": "late",
+    "scope": "era_global",
+    "involvedPrompt": "Premier 第四赛季上线，Anubis 换下 Train。你翻出上次打这张图的笔记，第一页就写着三个已经没人用的报点名。离训练赛还有半小时。",
+    "involvedChoices": [
+      {
+        "id": "anubis_return_names",
+        "label": "开语音对一遍报点",
+        "autoWeight": 1,
+        "effects": { "comms": 1, "sense": 0 },
+        "resultText": "你让队友各自在小地图上点出“桥下”。屏幕上亮起两个点，大家这才知道上次为什么总碰不到头。"
+      },
+      {
+        "id": "anubis_return_walk",
+        "label": "进空服重走旧路线",
+        "autoWeight": 1,
+        "effects": { "comms": 0, "sense": 1 },
+        "resultText": "你照着旧笔记跑了一遍，又从对面走回来，给那几个容易看岔的拐角各补了一张截图。"
+      }
+    ],
+    "observerNewsText": "1 月 21 日，Valve 推出 CS2 Premier 第四赛季。Anubis 取代 Train 回归现役图池，地图布局也有调整。",
+    "sourceUrl": "https://www.hltv.org/news/43600/anubis-replaces-train-in-active-duty-pool"
+  },
+  {
+    "id": "hist_2026_navi_stockholm",
+    "title": "留在回放里的那张败图",
+    "year": 2026,
+    "month": 3,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["navi"],
+    "involvedPrompt": "NAVI 在斯德哥尔摩以 3 比 1 赢下 EPL 决赛。剪辑师来找你挑片段，你发现他把唯一输掉的 Anubis 整张拖出了时间线。",
+    "involvedChoices": [
+      {
+        "id": "navi_stockholm_interval",
+        "label": "留下换图时的队内语音",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "comms": 0 },
+        "resultText": "比分定在 11 比 13，耳机里静了几秒。随后有人问下一张图谁坐他旁边，你听见自己第一个应声。"
+      },
+      {
+        "id": "navi_stockholm_credit",
+        "label": "找出队友提醒你的那一局",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "comms": 1 },
+        "resultText": "你把进度条往前拉了五秒。画面里你还没转身，字幕上已经出现了队友的报点。剪辑师把这五秒也留了下来。"
+      }
+    ],
+    "observerNewsText": "3 月 15 日，NAVI 在斯德哥尔摩的 ESL 职业联赛第 23 季决赛中先胜 Mirage，以 11 比 13 丢掉 Anubis 后连拿 Nuke 和 Dust II，总比分 3 比 1 战胜 Aurora。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/ESL/Pro_League/Season_23"
+  },
+  {
+    "id": "hist_2026_vitality_rio_slam",
+    "title": "墨尔本和里约之间",
+    "year": 2026,
+    "month": 4,
+    "period": "mid",
+    "scope": "team_specific",
+    "targetTeamIds": ["vitality"],
+    "involvedPrompt": "Vitality 在里约连续第二次拿到 ESL 大满贯。记者把去年墨尔本的夺冠照递给你，问这次决赛横扫 Spirit，是不是轻松多了？",
+    "involvedChoices": [
+      {
+        "id": "rio_slam_overtime",
+        "label": "从首图打到加时讲起",
+        "autoWeight": 1,
+        "effects": { "mentality": 1, "aura": 0 },
+        "resultText": "你说自己现在还记得 Mirage 打到 12 平时手心里全是汗。记者低头看了一眼比分单，在 16 比 13 下面画了条线。"
+      },
+      {
+        "id": "rio_slam_photo",
+        "label": "请摄影师照着旧照片再拍一张",
+        "autoWeight": 1,
+        "effects": { "mentality": 0, "aura": 1 },
+        "resultText": "你举着照片指挥大家换位置，排好才发现中间没给自己留空。你刚从前排探出头，摄影师就按下了快门。"
+      }
+    ],
+    "observerNewsText": "4 月 19 日，Vitality 在 IEM 里约决赛首图 Mirage 加时取胜，随后拿下 Nuke 和 Dust II，以 3 比 0 击败 Spirit，连续两季赢得 ESL 大满贯。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/Team_Vitality/Results"
+  },
+  {
+    "id": "hist_2026_cologne_stage_three",
+    "title": "科隆第三阶段的第一轮",
+    "year": 2026,
+    "month": 6,
+    "period": "early",
+    "scope": "era_global",
+    "involvedPrompt": "Major 时隔十年回到科隆。你刚给第三阶段首轮的对阵表留好一列比分格，队友指着赛制公告提醒你，这次从第一轮起就要打三局两胜。",
+    "involvedChoices": [
+      {
+        "id": "cologne_stage_three_veto",
+        "label": "试排一组首轮选图",
+        "autoWeight": 1,
+        "effects": { "sense": 1, "comms": 0 },
+        "resultText": "你挑了两支常看的队伍，各写下一张最想打的图。排到决胜图时，你才发现自己从没看过他们在这张图上交手。"
+      },
+      {
+        "id": "cologne_stage_three_pair",
+        "label": "找队友各跟一支队",
+        "autoWeight": 1,
+        "effects": { "sense": 0, "comms": 1 },
+        "resultText": "你们约好换图时交换笔记。队友要你把每张图结束时最想问对方教练的问题写在最上面。"
+      }
+    ],
+    "observerNewsText": "6 月 2 日，IEM 科隆 Major 开赛，距科隆上次举办 Major 已有十年。本届 Major 首次将第三阶段的全部比赛改为三局两胜制。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/IEM_Cologne_Major_2026"
+  },
+  {
+    "id": "hist_2026_mouz_beijing",
+    "title": "北京看台上的手写比分",
+    "year": 2026,
+    "month": 11,
+    "period": "early",
+    "scope": "team_specific",
+    "targetTeamIds": ["mouz"],
+    "involvedPrompt": "MOUZ 在北京以 3 比 0 战胜 The MongolZ。你走到看台边，一名观众递来一张手写的五图比分表，最后两行还空着。",
+    "involvedChoices": [
+      {
+        "id": "mouz_beijing_signature",
+        "label": "叫队友一起在空行签名",
+        "autoWeight": 1,
+        "effects": { "aura": 1, "comms": 0 },
+        "resultText": "笔传了一圈，最后一个人只能把名字竖着写在表格边上。观众举着纸，隔着栏杆让大家一起入镜。"
+      },
+      {
+        "id": "mouz_beijing_question",
+        "label": "请他圈出最想重看的一分",
+        "autoWeight": 1,
+        "effects": { "aura": 0, "comms": 1 },
+        "resultText": "他指了指 Inferno 旁边的一颗星。你拿他的笔在空行里画了个小图，讲清楚当时另外两名队友在哪儿。"
+      }
+    ],
+    "observerNewsText": "11 月 8 日，MOUZ 在 IEM 北京决赛依次以 13 比 5、13 比 6、13 比 4 拿下 Mirage、Dust II 和 Inferno，直落三图击败 The MongolZ 夺冠。",
+    "sourceUrl": "https://liquipedia.net/counterstrike/MOUZ/Results"
   }
 ]
